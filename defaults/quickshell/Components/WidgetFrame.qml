@@ -21,6 +21,12 @@ Item {
     property int iconVisualSize: theme.barIconSize + 1
     property int iconPixelSize: theme.barIconSize
     property string label: ""
+    // A metric's reading as a fraction (0–1) shows the mark inside a ring
+    // gauge; a negative gauge with gaugeEnabled keeps the empty ring, for a
+    // reading that is unavailable.
+    property bool gaugeEnabled: false
+    property real gauge: -1
+    readonly property bool gaugeShown: gaugeEnabled && iconMark !== ""
     property string tooltip: ""
     property var dataSources: []
     readonly property bool dataStale: dataSources.some(source => source.stale)
@@ -85,10 +91,30 @@ Item {
         }
 
         VectorMark {
+            visible: root.iconMark !== "" && !root.gaugeShown
             mark: root.iconMark
             markColor: root.foreground
             accentColor: root.markAccent
             visualSize: root.iconVisualSize
+        }
+
+        // A metric draws its mark inside a ring that fills with the reading.
+        // The ring takes the mark's accent detail as its fill, so it follows
+        // active, attention, and stale exactly as the mark does.
+        RingGauge {
+            visible: root.gaugeShown
+            theme: root.theme
+            value: root.gauge
+            size: root.theme.barIconSize + 6
+            fillColor: root.markAccent
+
+            VectorMark {
+                anchors.centerIn: parent
+                mark: root.iconMark
+                markColor: root.foreground
+                accentColor: root.markAccent
+                visualSize: root.theme.barIconSize - 5
+            }
         }
 
         Text {
