@@ -194,6 +194,29 @@ Blankweave release versions.
   hardware and fresh-install checks in `docs/ux-audit.md`.
   The minimum supported configuration rollback release remains `0.1.0`.
 
+## 0.14.0
+
+- Redesign the bar as three floating glass islands that the compositor blurs.
+  Widget states are pills inside the islands, the current workspace is a pill
+  that slides between workspaces, and panels and tooltips float a fixed gap
+  from the bar at either screen edge.
+- Give control panels, the launcher, notifications, and the volume,
+  brightness, low-battery, welcome, and dictation toasts the same blurred
+  glass, with rounder corners and controls and sentence-case panel text.
+  Obsidian and Moss panels are more translucent; a theme's palette still
+  decides how much shows through.
+- Show CPU, GPU, and memory as ring gauges. Exact figures remain in their
+  tooltips and panels.
+- Restyle the lock screen with a frosted wallpaper, a panel sized to its
+  content, and a pill password field.
+- Keep workspace buttons reachable from the screen edge, and stop hover
+  highlights from flashing grey.
+- High contrast keeps solid surfaces, and reduced motion makes the new
+  transitions immediate. Themes can tune the bar inset, island padding, popup
+  gap, and bar, panel, control, notification, and lock-field corners through
+  design tokens.
+  The minimum supported configuration rollback release remains `0.1.0`.
+
 Install and update select the highest stable SemVer annotated `vX.Y.Z` tag
 reachable from `origin/main` whose commit's `VERSION` matches. Unreleased main
 commits, lightweight tags, mismatched tags, and off-main tags are ignored.
