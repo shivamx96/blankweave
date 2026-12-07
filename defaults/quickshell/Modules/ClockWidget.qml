@@ -206,23 +206,18 @@ WidgetFrame {
                         : 36
 
                     Rectangle {
-                        visible: calendarCell.isDate && Boolean(calendarCell.modelData.today)
+                        visible: calendarCell.isDate && (Boolean(calendarCell.modelData.today)
+                            || Boolean(calendarCell.modelData.selected)
+                            || calendarMouse.containsMouse)
                         anchors.centerIn: parent
-                        width: 31
+                        width: 32
                         height: 30
-                        color: "transparent"
-                        border.width: 1
+                        radius: Math.min(root.theme.widgetRadius, height / 2)
+                        color: Boolean(calendarCell.modelData.selected) ? root.theme.accentSurface
+                            : calendarMouse.containsMouse ? root.theme.surfaceHover
+                            : "transparent"
+                        border.width: Boolean(calendarCell.modelData.today) ? root.theme.borderWidth : 0
                         border.color: root.theme.accentBright
-                    }
-
-                    Rectangle {
-                        visible: calendarCell.isDate && Boolean(calendarCell.modelData.selected)
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.bottom: parent.bottom
-                        anchors.bottomMargin: 2
-                        width: 22
-                        height: 2
-                        color: root.theme.accentBright
                     }
 
                     Text {
@@ -251,17 +246,6 @@ WidgetFrame {
                             ? Font.Bold
                             : Font.Normal
                         renderType: Text.NativeRendering
-                    }
-
-                    Rectangle {
-                        visible: calendarMouse.containsMouse && calendarCell.isDate
-                            && !Boolean(calendarCell.modelData.selected)
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.bottom: parent.bottom
-                        anchors.bottomMargin: 2
-                        width: 14
-                        height: 1
-                        color: root.theme.accentBright
                     }
 
                     ControlMouseArea {

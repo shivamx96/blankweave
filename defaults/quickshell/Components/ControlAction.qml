@@ -43,14 +43,16 @@ Item {
     }
 
     Rectangle {
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        width: root.active || actionMouse.containsMouse ? Math.min(root.width - 12, 140) : 0
-        height: 1
-        color: root.attention ? root.theme.critical : root.theme.accentBright
+        z: -1
+        anchors.fill: parent
+        radius: Math.min(root.theme.widgetRadius, height / 2)
+        color: actionMouse.pressed ? root.theme.surfacePressed
+            : actionMouse.containsMouse ? root.theme.surfaceHover
+            : root.active ? root.theme.accentSurface
+            : "transparent"
 
-        Behavior on width {
-            NumberAnimation { duration: root.theme.motionDuration; easing.type: root.theme.motionEasing }
+        Behavior on color {
+            ColorAnimation { duration: root.theme.motionDuration; easing.type: root.theme.motionEasing }
         }
     }
 

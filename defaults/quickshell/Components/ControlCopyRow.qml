@@ -51,13 +51,12 @@ RowLayout {
         }
 
         Rectangle {
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottom: parent.bottom
-            width: copyMouse.containsMouse ? 15 : 0
-            height: 1
-            color: root.theme.accentBright
+            z: -1
+            anchors.fill: parent
+            radius: Math.min(root.theme.widgetRadius, height / 2)
+            color: copyMouse.containsMouse ? root.theme.surfaceHover : "transparent"
 
-            Behavior on width { NumberAnimation { duration: Math.round(root.theme.motionDuration * 120 / 150) } }
+            Behavior on color { ColorAnimation { duration: root.theme.motionDuration; easing.type: root.theme.motionEasing } }
         }
 
         ControlMouseArea {

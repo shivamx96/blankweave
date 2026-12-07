@@ -20,6 +20,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
+        radius: root.theme.widgetRadius
         color: headerMouse.containsMouse ? root.theme.accentSurface : "transparent"
 
         Behavior on color { ColorAnimation { duration: Math.round(root.theme.motionDuration * 120 / 150) } }
@@ -29,6 +30,7 @@ Item {
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
         width: 2
+        radius: 1
         height: root.expanded ? 26 : 14
         color: root.active ? root.theme.accentBright : root.theme.outlineStrong
 

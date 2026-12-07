@@ -64,8 +64,10 @@ ShellRoot {
                     test.check(theme.reducedMotion && backend.saved.reduced_motion, "Motion preference not loaded")
                     action.active = true
                     Qt.callLater(() => {
-                        const line = action.children.find(c => c.height === 1)
-                        test.check(line && line.width === Math.min(action.width - 12, 140), "Control transition did not finish immediately")
+                        // The action's state fill sits behind its content; under
+                        // reduced motion its colour change must not animate.
+                        const fill = action.children.find(c => c.z === -1)
+                        test.check(fill && Qt.colorEqual(fill.color, theme.accentSurface), "Control transition did not finish immediately")
                     })
                     test.find(motion, "accessibility_reduced_motion").activate()
                     break
