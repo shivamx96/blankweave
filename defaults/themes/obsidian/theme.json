@@ -15,7 +15,7 @@
       "cursorTheme": "Bibata-Modern-Ice",
       "colors": {
         "canvas": "#05080f",
-        "barSurface": "#070b12b3",
+        "barSurface": "#070b128c",
         "barHighlight": "#ffffff18",
         "panelSurface": "#0b111ce6",
         "surface": "#0a101be6",
@@ -60,7 +60,7 @@
       "cursorTheme": "Bibata-Modern-Classic",
       "colors": {
         "canvas": "#edf4ff",
-        "barSurface": "#f8fbffb3",
+        "barSurface": "#f8fbff9e",
         "barHighlight": "#ffffff70",
         "panelSurface": "#f8fbffe8",
         "surface": "#fffffff5",

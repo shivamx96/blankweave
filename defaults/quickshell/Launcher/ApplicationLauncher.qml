@@ -386,7 +386,8 @@ PanelWindow {
         }
     }
 
-    ThemeSurface {
+    // Glass over the scrim, which the launcher's layer rule frosts.
+    GlassSurface {
         surfaceTheme: root.theme
         id: launcherSurface
 

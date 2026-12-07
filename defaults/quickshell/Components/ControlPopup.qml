@@ -115,8 +115,9 @@ PopupWindow {
         Keys.onPressed: event => root.handleKey(event)
 
         // One uniform border, the same as the tooltip and the bar's widgets,
-        // rather than accent hairlines that vary along the edges.
-        ThemeSurface {
+        // rather than accent hairlines that vary along the edges. The popup
+        // is blurred through the bar's blur_popups layer rule.
+        GlassSurface {
             surfaceTheme: root.theme
             anchors.fill: parent
             radius: root.theme.panelRadius

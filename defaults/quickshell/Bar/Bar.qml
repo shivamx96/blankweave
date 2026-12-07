@@ -172,7 +172,7 @@ PanelWindow {
             }
         }
 
-        ThemeSurface {
+        GlassSurface {
             surfaceTheme: root.theme
             anchors.fill: parent
             color: root.theme.barSurface

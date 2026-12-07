@@ -552,6 +552,17 @@ it draws icon-theme artwork for a specific application, resolved through
 widget is about one identifiable app, and always keep a glyph fallback for when
 nothing resolves.
 
+The shell's floating surfaces are glass. `Components/GlassSurface.qml` is a
+`ThemeSurface` with a short sheen along its top edge, and Hyprland blurs what
+shows through it via the layer rules in `windowrules.lua` (`blankweave-bar`
+with `blur_popups`, covering control panels and tooltips, and
+`blankweave-launcher`). Glass adds no colour tokens: the tint is the palette's
+surface colour, so its alpha is the theme's translucency, and an opaque
+palette such as high contrast is solid and drops the sheen. Those rules set
+`ignore_alpha`; a glass tint must stay above it, and anything meant to remain
+unblurred, such as a soft shadow, below it. Use `GlassSurface` for new floating
+shell surfaces; the Settings window and Dunst are ordinary opaque surfaces.
+
 Vector artwork lives in `Assets/marks.js` as tokenised SVG templates and is
 drawn through `Components/VectorMark.qml`, which resolves `{fg}` to the caller's
 foreground and `{accent}` to the accent detail. Marks are drawn to a shared
