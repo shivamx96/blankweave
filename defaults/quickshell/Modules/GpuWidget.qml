@@ -96,6 +96,8 @@ WidgetFrame {
 
     visible: Boolean(status.available)
     iconMark: root.gpuMark
+    gaugeEnabled: true
+    gauge: root.usageAvailable ? Number(status.usage) / 100 : -1
     horizontalPadding: 7
     labelWidth: theme.metricLabelWidth
     label: String(status.text ?? "—") + (root.usageAvailable ? "%" : "")
