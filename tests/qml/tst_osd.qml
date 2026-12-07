@@ -25,6 +25,9 @@ TestCase {
         property int osdWidth: 280
         property int osdBarHeight: 4
         property int widgetRadius: 8
+        property int panelRadius: 16
+        property string barHighlight: "#20ffffff"
+        property bool highContrast: false
         property int borderWidth: 1
         property string panelSurface: "#202020"
         property string outlineStrong: "#808080"

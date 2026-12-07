@@ -50,6 +50,36 @@ hl.layer_rule({
     ignore_alpha = 0.2,
 })
 
+-- The transient toasts are glass cards on surfaces sized to the card, where the
+-- same threshold keeps their rounded corners crisp.
+hl.layer_rule({
+    name = "glass-blankweave-osd",
+    match = { namespace = "^blankweave-osd$" },
+    blur = true,
+    ignore_alpha = 0.2,
+})
+
+hl.layer_rule({
+    name = "glass-blankweave-low-battery",
+    match = { namespace = "^blankweave-low-battery$" },
+    blur = true,
+    ignore_alpha = 0.2,
+})
+
+hl.layer_rule({
+    name = "glass-blankweave-welcome",
+    match = { namespace = "^blankweave-welcome$" },
+    blur = true,
+    ignore_alpha = 0.2,
+})
+
+hl.layer_rule({
+    name = "glass-blankweave-voxtype-transcript",
+    match = { namespace = "^blankweave-voxtype-transcript$" },
+    blur = true,
+    ignore_alpha = 0.2,
+})
+
 -- Keep games rendering while another workspace is on screen. A game presents
 -- through the compositor, so a window Hyprland is not drawing never gets its
 -- buffers back, Present blocks, and the game's main thread stalls with it:

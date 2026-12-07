@@ -15,6 +15,9 @@ TestCase {
         property bool reducedMotion: false
         property int osdWidth: 280
         property int widgetRadius: 8
+        property int panelRadius: 16
+        property color barHighlight: "#20ffffff"
+        property bool highContrast: false
         property int borderWidth: 1
         property color panelSurface: "#202020"
         property color outline: "#808080"

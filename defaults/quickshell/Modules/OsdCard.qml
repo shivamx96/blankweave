@@ -1,12 +1,14 @@
 import QtQuick
 import QtQuick.Layouts
-Rectangle {
+import "../Components"
+GlassSurface {
     id: root
     required property var theme
+    surfaceTheme: theme
     required property var feedback
     implicitWidth: theme.osdWidth
     implicitHeight: content.implicitHeight + theme.spacing("panel") * 2
-    radius: theme.widgetRadius
+    radius: theme.panelRadius
     color: theme.panelSurface
     border.width: theme.borderWidth
     border.color: theme.outlineStrong
