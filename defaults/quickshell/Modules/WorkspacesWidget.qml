@@ -67,12 +67,39 @@ Item {
     Layout.preferredWidth: implicitWidth
     Layout.preferredHeight: implicitHeight
 
+    readonly property real pillRadius: Math.max(0, theme.barRadius - (theme.barHeight - theme.widgetHeight) / 2)
+    readonly property Item activeButton: {
+        const count = workspaceButtons.count
+        for (let index = 0; index < count; index++) {
+            const button = workspaceButtons.itemAt(index)
+            if (button && button.activeWorkspace)
+                return button
+        }
+        return null
+    }
+
+    // One pill for the workspace showing on this monitor; it slides between
+    // buttons rather than each button lighting its own.
+    Rectangle {
+        visible: root.activeButton !== null
+        x: root.activeButton ? root.activeButton.x : 0
+        width: root.activeButton ? root.activeButton.width : 0
+        height: parent.height
+        radius: root.pillRadius
+        color: root.theme.accentSurface
+
+        Behavior on x {
+            NumberAnimation { duration: root.theme.motionDuration; easing.type: root.theme.motionEasing }
+        }
+    }
+
     RowLayout {
         id: row
         anchors.fill: parent
         spacing: 2
 
         Repeater {
+            id: workspaceButtons
             model: root.workspaceIds
 
             Item {
@@ -114,27 +141,16 @@ Item {
                     color: theme.accentBright
                 }
 
-                Item {
-                    id: workspaceTrace
+                Rectangle {
+                    z: -1
+                    anchors.fill: parent
+                    radius: root.pillRadius
+                    color: workspaceMouse.pressed ? theme.surfacePressed : theme.surfaceHover
+                    opacity: workspaceMouse.containsMouse && !workspaceButton.activeWorkspace ? 1 : 0
 
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    y: root.bar.atBottom ? 1 : parent.height - height - 1
-                    width: workspaceButton.activeWorkspace ? 17 : (workspaceMouse.containsMouse ? 11 : 0)
-                    height: 2
-
-                    Behavior on width {
-                        NumberAnimation { duration: Math.round(root.theme.motionDuration * 150 / 150); easing.type: Easing.OutCubic }
+                    Behavior on opacity {
+                        NumberAnimation { duration: root.theme.motionDuration; easing.type: root.theme.motionEasing }
                     }
-
-                    Rectangle {
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        y: root.bar.atBottom ? 0 : parent.height - height
-                        height: workspaceButton.activeWorkspace ? 2 : 1
-                        color: workspaceButton.activeWorkspace ? theme.accentBright : theme.outlineStrong
-                        opacity: workspaceButton.activeWorkspace ? 0.82 : 0.65
-                    }
-
                 }
 
                 MouseArea {
