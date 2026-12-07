@@ -54,7 +54,7 @@ RowLayout {
             z: -1
             anchors.fill: parent
             radius: Math.min(root.theme.widgetRadius, height / 2)
-            color: copyMouse.containsMouse ? root.theme.surfaceHover : "transparent"
+            color: copyMouse.containsMouse ? root.theme.surfaceHover : root.theme.stateFillClear
 
             Behavior on color { ColorAnimation { duration: root.theme.motionDuration; easing.type: root.theme.motionEasing } }
         }

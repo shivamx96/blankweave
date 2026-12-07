@@ -38,7 +38,7 @@ TextField {
 
     background: Rectangle {
         radius: Math.min(root.theme.widgetRadius, height / 2)
-        color: root.activeFocus ? root.theme.accentSurface : "transparent"
+        color: root.activeFocus ? root.theme.accentSurface : root.theme.stateFillClear
         border.width: root.activeFocus ? Math.max(1, root.theme.borderWidth) : root.theme.borderWidth
         border.color: root.activeFocus ? root.theme.accentBright : root.theme.outline
 

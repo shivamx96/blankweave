@@ -79,6 +79,11 @@ QtObject {
     readonly property color surface: token("surface")
     readonly property color surfaceRaised: token("surfaceRaised")
     readonly property color surfaceHover: token("surfaceHover")
+    // The "off" end of an animated state fill: the hover colour fully clear.
+    // Fading to Qt's "transparent" (transparent black) drags the fill through
+    // grey on its way out, which read as a second, stuck hover; fading to a
+    // clear hover colour only changes its alpha.
+    readonly property color stateFillClear: Qt.rgba(surfaceHover.r, surfaceHover.g, surfaceHover.b, 0)
     readonly property color surfacePressed: token("surfacePressed")
     readonly property color scrim: token("scrim")
     readonly property color text: token("text")

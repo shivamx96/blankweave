@@ -92,8 +92,8 @@ processes_json=$(printf '%s\n' "$process_lines" | jq -Rn '[
     }
 ]')
 
-tooltip=$(printf 'Memory: %s / %s GiB\nAvailable: %s GiB\nReclaimable cache: %s GiB' \
-    "$used_gib" "$total_gib" "$available_gib" "$cache_gib")
+tooltip=$(printf 'Memory: %s%% · %s / %s GiB\nAvailable: %s GiB\nReclaimable cache: %s GiB' \
+    "$usage" "$used_gib" "$total_gib" "$available_gib" "$cache_gib")
 
 jq -cn \
     --arg text "$usage" \

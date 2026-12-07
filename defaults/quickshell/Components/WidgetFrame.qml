@@ -21,6 +21,13 @@ Item {
     property int iconVisualSize: theme.barIconSize + 1
     property int iconPixelSize: theme.barIconSize
     property string label: ""
+    // A metric's reading as a fraction (0–1) shows the mark inside a ring
+    // gauge in place of the label, which then belongs in the tooltip; a
+    // negative gauge with gaugeEnabled keeps the empty ring, for a reading
+    // that is unavailable.
+    property bool gaugeEnabled: false
+    property real gauge: -1
+    readonly property bool gaugeShown: gaugeEnabled && iconMark !== ""
     property string tooltip: ""
     property var dataSources: []
     readonly property bool dataStale: dataSources.some(source => source.stale)
@@ -74,7 +81,7 @@ Item {
     RowLayout {
         id: content
         anchors.centerIn: parent
-        spacing: root.label ? theme.widgetContentGap : 0
+        spacing: root.label && !root.gaugeShown ? theme.widgetContentGap : 0
 
         IconImage {
             visible: root.iconImage.toString() !== ""
@@ -85,10 +92,34 @@ Item {
         }
 
         VectorMark {
+            visible: root.iconMark !== "" && !root.gaugeShown
             mark: root.iconMark
             markColor: root.foreground
             accentColor: root.markAccent
             visualSize: root.iconVisualSize
+        }
+
+        // A metric draws its mark inside a ring that fills with the reading.
+        // The ring takes the mark's accent detail as its fill, so it follows
+        // active, attention, and stale exactly as the mark does.
+        // Loaded only where a widget shows a gauge, so other entries carry no Shape.
+        Loader {
+            active: root.gaugeShown
+            visible: active
+            sourceComponent: RingGauge {
+                theme: root.theme
+                value: root.gauge
+                size: root.theme.barIconSize + 6
+                fillColor: root.markAccent
+
+                VectorMark {
+                    anchors.centerIn: parent
+                    mark: root.iconMark
+                    markColor: root.foreground
+                    accentColor: root.markAccent
+                    visualSize: root.theme.barIconSize - 5
+                }
+            }
         }
 
         Text {
@@ -101,7 +132,7 @@ Item {
         }
 
         Text {
-            visible: !root.iconOnly && root.label !== ""
+            visible: !root.iconOnly && !root.gaugeShown && root.label !== ""
             Layout.preferredWidth: root.labelWidth > 0 ? root.labelWidth : implicitWidth
             text: root.label
             color: root.foreground
@@ -125,7 +156,7 @@ Item {
         color: mouse.pressed ? root.theme.surfacePressed
             : mouse.containsMouse ? root.theme.surfaceHover
             : root.active ? root.theme.accentSurface
-            : "transparent"
+            : root.theme.stateFillClear
 
         Behavior on color {
             ColorAnimation { duration: root.theme.motionDuration; easing.type: root.theme.motionEasing }

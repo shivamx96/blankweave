@@ -56,6 +56,8 @@ WidgetFrame {
     }
 
     iconMark: root.memoryMark
+    gaugeEnabled: true
+    gauge: Number.isFinite(Number(status.usage)) && status.text !== "—" ? Number(status.usage) / 100 : -1
     horizontalPadding: 7
     labelWidth: theme.metricLabelWidth
     label: String(status.text ?? "—") + "%"

@@ -1020,7 +1020,14 @@ Process-backed modules (CPU, GPU, memory, network) use scripts that output JSON:
 {"text":"7","tooltip":"GPU: 7%\nTemp: 44°C\nVRAM: 1.4/32 GB"}
 ```
 
-`MetricWidget.qml` reads the `text` and `tooltip` fields. See `gpu-usage.sh`,
+`MetricWidget.qml` reads the `text` and `tooltip` fields. The CPU, GPU, and
+memory widgets set `WidgetFrame.gaugeEnabled` and `gauge` (the reading as
+0–1), which draws their mark inside `Components/RingGauge.qml` in place of a
+percentage label: the ring fills clockwise in the mark's accent detail, so it
+follows active, attention, and stale exactly as the mark does. The exact
+figure lives in the tooltip's first line and in the panel, so every metric
+script's tooltip must state its percentage. An unavailable reading (GPU
+telemetry without utilization) is `-1`, the empty ring, never a zero. See `gpu-usage.sh`,
 `cpu-usage.sh`, and `memory-usage.sh` as references. Prefer native Quickshell
 services for reactive state such as Hyprland workspaces, PipeWire, Bluetooth,
 and UPower.
@@ -1246,7 +1253,11 @@ Colour roles the shell relies on: secondary text is `textMuted` with no
 extra opacity (stacking opacity on it fell below 2:1 in light mode); accent
 text and text selection use `accentBright`; `divider` is only a decorative
 grouping line and never a foreground; slider tracks, bar separators, and
-small inactive marks use `outlineStrong`; a slider's filled range and handle
+small inactive marks use `outlineStrong`; a gauge ring's track is the quieter
+`outline`, because its fill alone carries the reading and must not blend into
+it; an animated state fill fades out to `stateFillClear` (the hover colour,
+fully clear), never `"transparent"`, which is transparent black and drags the
+fade through grey, and `tests/quickshell-style.sh` rejects the latter; a slider's filled range and handle
 stay `accent`. `tests/theme-apply.sh` runs `tests/theme_contrast.py` over
 every bundled theme and mode with alpha compositing: text, secondary,
 status, lock, notification, and accent text need 4.5:1; slider track and

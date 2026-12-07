@@ -51,6 +51,8 @@ WidgetFrame {
     }
 
     iconMark: root.cpuMark
+    gaugeEnabled: true
+    gauge: Number.isFinite(Number(status.usage)) && status.text !== "—" ? Number(status.usage) / 100 : -1
     horizontalPadding: 7
     labelWidth: theme.metricLabelWidth
     label: String(status.text ?? "—") + "%"
