@@ -114,16 +114,21 @@ Item {
         }
     }
 
+    // The state pill sits inside the island with concentric corners (the
+    // island's radius less its vertical padding). Hover and press use the
+    // palette's interaction surfaces and an open panel uses accentSurface, so
+    // `active` keeps meaning open or transient, never a steady condition.
     Rectangle {
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: root.bar.atBottom ? 0 : parent.height - height
-        width: mouse.containsMouse ? Math.max(8, root.width - root.horizontalPadding * 2) : 0
-        height: 1
-        color: root.dataStale ? root.theme.textMuted : root.attention ? root.theme.critical : root.theme.accentBright
-        opacity: mouse.pressed ? 1 : 0.72
+        z: -1
+        anchors.fill: parent
+        radius: Math.max(0, root.theme.barRadius - (root.theme.barHeight - root.theme.widgetHeight) / 2)
+        color: mouse.pressed ? root.theme.surfacePressed
+            : mouse.containsMouse ? root.theme.surfaceHover
+            : root.active ? root.theme.accentSurface
+            : "transparent"
 
-        Behavior on width {
-            NumberAnimation { duration: root.theme.motionDuration; easing.type: root.theme.motionEasing }
+        Behavior on color {
+            ColorAnimation { duration: root.theme.motionDuration; easing.type: root.theme.motionEasing }
         }
     }
 

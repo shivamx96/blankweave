@@ -528,7 +528,10 @@ the edge strip plus each island's column of that band, so the gaps between
 islands pass clicks through while `BarHitGeometry` still reaches the screen edge.
 Widgets with their own mouse handling, such as the workspace buttons, extend
 their hit areas by `bar.edgeReach` instead, so pushing the pointer against the
-edge still selects them.
+edge still selects them. Widget states are pills nested in the island
+(radius `barRadius` less the island's vertical padding): `surfaceHover` and
+`surfacePressed` for pointer feedback, `accentSurface` for an open panel, and a
+single `accentSurface` pill that slides to the workspace showing on the monitor.
 Each feature is an internal QML module under `defaults/quickshell/Modules/`.
 Reusable presentation lives under `Components/`, and process-backed data goes
 through `Services/ScriptPoller.qml`.
