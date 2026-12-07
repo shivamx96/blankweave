@@ -10,13 +10,13 @@ grep -q 'force_zero_scaling = true' "$hypr/hyprland.lua"
 
 # Recovery and input wake options belong to misc, beside existing booleans.
 for option in allow_session_lock_restore key_press_enables_dpms mouse_move_enables_dpms; do
-    awk '/    misc = {/,/    },/' "$hypr/hyprland.lua" | grep -q "$option = true"
+    grep -q "$option = true" <<< "$(awk '/    misc = {/,/    },/' "$hypr/hyprland.lua")"
 done
 
 # Games keep rendering while another workspace is on screen; the class match
 # covers every Steam game window (steam_app_<appid>).
 grep -q 'match = { class = "^steam_app_\[0-9\]+$" }' "$hypr/windowrules.lua"
-awk '/render-unfocused-steam-games/,/\}\)/' "$hypr/windowrules.lua" | grep -q 'render_unfocused = true'
+grep -q 'render_unfocused = true' <<< "$(awk '/render-unfocused-steam-games/,/\}\)/' "$hypr/windowrules.lua")"
 
 # The Lua files at least parse; the compositor validates the rest on install.
 if command -v luac > /dev/null 2>&1; then
