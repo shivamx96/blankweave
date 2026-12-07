@@ -256,8 +256,12 @@ PanelWindow {
 
         visible: root.tooltipTarget !== null && root.tooltipText !== ""
         color: "transparent"
+        // Placed like ControlPopup: popupGap from the islands, kept as a
+        // transparent margin on the bar side when the bar is at the bottom.
+        readonly property int barClearance: root.atBottom ? root.theme.popupGap : 0
+
         implicitWidth: Math.min(420, tooltipLabel.implicitWidth + 24)
-        implicitHeight: tooltipLabel.implicitHeight + 18
+        implicitHeight: tooltipLabel.implicitHeight + 18 + barClearance
 
         anchor {
             id: tooltipAnchor
@@ -277,19 +281,20 @@ PanelWindow {
                 if (!target)
                     return
 
-                const targetY = root.atBottom ? 0 : target.height + 7
                 const point = root.contentItem.mapFromItem(
                     target,
                     target.width / 2 - tooltipWindow.implicitWidth / 2,
-                    targetY
+                    0
                 )
-                tooltipAnchor.rect.x = Math.round(Math.max(4, Math.min(point.x, root.width - tooltipWindow.implicitWidth - 4)))
-                tooltipAnchor.rect.y = Math.round(point.y)
+                const inset = root.theme.barInset
+                tooltipAnchor.rect.x = Math.round(Math.max(inset, Math.min(point.x, root.width - tooltipWindow.implicitWidth - inset)))
+                tooltipAnchor.rect.y = root.atBottom ? 0 : root.height + root.theme.popupGap
             }
         }
 
         Rectangle {
             anchors.fill: parent
+            anchors.bottomMargin: tooltipWindow.barClearance
             radius: root.theme.widgetRadius
             color: root.theme.surfaceRaised
             border.width: 1

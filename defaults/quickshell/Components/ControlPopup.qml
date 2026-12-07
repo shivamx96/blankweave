@@ -38,7 +38,13 @@ PopupWindow {
     implicitWidth: panelWidth
     readonly property real maximumHeight: Geometry.maximum(
         ((bar.screen && bar.screen.height) || 1080), bar.height)
-    implicitHeight: Math.min(maximumHeight, panelContent.naturalHeight + root.theme.spacing("section") * 2)
+    // The panel floats popupGap away from the islands. Under a top bar the
+    // anchor can sit past the bar surface; above a bottom bar a negative anchor
+    // rect is not allowed, so the surface keeps the gap as a transparent margin
+    // on the bar side, outside the input mask and below the blur threshold.
+    readonly property int barClearance: root.bar.atBottom ? root.theme.popupGap : 0
+    implicitHeight: Math.min(maximumHeight, panelContent.naturalHeight + root.theme.spacing("section") * 2) + barClearance
+    mask: Region { item: panelScope }
 
     onClosed: {
         if (preserveNextClose) {
@@ -97,12 +103,10 @@ PopupWindow {
             const targetX = root.anchorAlignment === "center"
                 ? target.width / 2 - root.implicitWidth / 2
                 : target.width - root.implicitWidth
-            // A bottom-anchored surface cannot offer a negative anchor rect;
-            // use the target's top edge and let upward gravity place the panel.
-            const targetY = root.bar.atBottom ? 0 : target.height + 8
-            const point = root.bar.contentItem.mapFromItem(target, targetX, targetY)
-            popupAnchor.rect.x = Math.round(Math.max(6, Math.min(point.x, root.bar.width - root.implicitWidth - 6)))
-            popupAnchor.rect.y = Math.round(point.y)
+            const point = root.bar.contentItem.mapFromItem(target, targetX, 0)
+            const inset = root.theme.barInset
+            popupAnchor.rect.x = Math.round(Math.max(inset, Math.min(point.x, root.bar.width - root.implicitWidth - inset)))
+            popupAnchor.rect.y = root.bar.atBottom ? 0 : root.bar.height + root.theme.popupGap
         }
     }
 
@@ -110,6 +114,7 @@ PopupWindow {
         id: panelScope
         readonly property var panelController: root
         anchors.fill: parent
+        anchors.bottomMargin: root.barClearance
         focus: root.visible
         Keys.priority: Keys.AfterItem
         Keys.onPressed: event => root.handleKey(event)

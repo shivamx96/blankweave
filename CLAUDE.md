@@ -532,8 +532,10 @@ through `Services/ScriptPoller.qml`.
 
 Bar position and visibility are shared shell preferences exposed in the system
 overview panel. The bar can anchor to either vertical screen edge. Every
-`ControlPopup` and tooltip must flip its anchor and gravity with that edge, and
-bar-edge indicators must face the desktop. The fullscreen policy follows
+`ControlPopup` and tooltip must flip its anchor and gravity with that edge and
+float `popupGap` from the islands; above a bottom bar, where a negative anchor
+rect is not allowed, the popup keeps that gap as a transparent margin outside
+its input mask. Bar-edge indicators must face the desktop. The fullscreen policy follows
 `Hyprland.monitorFor(screen).activeWorkspace.hasFullscreen`, so each monitor
 reacts to its own workspace. Auto-hide always uses a zero exclusive zone to
 avoid moving tiled windows during reveal; fullscreen hide releases its zone only
