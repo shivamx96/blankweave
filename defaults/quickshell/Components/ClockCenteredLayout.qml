@@ -9,6 +9,15 @@ Item {
     property bool weatherFirst: true
     implicitWidth: clockVisible ? clockSlot.width : weatherSlot.width
     implicitHeight: Math.max(clockSlot.height, weatherSlot.height)
+    // The span both widgets cover, in this item's coordinates. The weather
+    // sits outside the item's own width so the clock stays centred, so a
+    // background around both must use this rather than the item's bounds.
+    readonly property bool weatherShown: weatherSlot.width > 0
+    readonly property real contentLeft: clockVisible && weatherShown ? Math.min(clockSlot.x, weatherSlot.x)
+        : clockVisible ? clockSlot.x : weatherSlot.x
+    readonly property real contentRight: clockVisible && weatherShown
+        ? Math.max(clockSlot.x + clockSlot.width, weatherSlot.x + weatherSlot.width)
+        : clockVisible ? clockSlot.x + clockSlot.width : weatherSlot.x + weatherSlot.width
     Item {
         id: clockSlot
         objectName: "centeredClockSlot"

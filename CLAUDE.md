@@ -517,7 +517,15 @@ All scripts live in `defaults/shell/`, deployed to `~/.local/share/blankweave/sh
 
 ### Quickshell modules
 
-The full-width bar is split into three aligned sections in `defaults/quickshell/Bar/Bar.qml`.
+The bar is three floating glass islands in `defaults/quickshell/Bar/Bar.qml`.
+The left and right `WidgetSection`s and the centre `ClockCenteredLayout` keep
+their own layout; a `Components/BarIsland.qml` behind each hugs its span plus
+`islandPadding` (the centre one covers clock and weather together, while the
+clock itself stays centred). Islands sit `barInset` from the screen edges with
+`barRadius` corners; these, like `popupGap`, are design tokens. The bar surface
+and its exclusive zone span the inset plus `barHeight`, and the input mask is
+the edge strip plus each island's column of that band, so the gaps between
+islands pass clicks through while `BarHitGeometry` still reaches the screen edge.
 Each feature is an internal QML module under `defaults/quickshell/Modules/`.
 Reusable presentation lives under `Components/`, and process-backed data goes
 through `Services/ScriptPoller.qml`.
