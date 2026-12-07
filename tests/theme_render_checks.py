@@ -23,10 +23,13 @@ assert shadow["range"] == (12 if state["mode"] == "light" else 8)
 assert f'shadow_range = {shadow["range"]},' in hypr
 assert 'shadow_offset = { 0, 2 },' in hypr
 
-# Explicit legacy geometry, independent of the template-token assertions above.
+# Explicit default geometry, independent of the template-token assertions above.
+# Windows, notifications, borders, and the lock field keep their legacy values;
+# panels moved from 14 to 20 with the glass redesign, to sit with the islands.
 keys = ("windowRadius", "windowBorderWidth", "notificationRadius", "borderWidth", "panelRadius", "lockFieldRadius")
 if state["theme"] in ("obsidian", "moss"):
-    assert tuple(shape[k] for k in keys) == (10, 2, 0, 1, 14, 10)
+    assert tuple(shape[k] for k in keys) == (10, 2, 0, 1, 20, 10)
+    assert shape["controlRadius"] == 10
 elif state["theme"] == "aurora":
     assert tuple(shape[k] for k in keys) == (8, 2, 8, 1, 8, 5)
 elif state["theme"] == "shape-test":

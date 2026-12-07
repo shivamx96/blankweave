@@ -174,10 +174,10 @@ QtObject {
     readonly property int popupGap: spacing("popupGap")
     readonly property int barRadius: Math.min(designValue("shape", "barRadius", 20), Math.floor(barHeight / 2))
     readonly property int widgetHeight: designValue("sizes", "widgetHeight", 30)
-    readonly property int widgetRadius: designValue("shape", "controlRadius", 4)
-    // Panels hang below the bar as separate surfaces, so they take the same
-    // gentle curve as the compositor's windows rather than the bar's tighter one.
-    readonly property int panelRadius: designValue("shape", "panelRadius", 14)
+    readonly property int widgetRadius: designValue("shape", "controlRadius", 10)
+    // Panels float beside the bar's pill-shaped islands, so they take the
+    // islands' generous curve; controls inside them follow controlRadius.
+    readonly property int panelRadius: designValue("shape", "panelRadius", 20)
     readonly property int sectionPadding: designValue("spacing", "sectionPadding", 7)
     readonly property int widgetPadding: designValue("spacing", "widgetPadding", 6)
     readonly property int metricLabelWidth: designValue("sizes", "metricLabelWidth", 32)

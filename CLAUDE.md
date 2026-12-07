@@ -1224,8 +1224,9 @@ the Hyprlock panel and its borders, and Dunst's frame; `windowRadius` and
 `windowBorderWidth` drive Hyprland windows, `notificationRadius` Dunst's
 corners, and `lockFieldRadius` the Hyprlock input. Their defaults are the
 values Obsidian and Moss have always rendered (windows 10 and 2,
-notifications square, lock field 10), and `tests/theme_render_checks.py`
-asserts those stay put; Aurora sets its own. The rendered `theme.lua` also
+notifications square, lock field 10), except that panels (20) and controls
+(10) were rounded to sit with the glass bar's pill islands;
+`tests/theme_render_checks.py` asserts those values; Aurora sets its own. The rendered `theme.lua` also
 carries a per-mode window shadow (a low-alpha canvas tint in dark mode, a
 much lighter neutral in light mode), because Hyprland's default shadow draws
 a black keyline around every light-mode window; `hyprland.lua` keeps its
