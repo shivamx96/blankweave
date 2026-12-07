@@ -19,9 +19,10 @@ grep -q 'match = { class = "^steam_app_\[0-9\]+$" }' "$hypr/windowrules.lua"
 grep -q 'render_unfocused = true' <<< "$(awk '/render-unfocused-steam-games/,/\}\)/' "$hypr/windowrules.lua")"
 
 # The shell's glass surfaces are blurred by the compositor: the bar together
-# with its popups, and the launcher. ignore_alpha keeps the transparent parts
-# of the full-width bar surface unblurred.
-for namespace in blankweave-bar blankweave-launcher; do
+# with its popups, the launcher, the transient toasts, and Dunst. ignore_alpha keeps
+# the transparent parts of the full-width bar surface unblurred.
+for namespace in blankweave-bar blankweave-launcher blankweave-osd blankweave-low-battery \
+    blankweave-welcome blankweave-voxtype-transcript notifications; do
     rule=$(awk -v ns="namespace = \"^$namespace\$\"" 'index($0, ns) { found = 1 } found { print } found && /^\}\)/ { exit }' "$hypr/windowrules.lua")
     grep -q 'blur = true' <<< "$rule"
     grep -q 'ignore_alpha = 0\.' <<< "$rule"

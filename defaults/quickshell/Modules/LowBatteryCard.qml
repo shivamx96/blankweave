@@ -2,15 +2,16 @@ import QtQuick
 import QtQuick.Layouts
 import "../Components"
 
-Rectangle {
+GlassSurface {
     id: root
     required property var theme
+    surfaceTheme: theme
     required property var power
     readonly property var warning: power.lowBattery
     readonly property color warningColor: warning.warningLevel === 5 ? theme.critical : theme.warning
     implicitWidth: content.implicitWidth + theme.spacing("panel") * 2
     implicitHeight: content.implicitHeight + theme.spacing("panel") * 2
-    radius: root.theme.widgetRadius
+    radius: root.theme.panelRadius
     color: root.theme.panelSurface
     border.width: root.theme.borderWidth
     border.color: root.warningColor

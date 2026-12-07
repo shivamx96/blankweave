@@ -73,8 +73,10 @@ def checks(state):
             yield f"lock {token}/panel over {extreme}", ratio(rgba(lock[token]), panel), 4.5
         for token in ("text", "placeholder"):
             yield f"lock {token}/input over {extreme}", ratio(rgba(lock[token]), field), 4.5
+    # Dunst's background is the translucent panelSurface, blurred like the
+    # shell's panels, so it is held to the same composite over the canvas.
     for token in ("text", "textMuted"):
-        yield f"Dunst {token}/background", ratio(rgba(c[token]), rgba(c["panelSurface"][:7])), 4.5
+        yield f"Dunst {token}/background", ratio(rgba(c[token]), surfaces["panelSurface"]), 4.5
 
 
 def main():

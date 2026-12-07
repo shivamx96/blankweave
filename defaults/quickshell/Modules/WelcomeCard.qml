@@ -2,13 +2,14 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import "../Components"
-Rectangle {
+GlassSurface {
     id: root
     required property var theme
+    surfaceTheme: theme
     signal dismissed()
     implicitWidth: theme.osdWidth + theme.spacing("panel") * 8
     implicitHeight: content.implicitHeight + theme.spacing("panel") * 2
-    radius: theme.widgetRadius
+    radius: theme.panelRadius
     color: theme.panelSurface
     border.width: theme.borderWidth
     border.color: theme.outline

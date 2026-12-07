@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
+import "../Components"
 
 PanelWindow {
     id: root
@@ -63,17 +64,29 @@ PanelWindow {
         }
     }
 
-    Rectangle {
+    GlassSurface {
         id: card
 
+        surfaceTheme: root.theme
         anchors.fill: parent
-        radius: root.deliveryCopied ? 12 : 10
-        color: cardMouse.containsMouse ? root.theme.surfaceHover : root.theme.panelSurface
-        border.width: 1
+        // A pill while it shows one line, a panel corner once it grows.
+        radius: Math.min(root.theme.panelRadius, height / 2)
+        color: root.theme.panelSurface
+        border.width: root.theme.borderWidth
         border.color: root.theme.outlineStrong
 
-        Behavior on color {
-            ColorAnimation { duration: Math.round(root.theme.motionDuration * 120 / 150) }
+        // Hover fills the glass rather than replacing its tint, so the
+        // blurred desktop keeps showing at the edge.
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: card.border.width
+            radius: Math.max(0, card.radius - card.border.width)
+            color: root.theme.surfaceHover
+            opacity: cardMouse.containsMouse ? 0.6 : 0
+
+            Behavior on opacity {
+                NumberAnimation { duration: Math.round(root.theme.motionDuration * 120 / 150) }
+            }
         }
 
         RowLayout {

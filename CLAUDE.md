@@ -571,13 +571,18 @@ nothing resolves.
 The shell's floating surfaces are glass. `Components/GlassSurface.qml` is a
 `ThemeSurface` with a short sheen along its top edge, and Hyprland blurs what
 shows through it via the layer rules in `windowrules.lua` (`blankweave-bar`
-with `blur_popups`, covering control panels and tooltips, and
-`blankweave-launcher`). Glass adds no colour tokens: the tint is the palette's
+with `blur_popups`, covering control panels and tooltips,
+`blankweave-launcher`, and one rule per toast namespace: OSD, low battery,
+welcome, and the dictation transcript). Glass adds no colour tokens: the tint is the palette's
 surface colour, so its alpha is the theme's translucency, and an opaque
 palette such as high contrast is solid and drops the sheen. Those rules set
 `ignore_alpha`; a glass tint must stay above it, and anything meant to remain
 unblurred, such as a soft shadow, below it. Use `GlassSurface` for new floating
-shell surfaces; the Settings window and Dunst are ordinary opaque surfaces.
+shell surfaces, with its own exact layer rule. Dunst matches without
+QML: its template takes the translucent `panelSurface`, rounds every corner,
+sits `barInset` from the edge and `popupGap` below the bar, and its
+`notifications` layer has the same blur rule. The Settings window is an
+ordinary opaque surface.
 
 Vector artwork lives in `Assets/marks.js` as tokenised SVG templates and is
 drawn through `Components/VectorMark.qml`, which resolves `{fg}` to the caller's
@@ -1227,9 +1232,10 @@ decision. `panelRadius`, `controlRadius`, and `borderWidth` drive the shell,
 the Hyprlock panel and its borders, and Dunst's frame; `windowRadius` and
 `windowBorderWidth` drive Hyprland windows, `notificationRadius` Dunst's
 corners, and `lockFieldRadius` the Hyprlock input. Their defaults are the
-values Obsidian and Moss have always rendered (windows 10 and 2,
-notifications square, lock field 10), except that panels (20) and controls
-(10) were rounded to sit with the glass bar's pill islands;
+values Obsidian and Moss have always rendered (windows 10 and 2), except
+that panels (20), notifications (20), and controls (10) were rounded and the
+lock field (27, half its height) became a pill, to sit with the glass bar's
+pill islands;
 `tests/theme_render_checks.py` asserts those values; Aurora sets its own. The rendered `theme.lua` also
 carries a per-mode window shadow (a low-alpha canvas tint in dark mode, a
 much lighter neutral in light mode), because Hyprland's default shadow draws

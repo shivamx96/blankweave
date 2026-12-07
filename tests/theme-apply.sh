@@ -103,7 +103,12 @@ assert_rendered
 [[ $(jq -r '.colors.accent' "$state") == '#3b82f6' ]]
 [[ $(jq -r '.wallpaper' "$state") == "$data/themes/obsidian/obsidian-dark.png" ]]
 [[ -f $(jq -r '.wallpaper' "$state") ]]
-grep -Fxq 'background = "#0b111c"' "$dunstrc"
+# Notifications are glass: the translucent panel tint, rounded on every corner,
+# placed on the bar islands' inset and the popups' gap.
+grep -Fxq 'background = "#0b111cc7"' "$dunstrc"
+for line in 'corners = all' 'offset = (8, 8)' 'gap_size = 8'; do
+    grep -Fxq "$line" "$dunstrc"
+done
 grep -Fxq 'frame_color = "#4f75ad"' "$dunstrc"
 
 # Notification interaction, placement, idle retention and critical DND bypass.
@@ -182,7 +187,7 @@ assert_rendered
 [[ $(jq -r '.theme' "$state") == obsidian ]]
 [[ $(jq -r '.mode' "$state") == light ]]
 [[ $(jq -r '.label' "$state") == Porcelain ]]
-grep -Fxq 'background = "#f8fbff"' "$dunstrc"
+grep -Fxq 'background = "#f8fbffd1"' "$dunstrc"
 grep -Fxq 'background = "#f7fbff"' "$voxtype"
 grep -Fxq 'color = "#1d4ed8"' "$voxtype"
 grep -Fxq "\$accent = rgba(1d4ed8ff)" "$hyprlock"
