@@ -39,7 +39,7 @@ grep -Fxq 'record start --clipboard' "$log"
 
 # Settings recording must use the clipboard even when an editable widget has focus.
 run_record editable start-clipboard
-tail -n 1 "$log" | grep -Fxq 'record start --clipboard --no-auto-submit'
+[[ $(tail -n 1 "$log") == 'record start --clipboard --no-auto-submit' ]]
 [[ $(< "$runtime/blankweave/voxtype-output-mode") == clipboard ]]
 
 transcript=$'Unicode stays intact: café, हिन्दी, 日本語.\nSecond line.'
@@ -57,36 +57,38 @@ transcript_state=$state_home/blankweave/voxtype-last-transcript.json
 [[ ! -e $runtime/blankweave/voxtype-output-mode ]]
 
 run_record editable start
-tail -n 1 "$log" | grep -Fxq 'record start'
-printf 'typed normally' \
+[[ $(tail -n 1 "$log") == 'record start' ]]
+# Capture first so pipefail still fails the test if post-processing fails.
+output=$(printf 'typed normally' \
     | XDG_RUNTIME_DIR=$runtime XDG_STATE_HOME=$state_home \
-        "$repository/defaults/shell/voxtype-post-process.sh" \
-    | grep -Fxq 'typed normally'
+        "$repository/defaults/shell/voxtype-post-process.sh")
+grep -Fxq 'typed normally' <<< "$output"
 [[ $(jq -r '.delivery' "$transcript_state") == type ]]
 
 # Unknown accessibility is not proof that a target is absent. Preserve the
 # user's clipboard and let normal typing proceed, while retaining the text.
 run_record unknown start
-tail -n 1 "$log" | grep -Fxq 'record start'
+[[ $(tail -n 1 "$log") == 'record start' ]]
 [[ $(< "$runtime/blankweave/voxtype-output-mode") == unverified ]]
-printf 'recoverable unknown target' \
+# Capture first so pipefail still fails the test if post-processing fails.
+output=$(printf 'recoverable unknown target' \
     | XDG_RUNTIME_DIR=$runtime XDG_STATE_HOME=$state_home \
-        "$repository/defaults/shell/voxtype-post-process.sh" \
-    | grep -Fxq 'recoverable unknown target'
+        "$repository/defaults/shell/voxtype-post-process.sh")
+grep -Fxq 'recoverable unknown target' <<< "$output"
 [[ $(jq -r '.delivery' "$transcript_state") == unverified ]]
 
 # Detector crashes and timeout(1)'s 124 status are uncertainty too. They must
 # never bypass the retained transcript and compact recovery chip.
 for uncertain_focus in timeout failure; do
     run_record "$uncertain_focus" start
-    tail -n 1 "$log" | grep -Fxq 'record start'
+    [[ $(tail -n 1 "$log") == 'record start' ]]
     [[ $(< "$runtime/blankweave/voxtype-output-mode") == unverified ]]
 done
 
 # Toggling an active recording stops it without re-evaluating its output mode.
 printf 'recording\n' > "$runtime/voxtype/state"
 run_record none toggle
-tail -n 1 "$log" | grep -Fxq 'record toggle'
+[[ $(tail -n 1 "$log") == 'record toggle' ]]
 
 # A truly empty Hyprland focus result is a definite clipboard route and a
 # terminal remains a valid typing target even when AT-SPI is unavailable.

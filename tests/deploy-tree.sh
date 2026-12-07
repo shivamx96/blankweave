@@ -36,7 +36,7 @@ blankweave_deploy_tree "$source_tree" "$destination"
 
 diff -ru "$source_tree" "$destination"
 [[ ! -e $destination/Old/Stale.qml ]]
-if find "$test_root/live" -maxdepth 1 -name '.quickshell.deploy.*' | grep -q .; then
+if grep -q . < <(find "$test_root/live" -maxdepth 1 -name '.quickshell.deploy.*'); then
     printf 'Deployment left a staged directory behind.\n' >&2
     exit 1
 fi

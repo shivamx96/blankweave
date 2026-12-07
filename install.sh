@@ -199,7 +199,7 @@ if [[ ${BLANKWEAVE_PACKAGE_POLICY:-upgrade} == upgrade ]]; then
 echo "Enabling multilib repository..."
 if ! grep -q "^\[multilib\]" /etc/pacman.conf; then
     echo -e "\n[multilib]\nInclude = /etc/pacman.d/mirrorlist" >> /etc/pacman.conf
-elif grep -A1 "^\[multilib\]" /etc/pacman.conf | grep -q "^#Include"; then
+elif grep -q "^#Include" < <(grep -A1 "^\[multilib\]" /etc/pacman.conf); then
     sed -i '/^\[multilib\]/{n;s/^#Include/Include/}' /etc/pacman.conf
 fi
 
@@ -322,23 +322,23 @@ blankweave_deploy_tree "$REPO_DIR/defaults/quickshell" "$DOTS_DIR/quickshell" \
     || { echo "Failed to deploy quickshell"; exit 1; }
 rm -rf "$DOTS_DIR/voxtype"
 if installer_profile_enabled voice-dictation; then
-    cp -rv "$REPO_DIR/defaults/voxtype" "$DOTS_DIR/" || { echo "Failed to copy VoxType config"; exit 1; }
+    cp -Rv "$REPO_DIR/defaults/voxtype" "$DOTS_DIR/" || { echo "Failed to copy VoxType config"; exit 1; }
 fi
-cp -rv "$REPO_DIR/defaults/dunst" "$DOTS_DIR/" || { echo "Failed to copy dunst"; exit 1; }
-cp -rv "$REPO_DIR/defaults/thunar" "$DOTS_DIR/" || { echo "Failed to copy thunar"; exit 1; }
-cp -rv "$REPO_DIR/defaults/ghostty" "$DOTS_DIR/" || { echo "Failed to copy ghostty"; exit 1; }
-cp -rv "$REPO_DIR/defaults/xdg-desktop-portal" "$DOTS_DIR/" || { echo "Failed to copy xdg-desktop-portal"; exit 1; }
-cp -rv "$REPO_DIR/defaults/fontconfig" "$DOTS_DIR/" || { echo "Failed to copy fontconfig"; exit 1; }
+cp -Rv "$REPO_DIR/defaults/dunst" "$DOTS_DIR/" || { echo "Failed to copy dunst"; exit 1; }
+cp -Rv "$REPO_DIR/defaults/thunar" "$DOTS_DIR/" || { echo "Failed to copy thunar"; exit 1; }
+cp -Rv "$REPO_DIR/defaults/ghostty" "$DOTS_DIR/" || { echo "Failed to copy ghostty"; exit 1; }
+cp -Rv "$REPO_DIR/defaults/xdg-desktop-portal" "$DOTS_DIR/" || { echo "Failed to copy xdg-desktop-portal"; exit 1; }
+cp -Rv "$REPO_DIR/defaults/fontconfig" "$DOTS_DIR/" || { echo "Failed to copy fontconfig"; exit 1; }
 # Profile-gated application configs are always mirrored; only their links below
 # depend on the selected profiles.
-cp -rv "$REPO_DIR/defaults/spotify-launcher" "$DOTS_DIR/" || { echo "Failed to copy spotify-launcher"; exit 1; }
-cp -rv "$REPO_DIR/defaults/mangohud" "$DOTS_DIR/" || { echo "Failed to copy mangohud"; exit 1; }
+cp -Rv "$REPO_DIR/defaults/spotify-launcher" "$DOTS_DIR/" || { echo "Failed to copy spotify-launcher"; exit 1; }
+cp -Rv "$REPO_DIR/defaults/mangohud" "$DOTS_DIR/" || { echo "Failed to copy mangohud"; exit 1; }
 # Shell helpers are another managed code tree and use the same exact mirror.
 blankweave_deploy_tree "$REPO_DIR/defaults/shell" "$DOTS_DIR/shell" \
     || { echo "Failed to deploy shell helpers"; exit 1; }
-cp -rv "$REPO_DIR/defaults/webapps" "$DOTS_DIR/" || { echo "Failed to copy webapps"; exit 1; }
+cp -Rv "$REPO_DIR/defaults/webapps" "$DOTS_DIR/" || { echo "Failed to copy webapps"; exit 1; }
 # The boot splash is rendered here by theme-apply.sh and installed by root below.
-cp -rv "$REPO_DIR/defaults/plymouth" "$DOTS_DIR/" || { echo "Failed to copy plymouth"; exit 1; }
+cp -Rv "$REPO_DIR/defaults/plymouth" "$DOTS_DIR/" || { echo "Failed to copy plymouth"; exit 1; }
 
 copy_file_atomically \
     "$REPO_DIR/defaults/hardware/hardware-overrides.json" \
@@ -352,7 +352,7 @@ rm -rf "$DOTS_DIR/wallpapers"
 
 # Bundled themes are mirrored the same way; user themes live under ~/.config/blankweave/themes.
 rm -rf "$DOTS_DIR/themes"
-cp -rv "$REPO_DIR/defaults/themes" "$DOTS_DIR/" || { echo "Failed to copy themes"; exit 1; }
+cp -Rv "$REPO_DIR/defaults/themes" "$DOTS_DIR/" || { echo "Failed to copy themes"; exit 1; }
 
 chmod +x "$DOTS_DIR/shell"/*.sh
 
@@ -623,7 +623,7 @@ if hardware_capability_has gpu-nvidia; then
         CURRENT_MODULES=$(grep "^MODULES=" /etc/mkinitcpio.conf | sed 's/MODULES=(\(.*\))/\1/')
         NEEDS_UPDATE=false
         for mod in $NVIDIA_MODULES; do
-            if ! echo "$CURRENT_MODULES" | grep -qw "$mod"; then
+            if ! grep -qw "$mod" <<< "$CURRENT_MODULES"; then
                 NEEDS_UPDATE=true
                 break
             fi

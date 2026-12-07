@@ -356,7 +356,7 @@ check_keyring() {
     fi
 
     keyring_file=$USER_HOME/.local/share/keyrings/$default_name.keyring
-    if [[ -r "$keyring_file" ]] && head -n 1 "$keyring_file" | grep -Fxq '[keyring]'; then
+    if [[ -r "$keyring_file" ]] && grep -Fxq '[keyring]' < <(head -n 1 "$keyring_file"); then
         pass 'default keyring' 'passwordless collection is selected'
     else
         fail 'default keyring' 'selected collection is absent or encrypted'
