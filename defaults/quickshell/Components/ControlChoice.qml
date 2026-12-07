@@ -27,7 +27,7 @@ Item {
         radius: Math.min(root.theme.widgetRadius, height / 2)
         color: root.selected ? root.theme.accentSurface
             : choiceMouse.containsMouse ? root.theme.surfaceHover
-            : "transparent"
+            : root.theme.stateFillClear
         border.width: root.selected && root.theme.highContrast ? root.theme.borderWidth : 0
         border.color: root.theme.accentBright
 

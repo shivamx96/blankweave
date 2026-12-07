@@ -49,7 +49,7 @@ Item {
         color: actionMouse.pressed ? root.theme.surfacePressed
             : actionMouse.containsMouse ? root.theme.surfaceHover
             : root.active ? root.theme.accentSurface
-            : "transparent"
+            : root.theme.stateFillClear
 
         Behavior on color {
             ColorAnimation { duration: root.theme.motionDuration; easing.type: root.theme.motionEasing }

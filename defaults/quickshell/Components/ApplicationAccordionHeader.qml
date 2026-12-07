@@ -21,7 +21,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: root.theme.widgetRadius
-        color: headerMouse.containsMouse ? root.theme.accentSurface : "transparent"
+        color: headerMouse.containsMouse ? root.theme.accentSurface : root.theme.stateFillClear
 
         Behavior on color { ColorAnimation { duration: Math.round(root.theme.motionDuration * 120 / 150) } }
     }

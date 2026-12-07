@@ -1255,7 +1255,9 @@ text and text selection use `accentBright`; `divider` is only a decorative
 grouping line and never a foreground; slider tracks, bar separators, and
 small inactive marks use `outlineStrong`; a gauge ring's track is the quieter
 `outline`, because its fill alone carries the reading and must not blend into
-it; a slider's filled range and handle
+it; an animated state fill fades out to `stateFillClear` (the hover colour,
+fully clear), never `"transparent"`, which is transparent black and drags the
+fade through grey, and `tests/quickshell-style.sh` rejects the latter; a slider's filled range and handle
 stay `accent`. `tests/theme-apply.sh` runs `tests/theme_contrast.py` over
 every bundled theme and mode with alpha compositing: text, secondary,
 status, lock, notification, and accent text need 4.5:1; slider track and

@@ -164,7 +164,7 @@ Item {
                         radius: Math.min(root.theme.widgetRadius, height / 2)
                         color: actionMouse.pressed ? root.theme.surfacePressed
                             : actionMouse.containsMouse ? root.theme.surfaceHover
-                            : "transparent"
+                            : root.theme.stateFillClear
 
                         Behavior on color { ColorAnimation { duration: root.theme.motionDuration; easing.type: root.theme.motionEasing } }
                     }

@@ -115,7 +115,7 @@ RowLayout {
                     color: actionMouse.pressed ? root.theme.surfacePressed
                         : actionItem.activeFocus || actionMouse.containsMouse ? root.theme.surfaceHover
                         : actionItem.modelData.active ? root.theme.accentSurface
-                        : "transparent"
+                        : root.theme.stateFillClear
                     Behavior on color { ColorAnimation { duration: root.theme.motionDuration; easing.type: root.theme.motionEasing } }
                 }
                 SettingsSwitch {
