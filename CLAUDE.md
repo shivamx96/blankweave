@@ -526,6 +526,9 @@ clock itself stays centred). Islands sit `barInset` from the screen edges with
 and its exclusive zone span the inset plus `barHeight`, and the input mask is
 the edge strip plus each island's column of that band, so the gaps between
 islands pass clicks through while `BarHitGeometry` still reaches the screen edge.
+Widgets with their own mouse handling, such as the workspace buttons, extend
+their hit areas by `bar.edgeReach` instead, so pushing the pointer against the
+edge still selects them.
 Each feature is an internal QML module under `defaults/quickshell/Modules/`.
 Reusable presentation lives under `Components/`, and process-backed data goes
 through `Services/ScriptPoller.qml`.

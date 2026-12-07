@@ -140,6 +140,9 @@ Item {
                 MouseArea {
                     id: workspaceMouse
                     anchors.fill: parent
+                    // Pushing the pointer against the screen edge still selects.
+                    anchors.topMargin: root.bar.atBottom ? 0 : -root.bar.edgeReach
+                    anchors.bottomMargin: root.bar.atBottom ? -root.bar.edgeReach : 0
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onEntered: root.bar.showTooltip(workspaceButton, "Workspace " + workspaceButton.modelData)

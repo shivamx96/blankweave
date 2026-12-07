@@ -41,6 +41,10 @@ PanelWindow {
     readonly property bool popupHeld: visibilityHolds.length > 0
     readonly property bool barShown: !concealable || revealHeld || popupHeld || barHover.hovered
     readonly property int revealThickness: 2
+    // Distance from a widget's edge to the screen edge, across the island
+    // padding and inset. WidgetFrame reaches it through BarHitGeometry; widgets
+    // with their own mouse handling extend their hit areas by it instead.
+    readonly property int edgeReach: theme.barInset + Math.ceil((theme.barHeight - theme.widgetHeight) / 2)
 
     screen: modelData
     color: "transparent"
