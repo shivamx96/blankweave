@@ -22,8 +22,9 @@ Item {
     property int iconPixelSize: theme.barIconSize
     property string label: ""
     // A metric's reading as a fraction (0–1) shows the mark inside a ring
-    // gauge; a negative gauge with gaugeEnabled keeps the empty ring, for a
-    // reading that is unavailable.
+    // gauge in place of the label, which then belongs in the tooltip; a
+    // negative gauge with gaugeEnabled keeps the empty ring, for a reading
+    // that is unavailable.
     property bool gaugeEnabled: false
     property real gauge: -1
     readonly property bool gaugeShown: gaugeEnabled && iconMark !== ""
@@ -80,7 +81,7 @@ Item {
     RowLayout {
         id: content
         anchors.centerIn: parent
-        spacing: root.label ? theme.widgetContentGap : 0
+        spacing: root.label && !root.gaugeShown ? theme.widgetContentGap : 0
 
         IconImage {
             visible: root.iconImage.toString() !== ""
@@ -127,7 +128,7 @@ Item {
         }
 
         Text {
-            visible: !root.iconOnly && root.label !== ""
+            visible: !root.iconOnly && !root.gaugeShown && root.label !== ""
             Layout.preferredWidth: root.labelWidth > 0 ? root.labelWidth : implicitWidth
             text: root.label
             color: root.foreground

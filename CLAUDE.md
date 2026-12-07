@@ -1022,11 +1022,12 @@ Process-backed modules (CPU, GPU, memory, network) use scripts that output JSON:
 
 `MetricWidget.qml` reads the `text` and `tooltip` fields. The CPU, GPU, and
 memory widgets set `WidgetFrame.gaugeEnabled` and `gauge` (the reading as
-0–1), which draws their mark inside `Components/RingGauge.qml`: the ring fills
-clockwise in the mark's accent detail, so it follows active, attention, and
-stale exactly as the mark does, and it still carries the reading when the
-compact bar hides labels. An unavailable reading (GPU telemetry without
-utilization) is `-1`, the empty ring, never a zero. See `gpu-usage.sh`,
+0–1), which draws their mark inside `Components/RingGauge.qml` in place of a
+percentage label: the ring fills clockwise in the mark's accent detail, so it
+follows active, attention, and stale exactly as the mark does. The exact
+figure lives in the tooltip's first line and in the panel, so every metric
+script's tooltip must state its percentage. An unavailable reading (GPU
+telemetry without utilization) is `-1`, the empty ring, never a zero. See `gpu-usage.sh`,
 `cpu-usage.sh`, and `memory-usage.sh` as references. Prefer native Quickshell
 services for reactive state such as Hyprland workspaces, PipeWire, Bluetooth,
 and UPower.
