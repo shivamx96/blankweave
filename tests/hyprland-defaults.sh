@@ -26,7 +26,7 @@ for namespace in blankweave-bar blankweave-launcher; do
     grep -q 'blur = true' <<< "$rule"
     grep -q 'ignore_alpha = 0\.' <<< "$rule"
 done
-awk '/glass-blankweave-bar/,/\}\)/' "$hypr/windowrules.lua" | grep -q 'blur_popups = true'
+grep -q 'blur_popups = true' <<< "$(awk '/glass-blankweave-bar/,/\}\)/' "$hypr/windowrules.lua")"
 
 # The Lua files at least parse; the compositor validates the rest on install.
 if command -v luac > /dev/null 2>&1; then
