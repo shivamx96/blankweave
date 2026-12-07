@@ -107,8 +107,8 @@ WidgetFrame {
 
     function sectionTitle(index, known) {
         if (index === 0)
-            return known ? "KNOWN NETWORKS" : "OTHER NETWORKS"
-        return Boolean(wifiListModel.get(index - 1).known) !== known ? "OTHER NETWORKS" : ""
+            return known ? "Known networks" : "Other networks"
+        return Boolean(wifiListModel.get(index - 1).known) !== known ? "Other networks" : ""
     }
 
     function networkForSsid(ssid) { return wifi.networkForSsid(ssid) }
@@ -196,8 +196,8 @@ WidgetFrame {
         ? "󰈀"
         : (kind === "wifi" ? wifiIcon(signalStrength) : "󰤮")
     readonly property string headerTitle: kind === "ethernet"
-        ? "ETHERNET"
-        : (kind === "wifi" ? String(connectedWifiNetwork.name || "WI-FI") : "NETWORK")
+        ? "Ethernet"
+        : (kind === "wifi" ? String(connectedWifiNetwork.name || "Wi-Fi") : "Network")
     readonly property string headerSubtitle: kind === "ethernet"
         ? (String(info.connection || "Connected")
             + (wiredDevice && wiredDevice.linkSpeed ? " · " + wiredDevice.linkSpeed + " Mbit/s" : ""))
@@ -324,7 +324,7 @@ WidgetFrame {
         ControlSectionLabel {
             visible: Boolean(root.info.interface)
             theme: root.theme
-            text: "CONNECTION"
+            text: "Connection"
         }
 
         GridLayout {
@@ -343,7 +343,7 @@ WidgetFrame {
         ControlSectionLabel {
             visible: Boolean(root.info.interface)
             theme: root.theme
-            text: "ADDRESSES"
+            text: "Addresses"
         }
 
         ColumnLayout {
@@ -389,7 +389,7 @@ WidgetFrame {
         ControlSectionLabel {
             visible: Boolean(root.info.interface)
             theme: root.theme
-            text: "DNS PROVIDER"
+            text: "DNS provider"
         }
 
         RowLayout {

@@ -158,7 +158,7 @@ WidgetFrame {
             theme: root.theme
             atBottom: root.bar.atBottom
             icon: root.icon
-            title: "BLUETOOTH"
+            title: "Bluetooth"
             subtitle: !root.adapter
                 ? "No adapter"
                 : (!root.enabled

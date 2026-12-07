@@ -99,7 +99,7 @@ WidgetFrame {
             theme: root.theme
             atBottom: root.bar.atBottom
             icon: Boolean(root.status.paused) ? "󰂛" : "󰂚"
-            title: "NOTIFICATIONS"
+            title: "Notifications"
             subtitle: Boolean(root.status.paused)
                 ? "Do not disturb · " + Number(root.status.waitingCount || 0) + " waiting"
                 : "Dunst notification archive"
@@ -125,16 +125,16 @@ WidgetFrame {
             theme: root.theme
             metrics: [
                 {
-                    "label": "ARCHIVED",
+                    "label": "Archived",
                     "value": Number(root.status.historyCount || 0),
                     "active": Number(root.status.historyCount || 0) > 0
                 },
                 {
-                    "label": "VISIBLE",
+                    "label": "Visible",
                     "value": Number(root.status.displayedCount || 0)
                 },
                 {
-                    "label": "WAITING",
+                    "label": "Waiting",
                     "value": Number(root.status.waitingCount || 0),
                     "active": Number(root.status.waitingCount || 0) > 0
                 }
@@ -143,7 +143,7 @@ WidgetFrame {
 
         ControlSectionLabel {
             theme: root.theme
-            text: "RECENT"
+            text: "Recent"
         }
 
         ListView {

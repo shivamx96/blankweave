@@ -678,7 +678,11 @@ are vector marks with one per state; keep the body of a mark the same size
 across its states so the icon does not jump when the level changes.
 Explicit animations take their duration from `theme.motionDuration`, label
 widths follow the text scale, and palette literals live only in
-`Theme.qml`; `tests/quickshell-style.sh` scans for all three.
+`Theme.qml`; `tests/quickshell-style.sh` scans for all three. Panel copy is
+sentence case at normal tracking: panel titles, section labels, tabs, and
+value captions alike. Acronyms (CPU, GPU, DNS) and names (GitHub,
+IdeaProjects) keep their own casing, and data such as display names, app
+names, dates, and places is shown as it is, never forced to capitals.
 
 `Components/ControlPopup.qml` provides the anchored, keyboard-dismissible panel
 surface used by interactive status widgets. `ControlSlider.qml` provides the

@@ -96,7 +96,7 @@ WidgetFrame {
             theme: root.theme
             atBottom: root.bar.atBottom
             iconMark: root.memoryMark
-            title: "MEMORY"
+            title: "Memory"
             subtitle: root.formatBytes(root.status.totalBytes) + " usable"
             actions: [
                 { "id": "monitor", "label": "Open system monitor", "icon": "" }
@@ -115,16 +115,16 @@ WidgetFrame {
             theme: root.theme
             metrics: [
                 {
-                    "label": "USED",
+                    "label": "Used",
                     "value": root.formatBytes(root.status.usedBytes),
                     "active": true
                 },
                 {
-                    "label": "AVAILABLE",
+                    "label": "Available",
                     "value": root.formatBytes(root.status.availableBytes)
                 },
                 {
-                    "label": "TOTAL",
+                    "label": "Total",
                     "value": root.formatBytes(root.status.totalBytes)
                 }
             ]
@@ -133,7 +133,7 @@ WidgetFrame {
         TelemetryGauge {
             theme: root.theme
             icon: "󰍛"
-            label: "MEMORY UTILIZATION"
+            label: "Memory utilization"
             value: Number(root.status.usage || 0)
             valueText: Math.round(Number(root.status.usage || 0)) + "%"
             attention: Number(root.status.usage || 0) >= 90
@@ -141,25 +141,25 @@ WidgetFrame {
 
         ControlSectionLabel {
             theme: root.theme
-            text: "ALLOCATION"
+            text: "Allocation"
         }
 
         ApplicationSummary {
             theme: root.theme
             metrics: [
                 {
-                    "label": "CACHE",
+                    "label": "Cache",
                     "value": root.formatBytes(root.status.cacheBytes)
                 },
                 {
-                    "label": "SWAP",
+                    "label": "Swap",
                     "value": Number(root.status.swapTotalBytes || 0) > 0
                         ? root.formatBytes(root.status.swapUsedBytes)
                             + " / " + root.formatBytes(root.status.swapTotalBytes)
-                        : "OFF"
+                        : "Off"
                 },
                 {
-                    "label": "PRESSURE 10S",
+                    "label": "Pressure 10s",
                     "value": Number(root.status.pressure10 || 0).toFixed(2) + "%",
                     "attention": Number(root.status.pressure10 || 0) >= 10
                 }
@@ -170,7 +170,7 @@ WidgetFrame {
             visible: Number(root.status.swapTotalBytes || 0) > 0
             theme: root.theme
             icon: "󰓡"
-            label: "SWAP UTILIZATION"
+            label: "Swap utilization"
             value: Number(root.status.swapUsage || 0)
             valueText: Math.round(Number(root.status.swapUsage || 0)) + "%"
             attention: Number(root.status.swapUsage || 0) >= 75
@@ -180,7 +180,7 @@ WidgetFrame {
 
         ControlSectionLabel {
             theme: root.theme
-            text: "TOP MEMORY CONSUMERS"
+            text: "Top memory consumers"
         }
 
         ColumnLayout {

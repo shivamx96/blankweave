@@ -280,7 +280,7 @@ WidgetFrame {
             theme: root.theme
             atBottom: root.bar.atBottom
             iconMark: root.tailscaleMark
-            title: "TAILSCALE"
+            title: "Tailscale"
             subtitle: root.logoutArmed
                 ? "Select sign out again to confirm"
                 : (!root.loggedIn
@@ -323,21 +323,21 @@ WidgetFrame {
             theme: root.theme
             metrics: [
                 {
-                    "label": "STATUS",
+                    "label": "Status",
                     "value": !root.loggedIn ? "Sign in" : (root.connected ? "Online" : "Offline"),
                     "active": root.connected,
                     "attention": !root.loggedIn
                 },
                 {
-                    "label": "PEERS",
+                    "label": "Peers",
                     "value": root.connected
                         ? Number(root.status.onlinePeerCount || 0) + " / " + Number(root.status.peerCount || 0)
                         : "—"
                 },
                 {
-                    "label": "RELAY",
+                    "label": "Relay",
                     "value": root.connected
-                        ? String(root.status.relay || "Direct").toUpperCase()
+                        ? (root.status.relay ? String(root.status.relay).toUpperCase() : "Direct")
                         : "—"
                 }
             ]
@@ -346,7 +346,7 @@ WidgetFrame {
         ControlSectionLabel {
             visible: root.loggedIn
             theme: root.theme
-            text: "THIS DEVICE"
+            text: "This device"
         }
 
         ColumnLayout {
@@ -389,7 +389,7 @@ WidgetFrame {
         ControlSectionLabel {
             visible: root.loggedIn
             theme: root.theme
-            text: "DEVICES"
+            text: "Devices"
         }
 
         ListView {

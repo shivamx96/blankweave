@@ -105,7 +105,7 @@ Item {
 
                 Text {
                     Layout.maximumWidth: 112
-                    text: root.appName.toUpperCase()
+                    text: root.appName
                     color: root.critical ? root.theme.critical : root.theme.textMuted
                     elide: Text.ElideRight
                     horizontalAlignment: Text.AlignRight

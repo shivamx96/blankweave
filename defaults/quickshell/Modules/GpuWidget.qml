@@ -142,7 +142,7 @@ WidgetFrame {
             theme: root.theme
             atBottom: root.bar.atBottom
             iconMark: root.gpuMark
-            title: "GRAPHICS"
+            title: "Graphics"
             subtitle: String(root.status.name || "Graphics processor")
             actions: [
                 { "id": "monitor", "label": "Open system monitor", "icon": "" }
@@ -161,14 +161,14 @@ WidgetFrame {
             theme: root.theme
             metrics: [
                 {
-                    "label": "USAGE",
+                    "label": "Usage",
                     "value": Math.round(Number(root.status.usage || 0)) + "%",
                     "active": true
                 },
                 {
                     "label": root.status.temperature === null || root.status.temperature === undefined
-                        ? "IDLE"
-                        : "TEMPERATURE",
+                        ? "Idle"
+                        : "Temperature",
                     "value": root.status.temperature === null || root.status.temperature === undefined
                         ? (root.status.idlePercent === null || root.status.idlePercent === undefined
                             ? "—"
@@ -177,7 +177,7 @@ WidgetFrame {
                     "attention": Number(root.status.temperature || 0) >= 85
                 },
                 {
-                    "label": "CLOCK",
+                    "label": "Clock",
                     "value": root.formatClock(root.status.clockMHz)
                 }
             ]
@@ -186,7 +186,7 @@ WidgetFrame {
         TelemetryGauge {
             theme: root.theme
             icon: "󰓅"
-            label: "GPU UTILIZATION"
+            label: "GPU utilization"
             value: Number(root.status.usage || 0)
             valueText: root.usageAvailable
                 ? Math.round(Number(root.status.usage)) + "%"
@@ -198,7 +198,7 @@ WidgetFrame {
             visible: Number(root.status.memoryTotalBytes || 0) > 0
             theme: root.theme
             icon: "󰘚"
-            label: "VRAM UTILIZATION"
+            label: "VRAM utilization"
             value: Number(root.status.memoryUsedBytes || 0)
             maximum: Number(root.status.memoryTotalBytes || 1)
             valueText: root.formatBytes(root.status.memoryUsedBytes)
@@ -213,7 +213,7 @@ WidgetFrame {
                 && Number(root.status.powerLimitWatts || 0) > 0
             theme: root.theme
             icon: "󰚥"
-            label: "BOARD POWER"
+            label: "Board power"
             value: Number(root.status.powerDrawWatts || 0)
             maximum: Number(root.status.powerLimitWatts || 1)
             valueText: Number(root.status.powerDrawWatts || 0).toFixed(0) + " W"
@@ -224,7 +224,7 @@ WidgetFrame {
         ControlSectionLabel {
             visible: root.status.backend === "intel" && (root.status.engines || []).length > 0
             theme: root.theme
-            text: "ENGINE ACTIVITY"
+            text: "Engine activity"
         }
 
         ColumnLayout {
@@ -239,7 +239,7 @@ WidgetFrame {
                     required property var modelData
 
                     theme: root.theme
-                    label: String(modelData.name || "Engine").toUpperCase()
+                    label: String(modelData.name || "Engine")
                     value: Number(modelData.usage || 0)
                     valueText: Number(modelData.usage || 0).toFixed(1) + "%"
                     segments: 16
@@ -255,17 +255,17 @@ WidgetFrame {
                 {
                     "label": Number(root.status.memoryTotalBytes || 0) > 0
                         ? "VRAM"
-                        : "GPU RESIDENT",
+                        : "GPU resident",
                     "value": root.formatBytes(root.status.memoryUsedBytes)
                 },
                 {
-                    "label": root.status.backend === "intel" ? "TELEMETRY" : "POWER STATE",
+                    "label": root.status.backend === "intel" ? "Telemetry" : "Power state",
                     "value": root.status.backend === "intel"
-                        ? (root.status.accuracy === "live" ? "ENGINE BUSY" : "UNAVAILABLE")
+                        ? (root.status.accuracy === "live" ? "Engine busy" : "Unavailable")
                         : String(root.status.performanceState || "—")
                 },
                 {
-                    "label": "DRIVER",
+                    "label": "Driver",
                     "value": String(root.status.driver || "—")
                 }
             ]
@@ -273,7 +273,7 @@ WidgetFrame {
 
         ControlSectionLabel {
             theme: root.theme
-            text: "ACTIVE GPU CLIENTS"
+            text: "Active GPU clients"
         }
 
         ColumnLayout {

@@ -5,7 +5,7 @@ RowLayout {
     id: root
 
     required property var theme
-    // [{ "id": "repos", "label": "REPOS", "badge": 3 }]
+    // [{ "id": "repos", "label": "Repos", "badge": 3 }]
     property var tabs: []
     property string currentId: ""
 
@@ -61,7 +61,7 @@ RowLayout {
                     font.family: root.theme.fontFamily
                     font.pixelSize: root.theme.microTextSize
                     font.weight: Font.DemiBold
-                    font.letterSpacing: 1.1
+                    font.letterSpacing: 0.2
                     renderType: Text.NativeRendering
                 }
 

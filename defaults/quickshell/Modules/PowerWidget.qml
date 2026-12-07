@@ -101,7 +101,7 @@ WidgetFrame {
         ControlPanelHeader {
             theme: root.theme
             icon: "󰐥"
-            title: "SESSION"
+            title: "Session"
             subtitle: root.pendingAction
                 ? "Select again to confirm"
                 : "Lock, suspend, or end this session"
@@ -119,7 +119,7 @@ WidgetFrame {
 
         ControlSectionLabel {
             theme: root.theme
-            text: "SESSION"
+            text: "Session"
         }
 
         RowLayout {
@@ -146,7 +146,7 @@ WidgetFrame {
 
         ControlSectionLabel {
             theme: root.theme
-            text: "POWER"
+            text: "Power"
         }
 
         RowLayout {

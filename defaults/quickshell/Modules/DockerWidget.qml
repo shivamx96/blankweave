@@ -173,7 +173,7 @@ WidgetFrame {
         ControlPanelHeader {
             theme: root.theme
             iconMark: root.dockerMark
-            title: "DOCKER"
+            title: "Docker"
             subtitle: String(root.status.name || "Docker Engine")
                 + (root.status.version ? " · " + String(root.status.version) : "")
         }
@@ -184,16 +184,16 @@ WidgetFrame {
             theme: root.theme
             metrics: [
                 {
-                    "label": "RUNNING",
+                    "label": "Running",
                     "value": Number(root.status.runningContainers || 0),
                     "active": Number(root.status.runningContainers || 0) > 0
                 },
                 {
-                    "label": "STOPPED",
+                    "label": "Stopped",
                     "value": Number(root.status.stoppedContainers || 0)
                 },
                 {
-                    "label": "IMAGES",
+                    "label": "Images",
                     "value": Number(root.status.images || 0)
                 }
             ]
@@ -201,7 +201,7 @@ WidgetFrame {
 
         ControlSectionLabel {
             theme: root.theme
-            text: "RUNNING WORKLOADS"
+            text: "Running workloads"
         }
 
         ListView {
@@ -288,11 +288,11 @@ WidgetFrame {
                                     result.push({
                                         "id": "copy-port",
                                         "icon": containerRow.copiedValue === "port" ? "󰄬" : "󰆏",
-                                        "label": "COPY",
+                                        "label": "Copy",
                                         "active": containerRow.copiedValue === "port"
                                     })
                                 }
-                                result.push({ "id": "logs", "icon": "󰆍", "label": "LOG" })
+                                result.push({ "id": "logs", "icon": "󰆍", "label": "Log" })
                                 return result
                             }
                             onActionPressed: actionId => {

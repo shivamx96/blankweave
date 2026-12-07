@@ -39,8 +39,8 @@ PanelWindow {
         : []
     readonly property bool clipboardMode: root.mode === "clipboard"
     readonly property var modes: [
-        { "id": "applications", "label": "APPLICATIONS" },
-        { "id": "clipboard", "label": "CLIPBOARD" }
+        { "id": "applications", "label": "Applications" },
+        { "id": "clipboard", "label": "Clipboard" }
     ]
     readonly property var results: root.clipboardMode
         ? root.filterClipboard(root.session.searchText)
@@ -443,12 +443,12 @@ PanelWindow {
                     spacing: 1
 
                     Text {
-                        text: "LAUNCHER"
+                        text: "Launcher"
                         color: root.theme.text
                         font.family: root.theme.fontFamily
                         font.pixelSize: root.theme.textSize + 2
                         font.weight: Font.Bold
-                        font.letterSpacing: 1.5
+                        font.letterSpacing: 0.2
                         renderType: Text.NativeRendering
                     }
 
@@ -474,7 +474,7 @@ PanelWindow {
                 // The only two keys here that are not already obvious from a
                 // search list, kept as legends rather than a hint row.
                 Text {
-                    text: "CTRL+TAB   ESC"
+                    text: "Ctrl+Tab   Esc"
                     color: root.theme.textMuted
                     font.family: root.theme.monoFontFamily
                     font.pixelSize: root.theme.microTextSize
@@ -581,16 +581,16 @@ PanelWindow {
                 Layout.fillWidth: true
                 text: {
                     if (root.session.searchText.trim() !== "")
-                        return root.results.length + " RESULTS"
+                        return root.results.length + (root.results.length === 1 ? " result" : " results")
                     return root.clipboardMode
-                        ? "CLIPBOARD HISTORY · NEWEST FIRST"
-                        : "ALL APPLICATIONS · RECENTLY USED FIRST"
+                        ? "Clipboard history · newest first"
+                        : "All applications · recently used first"
                 }
                 color: root.theme.textMuted
                 font.family: root.theme.fontFamily
                 font.pixelSize: root.theme.microTextSize
                 font.weight: Font.DemiBold
-                font.letterSpacing: 1.1
+                font.letterSpacing: 0.2
                 renderType: Text.NativeRendering
             }
 
@@ -740,7 +740,7 @@ PanelWindow {
 
                             Text {
                                 visible: resultCard.selected
-                                text: root.clipboardMode ? "COPY" : "ENTER"
+                                text: root.clipboardMode ? "Copy" : "Enter"
                                 color: root.theme.accentBright
                                 font.family: root.theme.monoFontFamily
                                 font.pixelSize: root.theme.microTextSize

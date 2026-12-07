@@ -120,7 +120,7 @@ WidgetFrame {
             theme: root.theme
             atBottom: root.bar.atBottom
             iconMark: "blankweave"
-            title: "SYSTEM OVERVIEW"
+            title: "System overview"
             subtitle: root.systemInfo.available
                 ? String(root.systemInfo.hostname || "System") + " · " + String(root.systemInfo.os || "Linux")
                 : "Blankweave machine snapshot"
@@ -145,7 +145,7 @@ WidgetFrame {
 
         ControlSectionLabel {
             theme: root.theme
-            text: "BAR POSITION"
+            text: "Bar position"
         }
 
         RowLayout {
@@ -169,7 +169,7 @@ WidgetFrame {
 
         ControlSectionLabel {
             theme: root.theme
-            text: "BAR VISIBILITY"
+            text: "Bar visibility"
         }
 
         RowLayout {
@@ -208,16 +208,16 @@ WidgetFrame {
             theme: root.theme
             metrics: [
                 {
-                    "label": "UPTIME",
+                    "label": "Uptime",
                     "value": root.formatDuration(root.systemInfo.uptimeSeconds),
                     "active": true
                 },
                 {
-                    "label": "MEMORY",
+                    "label": "Memory",
                     "value": root.usagePair(root.systemInfo.memoryUsed, root.systemInfo.memoryTotal)
                 },
                 {
-                    "label": "STORAGE",
+                    "label": "Storage",
                     "value": root.usagePair(root.systemInfo.diskUsed, root.systemInfo.diskTotal)
                 }
             ]
@@ -226,7 +226,7 @@ WidgetFrame {
         ControlSectionLabel {
             visible: Boolean(root.systemInfo.available)
             theme: root.theme
-            text: "HARDWARE"
+            text: "Hardware"
         }
 
         ApplicationListRow {
@@ -290,7 +290,7 @@ WidgetFrame {
         ControlSectionLabel {
             visible: Boolean(root.systemInfo.available)
             theme: root.theme
-            text: "SOFTWARE"
+            text: "Software"
         }
 
         ApplicationListRow {

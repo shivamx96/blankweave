@@ -15,7 +15,7 @@ WidgetFrame {
     readonly property string selectedKey: Qt.formatDate(selectedDate, "yyyy-MM-dd")
 
     function monthTitle() {
-        return Qt.formatDate(new Date(viewYear, viewMonth, 1), "MMMM yyyy").toUpperCase()
+        return Qt.formatDate(new Date(viewYear, viewMonth, 1), "MMMM yyyy")
     }
 
     function isoWeekNumber(date) {
@@ -30,7 +30,7 @@ WidgetFrame {
 
     function calendarCells() {
         const result = []
-        const headings = ["WK", "MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
+        const headings = ["Wk", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
         for (let index = 0; index < headings.length; index++) {
             result.push({
                 "kind": index === 0 ? "weekHeader" : "dayHeader",
@@ -141,7 +141,7 @@ WidgetFrame {
             theme: root.theme
             atBottom: root.bar.atBottom
             icon: "󰃭"
-            title: "TIME & DATE"
+            title: "Time & date"
             subtitle: Qt.formatDateTime(clock.date, "dddd, d MMMM yyyy") + " · " + preferences.formatTime(clock.date, true) + " " + Qt.formatDateTime(clock.date, "t")
             actions: [
                 { "id": "previous", "label": "Previous month", "icon": "󰁍" },
@@ -164,16 +164,16 @@ WidgetFrame {
             theme: root.theme
             metrics: [
                 {
-                    "label": "LOCAL TIME",
+                    "label": "Local time",
                     "value": preferences.formatTime(clock.date),
                     "active": true
                 },
                 {
-                    "label": "ISO WEEK",
+                    "label": "ISO week",
                     "value": "W" + String(root.isoWeekNumber(clock.date)).padStart(2, "0")
                 },
                 {
-                    "label": "TIME ZONE",
+                    "label": "Time zone",
                     "value": Qt.formatDateTime(clock.date, "t")
                 }
             ]

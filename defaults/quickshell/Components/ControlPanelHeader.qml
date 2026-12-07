@@ -49,7 +49,7 @@ RowLayout {
             font.family: root.theme.fontFamily
             font.pixelSize: root.theme.textSize
             font.weight: Font.Bold
-            font.letterSpacing: 1.2
+            font.letterSpacing: 0.2
             renderType: Text.NativeRendering
         }
 

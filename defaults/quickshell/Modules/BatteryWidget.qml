@@ -102,7 +102,7 @@ WidgetFrame {
         ControlPanelHeader {
             theme: root.theme
             icon: root.batteryIcon()
-            title: "BATTERY"
+            title: "Battery"
             subtitle: root.stateLabel() + " · " + root.timeLabel()
         }
 
@@ -112,13 +112,13 @@ WidgetFrame {
             theme: root.theme
             metrics: [
                 {
-                    "label": "CHARGE",
+                    "label": "Charge",
                     "value": root.percentage + "%",
                     "active": root.charging,
                     "attention": !root.charging && root.percentage <= 15
                 },
                 {
-                    "label": "HEALTH",
+                    "label": "Health",
                     "value": root.device && root.device.healthSupported
                         ? Math.round(Number(root.device.healthPercentage || 0)) + "%"
                         : "—",
@@ -126,7 +126,7 @@ WidgetFrame {
                         && Number(root.device.healthPercentage || 100) < 70
                 },
                 {
-                    "label": "RATE",
+                    "label": "Rate",
                     "value": root.device && Number(root.device.changeRate || 0) !== 0
                         ? Math.abs(Number(root.device.changeRate)).toFixed(1) + " W"
                         : "—"
@@ -137,7 +137,7 @@ WidgetFrame {
         TelemetryGauge {
             theme: root.theme
             icon: root.batteryIcon()
-            label: root.charging ? "CHARGE PROGRESS" : "ENERGY REMAINING"
+            label: root.charging ? "Charge progress" : "Energy remaining"
             value: root.percentage
             valueText: root.percentage + "%"
             attention: !root.charging && root.percentage <= 15
@@ -147,19 +147,19 @@ WidgetFrame {
             theme: root.theme
             metrics: [
                 {
-                    "label": root.charging ? "TIME TO FULL" : "TIME LEFT",
+                    "label": root.charging ? "Time to full" : "Time left",
                     "value": root.remainingSeconds > 0
                         ? root.formatDuration(root.remainingSeconds)
                         : "—"
                 },
                 {
-                    "label": "ENERGY",
+                    "label": "Energy",
                     "value": root.device
                         ? Number(root.device.energy || 0).toFixed(1) + " Wh"
                         : "—"
                 },
                 {
-                    "label": "CAPACITY",
+                    "label": "Capacity",
                     "value": root.device
                         ? Number(root.device.energyCapacity || 0).toFixed(1) + " Wh"
                         : "—"
@@ -171,7 +171,7 @@ WidgetFrame {
 
         ControlSectionLabel {
             theme: root.theme
-            text: "POWER MODE"
+            text: "Power mode"
         }
 
         RowLayout {
