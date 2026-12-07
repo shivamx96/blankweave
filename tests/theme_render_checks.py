@@ -24,12 +24,12 @@ assert f'shadow_range = {shadow["range"]},' in hypr
 assert 'shadow_offset = { 0, 2 },' in hypr
 
 # Explicit default geometry, independent of the template-token assertions above.
-# Windows, borders, and the lock field keep their legacy values; panels moved
-# from 14 to 20 and notifications from square to 20 with the glass redesign,
-# to sit with the islands.
+# Windows and borders keep their legacy values; with the glass redesign panels
+# moved from 14 to 20, notifications from square to 20, and the lock field
+# from 10 to 27, a pill on its 54-pixel height, to sit with the islands.
 keys = ("windowRadius", "windowBorderWidth", "notificationRadius", "borderWidth", "panelRadius", "lockFieldRadius")
 if state["theme"] in ("obsidian", "moss"):
-    assert tuple(shape[k] for k in keys) == (10, 2, 20, 1, 20, 10)
+    assert tuple(shape[k] for k in keys) == (10, 2, 20, 1, 20, 27)
     assert shape["controlRadius"] == 10
 elif state["theme"] == "aurora":
     assert tuple(shape[k] for k in keys) == (8, 2, 8, 1, 8, 5)
