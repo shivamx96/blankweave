@@ -49,7 +49,7 @@ RowLayout {
             font.family: root.theme.fontFamily
             font.pixelSize: root.theme.textSize
             font.weight: Font.Bold
-            font.letterSpacing: 1.2
+            font.letterSpacing: 0.2
             renderType: Text.NativeRendering
         }
 
@@ -106,12 +106,17 @@ RowLayout {
                     renderType: Text.NativeRendering
                 }
                 Rectangle {
+                    z: -1
                     visible: !actionItem.isSwitch
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.bottom: parent.bottom
-                    width: actionItem.activeFocus || actionMouse.containsMouse || actionItem.modelData.active ? 18 : 0
-                    height: 1
-                    color: root.theme.accentBright
+                    anchors.centerIn: parent
+                    width: 28
+                    height: 28
+                    radius: Math.min(root.theme.widgetRadius, height / 2)
+                    color: actionMouse.pressed ? root.theme.surfacePressed
+                        : actionItem.activeFocus || actionMouse.containsMouse ? root.theme.surfaceHover
+                        : actionItem.modelData.active ? root.theme.accentSurface
+                        : "transparent"
+                    Behavior on color { ColorAnimation { duration: root.theme.motionDuration; easing.type: root.theme.motionEasing } }
                 }
                 SettingsSwitch {
                     id: toggle

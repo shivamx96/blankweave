@@ -101,7 +101,7 @@ WidgetFrame {
         const parsed = new Date(String(value || "") + "T12:00:00")
         if (Number.isNaN(parsed.getTime()))
             return "—"
-        return parsed.toLocaleDateString(Qt.locale(), "ddd").toUpperCase()
+        return parsed.toLocaleDateString(Qt.locale(), "ddd")
     }
 
     function timeOnly(value) {
@@ -286,7 +286,7 @@ WidgetFrame {
             theme: root.theme
             atBottom: root.bar.atBottom
             iconMark: root.weatherMark
-            title: root.configured ? String(root.status.location || "WEATHER").toUpperCase() : "WEATHER"
+            title: root.configured ? String(root.status.location || "Weather") : "Weather"
             subtitle: root.available
                 ? root.conditionLabel(root.weatherCode) + " · Feels like " + root.feelsLike + root.temperatureSuffix
                     + (root.stale ? " · Cached" : "")
@@ -316,7 +316,7 @@ WidgetFrame {
 
             ControlSectionLabel {
                 theme: root.theme
-                text: "FORECAST LOCATION"
+                text: "Forecast location"
             }
 
             RowLayout {
@@ -397,9 +397,9 @@ WidgetFrame {
             visible: !root.editingLocation && root.available
             theme: root.theme
             metrics: [
-                { "label": "NOW", "value": root.temperature + root.temperatureSuffix, "active": true },
-                { "label": "FEELS", "value": root.feelsLike + root.temperatureSuffix },
-                { "label": "RAIN", "value": root.rainChance + "%" }
+                { "label": "Now", "value": root.temperature + root.temperatureSuffix, "active": true },
+                { "label": "Feels", "value": root.feelsLike + root.temperatureSuffix },
+                { "label": "Rain", "value": root.rainChance + "%" }
             ]
         }
 
@@ -408,16 +408,16 @@ WidgetFrame {
             theme: root.theme
             metrics: [
                 {
-                    "label": "HUMIDITY",
+                    "label": "Humidity",
                     "value": Math.round(Number(root.current.relative_humidity_2m || 0)) + "%"
                 },
                 {
-                    "label": "WIND",
+                    "label": "Wind",
                     "value": Math.round(Number(root.current.wind_speed_10m || 0)) + " "
                         + root.windDirection(root.current.wind_direction_10m)
                 },
                 {
-                    "label": "UV MAX",
+                    "label": "UV max",
                     "value": root.daily.uv_index_max && root.daily.uv_index_max.length > 0
                         ? Number(root.daily.uv_index_max[0] || 0).toFixed(1)
                         : "—"
@@ -433,7 +433,7 @@ WidgetFrame {
         ControlSectionLabel {
             visible: !root.editingLocation && root.available
             theme: root.theme
-            text: "NEXT HOURS"
+            text: "Next hours"
         }
 
         RowLayout {
@@ -453,7 +453,7 @@ WidgetFrame {
 
                     Text {
                         Layout.fillWidth: true
-                        text: parent.index === 0 ? "NOW" : root.formatHour(parent.modelData.time)
+                        text: parent.index === 0 ? "Now" : root.formatHour(parent.modelData.time)
                         color: parent.index === 0 ? root.theme.accentBright : root.theme.textMuted
                         horizontalAlignment: Text.AlignHCenter
                         font.family: root.theme.fontFamily
@@ -502,7 +502,7 @@ WidgetFrame {
         ControlSectionLabel {
             visible: !root.editingLocation && root.available
             theme: root.theme
-            text: "FIVE DAY OUTLOOK"
+            text: "Five day outlook"
         }
 
         Repeater {
@@ -521,7 +521,7 @@ WidgetFrame {
 
                     Text {
                         Layout.preferredWidth: Math.round(48 * (root.theme.textScale || 1))
-                        text: parent.parent.index === 0 ? "TODAY" : root.formatDay(parent.parent.modelData.date)
+                        text: parent.parent.index === 0 ? "Today" : root.formatDay(parent.parent.modelData.date)
                         color: parent.parent.index === 0 ? root.theme.accentBright : root.theme.text
                         font.family: root.theme.fontFamily
                         font.pixelSize: root.theme.microTextSize
@@ -574,10 +574,10 @@ WidgetFrame {
             visible: !root.editingLocation && root.available
             Layout.fillWidth: true
             text: root.daily.sunrise && root.daily.sunrise.length > 0
-                ? "SUNRISE " + root.timeOnly(root.daily.sunrise[0])
-                    + "   ·   SUNSET " + root.timeOnly(root.daily.sunset[0])
-                    + "   ·   OPEN-METEO"
-                : "FORECAST · OPEN-METEO"
+                ? "Sunrise " + root.timeOnly(root.daily.sunrise[0])
+                    + "   ·   Sunset " + root.timeOnly(root.daily.sunset[0])
+                    + "   ·   Open-Meteo"
+                : "Forecast · Open-Meteo"
             color: root.theme.textMuted
             horizontalAlignment: Text.AlignHCenter
             font.family: root.theme.monoFontFamily

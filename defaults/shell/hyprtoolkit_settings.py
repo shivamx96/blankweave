@@ -76,7 +76,7 @@ def render(theme, interface, accessibility):
     shape = theme.get('design', {}).get('shape', {})
     if not isinstance(shape, dict):
         raise ValueError('Invalid Hyprtoolkit shape.')
-    radii = [shape.get('panelRadius', 14), shape.get('controlRadius', 4)]
+    radii = [shape.get('panelRadius', 20), shape.get('controlRadius', 10)]
     if any(type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= 32 for value in radii):
         raise ValueError('Invalid Hyprtoolkit rounding.')
     lines += ['font_family = ' + fonts['fontFamily'], 'font_family_monospace = ' + fonts['monoFontFamily'],

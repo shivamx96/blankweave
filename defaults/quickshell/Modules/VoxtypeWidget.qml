@@ -53,7 +53,7 @@ WidgetFrame {
             theme: root.theme
             atBottom: root.bar.atBottom
             icon: root.voice.available ? "󰍬" : "󰍭"
-            title: "VOICE DICTATION"
+            title: "Voice dictation"
             subtitle: root.recording
                 ? "Listening on " + String(root.voice.device || "default")
                 : (root.transcribing ? "Processing entirely on this device" : root.stateLabel)
@@ -75,13 +75,13 @@ WidgetFrame {
             theme: root.theme
             metrics: [
                 {
-                    "label": "STATUS",
+                    "label": "Status",
                     "value": root.stateLabel,
                     "active": root.transcribing,
                     "attention": root.recording || !root.voice.available
                 },
-                { "label": "MODEL", "value": String(root.voice.model || "—") },
-                { "label": "BACKEND", "value": String(root.voice.backend || "—") }
+                { "label": "Model", "value": String(root.voice.model || "—") },
+                { "label": "Backend", "value": String(root.voice.backend || "—") }
             ]
         }
 
@@ -107,7 +107,7 @@ WidgetFrame {
         ControlCopyRow {
             visible: root.voice.hasLastTranscript
             theme: root.theme
-            label: "LAST TEXT"
+            label: "Last text"
             value: String(root.voice.lastTranscript || "").replace(/\s+/g, " ").trim()
             copyText: String(root.voice.lastTranscript || "")
         }

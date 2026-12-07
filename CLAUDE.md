@@ -678,7 +678,11 @@ are vector marks with one per state; keep the body of a mark the same size
 across its states so the icon does not jump when the level changes.
 Explicit animations take their duration from `theme.motionDuration`, label
 widths follow the text scale, and palette literals live only in
-`Theme.qml`; `tests/quickshell-style.sh` scans for all three.
+`Theme.qml`; `tests/quickshell-style.sh` scans for all three. Panel copy is
+sentence case at normal tracking: panel titles, section labels, tabs, and
+value captions alike. Acronyms (CPU, GPU, DNS) and names (GitHub,
+IdeaProjects) keep their own casing, and data such as display names, app
+names, dates, and places is shown as it is, never forced to capitals.
 
 `Components/ControlPopup.qml` provides the anchored, keyboard-dismissible panel
 surface used by interactive status widgets. `ControlSlider.qml` provides the
@@ -1224,8 +1228,9 @@ the Hyprlock panel and its borders, and Dunst's frame; `windowRadius` and
 `windowBorderWidth` drive Hyprland windows, `notificationRadius` Dunst's
 corners, and `lockFieldRadius` the Hyprlock input. Their defaults are the
 values Obsidian and Moss have always rendered (windows 10 and 2,
-notifications square, lock field 10), and `tests/theme_render_checks.py`
-asserts those stay put; Aurora sets its own. The rendered `theme.lua` also
+notifications square, lock field 10), except that panels (20) and controls
+(10) were rounded to sit with the glass bar's pill islands;
+`tests/theme_render_checks.py` asserts those values; Aurora sets its own. The rendered `theme.lua` also
 carries a per-mode window shadow (a low-alpha canvas tint in dark mode, a
 much lighter neutral in light mode), because Hyprland's default shadow draws
 a black keyline around every light-mode window; `hyprland.lua` keeps its

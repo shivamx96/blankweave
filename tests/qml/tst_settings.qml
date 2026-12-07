@@ -748,7 +748,7 @@ TestCase {
         try {
             combo.popup.open()
             tryCompare(combo.popup, "opened", true)
-            compare(combo.popup.background.color, original.panelSurface)
+            compare(combo.popup.background.children[0].color, original.panelSurface)
             compare(combo.contentItem.color, original.text)
             tryVerify(function() { return combo.popup.contentItem.itemAtIndex(1) !== null })
             var option = combo.popup.contentItem.itemAtIndex(1)
@@ -759,11 +759,11 @@ TestCase {
                 text: "#123329", textMuted: "#526e63", accentBright: "#007c60",
                 accentSurface: "#d3ebe2", outline: "#b8d4c7"
             })
-            compare(combo.popup.background.color, test.palette.panelSurface)
+            compare(combo.popup.background.children[0].color, test.palette.panelSurface)
             compare(combo.contentItem.color, test.palette.text)
             compare(option.contentItem.color, test.palette.text)
             test.palette = original
-            compare(combo.popup.background.color, original.panelSurface)
+            compare(combo.popup.background.children[0].color, original.panelSurface)
             compare(option.contentItem.color, original.text)
             combo.enabled = false
             compare(combo.contentItem.color, original.textMuted)

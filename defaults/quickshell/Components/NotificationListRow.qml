@@ -33,6 +33,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
+        radius: root.theme.widgetRadius
         color: rowMouse.containsMouse ? root.theme.surfaceHover : "transparent"
         opacity: 0.72
     }
@@ -48,6 +49,7 @@ Item {
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
         width: 2
+        radius: 1
         height: root.critical ? 26 : 14
         color: root.indicatorColor
 
@@ -103,7 +105,7 @@ Item {
 
                 Text {
                     Layout.maximumWidth: 112
-                    text: root.appName.toUpperCase()
+                    text: root.appName
                     color: root.critical ? root.theme.critical : root.theme.textMuted
                     elide: Text.ElideRight
                     horizontalAlignment: Text.AlignRight
@@ -155,15 +157,16 @@ Item {
                     }
 
                     Rectangle {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.bottom: parent.bottom
-                        width: actionMouse.containsMouse ? 18 : 0
-                        height: 1
-                        color: actionItem.modelData.attention
-                            ? root.theme.critical
-                            : root.theme.accentBright
+                        z: -1
+                        anchors.centerIn: parent
+                        width: Math.min(parent.width, 28)
+                        height: Math.min(parent.height, 28)
+                        radius: Math.min(root.theme.widgetRadius, height / 2)
+                        color: actionMouse.pressed ? root.theme.surfacePressed
+                            : actionMouse.containsMouse ? root.theme.surfaceHover
+                            : "transparent"
 
-                        Behavior on width { NumberAnimation { duration: Math.round(root.theme.motionDuration * 120 / 150) } }
+                        Behavior on color { ColorAnimation { duration: root.theme.motionDuration; easing.type: root.theme.motionEasing } }
                     }
 
                     ControlMouseArea {

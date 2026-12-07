@@ -20,11 +20,20 @@ Item {
     enabled: !busy
     opacity: enabled ? 1 : 0.45
 
+    // A filled pill: selection is the accent fill plus semibold text, and high
+    // contrast adds an outline so the state never rests on colour alone.
     Rectangle {
         anchors.fill: parent
-        color: root.selected ? root.theme.accentSurface : "transparent"
-        border.width: root.selected || choiceMouse.containsMouse ? root.theme.borderWidth : 0
-        border.color: root.selected ? root.theme.accentBright : root.theme.outlineStrong
+        radius: Math.min(root.theme.widgetRadius, height / 2)
+        color: root.selected ? root.theme.accentSurface
+            : choiceMouse.containsMouse ? root.theme.surfaceHover
+            : "transparent"
+        border.width: root.selected && root.theme.highContrast ? root.theme.borderWidth : 0
+        border.color: root.theme.accentBright
+
+        Behavior on color {
+            ColorAnimation { duration: root.theme.motionDuration; easing.type: root.theme.motionEasing }
+        }
     }
 
     RowLayout {
@@ -50,18 +59,6 @@ Item {
             font.pixelSize: root.theme.microTextSize
             font.weight: root.selected ? Font.DemiBold : Font.Normal
             renderType: Text.NativeRendering
-        }
-    }
-
-    Rectangle {
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        width: root.selected || choiceMouse.containsMouse ? Math.max(12, root.width - 12) : 0
-        height: 1
-        color: root.theme.accentBright
-
-        Behavior on width {
-            NumberAnimation { duration: Math.round(root.theme.motionDuration * 140 / 150); easing.type: root.theme.motionEasing }
         }
     }
 

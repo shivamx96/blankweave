@@ -110,7 +110,7 @@ WidgetFrame {
     function projectAction() {
         return root.ideAvailable
             ? { "id": "project", "icon": "󰲋", "label": "IDE" }
-            : { "id": "project", "icon": "󰉋", "label": "FILES" }
+            : { "id": "project", "icon": "󰉋", "label": "Files" }
     }
 
     function openProject(path) {
@@ -198,7 +198,7 @@ WidgetFrame {
             theme: root.theme
             atBottom: root.bar.atBottom
             icon: "󰊢"
-            title: "GIT"
+            title: "Git"
             subtitle: root.signedIn
                 ? "@" + String(root.prs.login || "github")
                     + (root.prs.stale ? "  ·  showing cached results" : "")
@@ -219,8 +219,8 @@ WidgetFrame {
             theme: root.theme
             currentId: root.activeTab
             tabs: [
-                { "id": "repos", "label": "PROJECTS", "badge": 0 },
-                { "id": "prs", "label": "PULL REQUESTS", "badge": root.reviewCount }
+                { "id": "repos", "label": "Projects", "badge": 0 },
+                { "id": "prs", "label": "Pull requests", "badge": root.reviewCount }
             ]
             onSelected: tabId => root.activeTab = tabId
         }
@@ -235,15 +235,15 @@ WidgetFrame {
             ApplicationSummary {
                 theme: root.theme
                 metrics: [
-                    { "label": "PROJECTS", "value": root.repoCount, "active": root.repoCount > 0 },
-                    { "label": "CHANGED", "value": root.dirtyCount, "attention": root.dirtyCount > 0 },
-                    { "label": "UNPUSHED", "value": Number(root.repos.ahead || 0) }
+                    { "label": "Projects", "value": root.repoCount, "active": root.repoCount > 0 },
+                    { "label": "Changed", "value": root.dirtyCount, "attention": root.dirtyCount > 0 },
+                    { "label": "Unpushed", "value": Number(root.repos.ahead || 0) }
                 ]
             }
 
             ControlSectionLabel {
                 theme: root.theme
-                text: "IDEAPROJECTS"
+                text: "IdeaProjects"
             }
 
             ListView {
@@ -316,16 +316,16 @@ WidgetFrame {
                 visible: root.signedIn
                 theme: root.theme
                 metrics: [
-                    { "label": "TO REVIEW", "value": root.reviewCount, "active": root.reviewCount > 0 },
-                    { "label": "YOURS", "value": root.authoredCount },
-                    { "label": "DRAFTS", "value": Number(root.prs.draftCount || 0) }
+                    { "label": "To review", "value": root.reviewCount, "active": root.reviewCount > 0 },
+                    { "label": "Yours", "value": root.authoredCount },
+                    { "label": "Drafts", "value": Number(root.prs.draftCount || 0) }
                 ]
             }
 
             ControlSectionLabel {
                 visible: root.signedIn && root.reviewCount > 0
                 theme: root.theme
-                text: "AWAITING YOUR REVIEW"
+                text: "Awaiting your review"
             }
 
             ListView {
@@ -360,7 +360,7 @@ WidgetFrame {
                         const result = []
                         if (reviewRow.localPath)
                             result.push(root.projectAction())
-                        result.push({ "id": "open", "icon": "󰏌", "label": "OPEN" })
+                        result.push({ "id": "open", "icon": "󰏌", "label": "Open" })
                         return result
                     }
                     onActionPressed: actionId => {
@@ -375,7 +375,7 @@ WidgetFrame {
             ControlSectionLabel {
                 visible: root.signedIn && root.authoredCount > 0
                 theme: root.theme
-                text: "OPENED BY YOU"
+                text: "Opened by you"
             }
 
             ListView {
@@ -411,7 +411,7 @@ WidgetFrame {
                         const result = []
                         if (authoredRow.localPath)
                             result.push(root.projectAction())
-                        result.push({ "id": "open", "icon": "󰏌", "label": "OPEN" })
+                        result.push({ "id": "open", "icon": "󰏌", "label": "Open" })
                         return result
                     }
                     onActionPressed: actionId => {
@@ -437,7 +437,7 @@ WidgetFrame {
                 visible: !root.signedIn
                 theme: root.theme
                 icon: "󰍂"
-                label: "SIGN IN WITH GITHUB"
+                label: "Sign in with GitHub"
                 onPressed: {
                     gitPanel.open = false
                     root.bar.run(["ghostty", "-e", "gh", "auth", "login"])

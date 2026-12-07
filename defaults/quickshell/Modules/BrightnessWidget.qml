@@ -263,7 +263,7 @@ WidgetFrame {
             theme: root.theme
             atBottom: root.bar.atBottom
             icon: "󰃠"
-            title: "DISPLAY"
+            title: "Display"
             subtitle: root.displays.length > 1
                 ? root.displays.length + " displays"
                 : root.display.displayName + (root.display.available ? " · " + root.display.backendName : "")
@@ -313,9 +313,9 @@ WidgetFrame {
                 ControlSectionLabel {
                     theme: root.theme
                     text: root.displays.length > 1
-                        ? displayRow.modelData.displayName.toUpperCase()
-                            + (displayRow.modelData.available ? " · " + displayRow.modelData.backendName.toUpperCase() : "")
-                        : displayRow.modelData.displayName.toUpperCase()
+                        ? displayRow.modelData.displayName
+                            + (displayRow.modelData.available ? " · " + displayRow.modelData.backendName : "")
+                        : displayRow.modelData.displayName
                 }
 
                 ControlValueRow {
@@ -351,7 +351,7 @@ WidgetFrame {
                 ControlSectionLabel {
                     visible: displayRow.placement !== null
                     theme: root.theme
-                    text: "SCALING · ACTIVE " + displayRow.effectiveScale + "×"
+                    text: "Scaling · active " + displayRow.effectiveScale + "×"
                 }
 
                 Flow {
@@ -405,7 +405,7 @@ WidgetFrame {
                 ControlSectionLabel {
                     visible: displayRow.placeable
                     theme: root.theme
-                    text: "POSITION RELATIVE TO " + root.placementAnchor.toUpperCase()
+                    text: "Position relative to " + root.placementAnchor
                 }
 
                 RowLayout {
@@ -435,7 +435,7 @@ WidgetFrame {
         ControlSectionLabel {
             visible: root.themes.length > 0
             theme: root.theme
-            text: "THEME · " + root.theme.mode.toUpperCase()
+            text: "Theme · " + root.theme.mode
         }
 
         Flow {

@@ -50,7 +50,7 @@ WidgetFrame {
             theme: root.theme
             atBottom: root.bar.atBottom
             icon: "󰎆"
-            title: "SOUND"
+            title: "Sound"
             subtitle: root.audio.outputLabel
             actions: [
                 { "id": "mixer", "label": "Open audio mixer", "icon": "󰒕" },
@@ -68,7 +68,7 @@ WidgetFrame {
 
         ControlSectionLabel {
             theme: root.theme
-            text: "OUTPUT LEVEL"
+            text: "Output level"
         }
 
         AudioVolumeControl {
@@ -81,7 +81,7 @@ WidgetFrame {
 
         ControlSectionLabel {
             theme: root.theme
-            text: "OUTPUT DEVICES"
+            text: "Output devices"
         }
 
         ListView {

@@ -26,47 +26,39 @@ Slider {
 
     background: Item {
         x: root.leftPadding
-        y: root.topPadding + root.availableHeight / 2 - 1
         implicitWidth: 180
-        implicitHeight: 2
+        implicitHeight: 6
+        y: root.topPadding + root.availableHeight / 2 - height / 2
         width: root.availableWidth
         height: implicitHeight
 
         Rectangle {
             anchors.fill: parent
+            radius: height / 2
             color: root.trackColor
         }
 
         Rectangle {
-            width: root.visualPosition * parent.width
+            width: Math.max(height, root.visualPosition * parent.width)
             height: parent.height
+            radius: height / 2
             color: root.fillColor
         }
     }
 
-    handle: Item {
+    handle: Rectangle {
         x: root.leftPadding + root.visualPosition * (root.availableWidth - width)
         y: root.topPadding + root.availableHeight / 2 - height / 2
-        implicitWidth: 10
-        implicitHeight: 14
+        implicitWidth: root.pressed ? 18 : 16
+        implicitHeight: implicitWidth
+        radius: width / 2
+        color: root.fillColor
+        // A halo on hover, so the knob reads as grabbable without moving.
+        border.width: root.hovered || root.pressed ? 4 : 0
+        border.color: Qt.rgba(root.fillColor.r, root.fillColor.g, root.fillColor.b, 0.28)
 
-        Rectangle {
-            anchors.centerIn: parent
-            width: root.pressed ? 3 : 2
-            height: 12
-            color: root.fillColor
-
-            Rectangle {
-                anchors.centerIn: parent
-                width: 7
-                height: parent.height + 4
-                color: root.fillColor
-                opacity: root.hovered ? 0.18 : 0.08
-            }
-
-            Behavior on width {
-                NumberAnimation { duration: Math.round(root.theme.motionDuration * 100 / 150) }
-            }
+        Behavior on implicitWidth {
+            NumberAnimation { duration: Math.round(root.theme.motionDuration * 100 / 150) }
         }
     }
 }

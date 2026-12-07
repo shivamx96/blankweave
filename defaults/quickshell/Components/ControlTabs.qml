@@ -5,7 +5,7 @@ RowLayout {
     id: root
 
     required property var theme
-    // [{ "id": "repos", "label": "REPOS", "badge": 3 }]
+    // [{ "id": "repos", "label": "Repos", "badge": 3 }]
     property var tabs: []
     property string currentId: ""
 
@@ -42,9 +42,12 @@ RowLayout {
 
             Rectangle {
                 anchors.fill: parent
+                radius: Math.min(root.theme.widgetRadius, height / 2)
                 color: tab.current
                     ? root.theme.accentSurface
                     : (tabMouse.containsMouse ? root.theme.surfaceHover : "transparent")
+                border.width: tab.current && root.theme.highContrast ? root.theme.borderWidth : 0
+                border.color: root.theme.accentBright
             }
 
             RowLayout {
@@ -58,7 +61,7 @@ RowLayout {
                     font.family: root.theme.fontFamily
                     font.pixelSize: root.theme.microTextSize
                     font.weight: Font.DemiBold
-                    font.letterSpacing: 1.1
+                    font.letterSpacing: 0.2
                     renderType: Text.NativeRendering
                 }
 
@@ -79,18 +82,6 @@ RowLayout {
                         font.weight: Font.Bold
                         renderType: Text.NativeRendering
                     }
-                }
-            }
-
-            Rectangle {
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottom: parent.bottom
-                width: tab.current ? parent.width : (tabMouse.containsMouse ? 18 : 0)
-                height: 1
-                color: root.theme.accentBright
-
-                Behavior on width {
-                    NumberAnimation { duration: root.theme.motionDuration; easing.type: root.theme.motionEasing }
                 }
             }
 

@@ -40,7 +40,7 @@ ColumnLayout {
             font.family: root.theme.fontFamily
             font.pixelSize: root.theme.microTextSize
             font.weight: Font.DemiBold
-            font.letterSpacing: 1.05
+            font.letterSpacing: 0.2
             renderType: Text.NativeRendering
         }
 

@@ -91,7 +91,7 @@ WidgetFrame {
             theme: root.theme
             atBottom: root.bar.atBottom
             iconMark: root.cpuMark
-            title: "PROCESSOR"
+            title: "Processor"
             subtitle: String(root.status.model || "Processor")
             actions: [
                 { "id": "monitor", "label": "Open system monitor", "icon": "" }
@@ -110,19 +110,19 @@ WidgetFrame {
             theme: root.theme
             metrics: [
                 {
-                    "label": "USAGE",
+                    "label": "Usage",
                     "value": Math.round(Number(root.status.usage || 0)) + "%",
                     "active": true
                 },
                 {
-                    "label": "TEMPERATURE",
+                    "label": "Temperature",
                     "value": root.status.temperature === null || root.status.temperature === undefined
                         ? "—"
                         : Math.round(Number(root.status.temperature)) + "°C",
                     "attention": Number(root.status.temperature || 0) >= 90
                 },
                 {
-                    "label": "FREQUENCY",
+                    "label": "Frequency",
                     "value": Number(root.status.frequencyGhz || 0).toFixed(2) + " GHz"
                 }
             ]
@@ -131,7 +131,7 @@ WidgetFrame {
         TelemetryGauge {
             theme: root.theme
             icon: "󰓅"
-            label: "TOTAL UTILIZATION"
+            label: "Total utilization"
             value: Number(root.status.usage || 0)
             valueText: Math.round(Number(root.status.usage || 0)) + "%"
             attention: Number(root.status.usage || 0) >= 90
@@ -139,8 +139,8 @@ WidgetFrame {
 
         ControlSectionLabel {
             theme: root.theme
-            text: "CORE ACTIVITY · " + Number(root.status.physicalCores || 0)
-                + " CORES · " + Number(root.status.logicalCpus || 0) + " THREADS"
+            text: "Core activity · " + Number(root.status.physicalCores || 0)
+                + " cores · " + Number(root.status.logicalCpus || 0) + " threads"
         }
 
         GridLayout {
@@ -205,15 +205,15 @@ WidgetFrame {
         ApplicationSummary {
             theme: root.theme
             metrics: [
-                { "label": "LOAD 1M", "value": Number(root.status.load1 || 0).toFixed(2) },
-                { "label": "LOAD 5M", "value": Number(root.status.load5 || 0).toFixed(2) },
-                { "label": "UPTIME", "value": String(root.status.uptime || "—") }
+                { "label": "Load 1m", "value": Number(root.status.load1 || 0).toFixed(2) },
+                { "label": "Load 5m", "value": Number(root.status.load5 || 0).toFixed(2) },
+                { "label": "Uptime", "value": String(root.status.uptime || "—") }
             ]
         }
 
         ControlSectionLabel {
             theme: root.theme
-            text: "TOP CPU CONSUMERS"
+            text: "Top CPU consumers"
         }
 
         ColumnLayout {

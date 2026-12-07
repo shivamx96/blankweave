@@ -14,7 +14,8 @@ ShellRoot {
                 theme.designDefaults = ({})
                 theme.resolved = ({colors: {}, design: {}})
                 check(theme.spacing("panel") === 18, "Missing defaults must retain spacing")
-                check(theme.panelRadius === 14, "Legacy radius changed")
+                // The fallback follows the shipped default (20 since the glass redesign).
+                check(theme.panelRadius === 20 && theme.widgetRadius === 10, "Fallback radius differs from the shipped default")
                 theme.resolved = ({design: {
                     spacing: {panel: 24, barItemGap: 0},
                     shape: {panelRadius: 8, borderWidth: 0},
@@ -43,7 +44,7 @@ ShellRoot {
                 check(String(slider.trackColor) === "#69517f", "Normal slider must use theme track")
                 check(String(slider.fillColor) === "#ac88d4", "Normal fill must retain accent")
                 theme.resolved = ({design: {}})
-                check(theme.panelRadius === 14 && theme.spacing("panel") === 18, "Theme switch retained previous overrides")
+                check(theme.panelRadius === 20 && theme.spacing("panel") === 18, "Theme switch retained previous overrides")
                 console.log("THEME_RUNTIME_PASSED")
                 Qt.quit()
             } catch (error) { console.error(error); Qt.exit(1) }

@@ -169,11 +169,19 @@ Controls.ComboBox {
             }
             Controls.ScrollIndicator.vertical: Controls.ScrollIndicator {}
         }
+        // The menu floats over other rows inside the window, where nothing
+        // blurs behind it, so the translucent panel tint sits on a solid base.
         background: Rectangle {
             radius: root.theme.widgetRadius
-            color: root.theme.panelSurface
-            border.width: root.theme.borderWidth
-            border.color: root.theme.outline
+            color: root.theme.canvas
+
+            Rectangle {
+                anchors.fill: parent
+                radius: parent.radius
+                color: root.theme.panelSurface
+                border.width: root.theme.borderWidth
+                border.color: root.theme.outline
+            }
         }
     }
 }
