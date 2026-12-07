@@ -517,15 +517,28 @@ All scripts live in `defaults/shell/`, deployed to `~/.local/share/blankweave/sh
 
 ### Quickshell modules
 
-The full-width bar is split into three aligned sections in `defaults/quickshell/Bar/Bar.qml`.
+The bar is three floating glass islands in `defaults/quickshell/Bar/Bar.qml`.
+The left and right `WidgetSection`s and the centre `ClockCenteredLayout` keep
+their own layout; a `Components/BarIsland.qml` behind each hugs its span plus
+`islandPadding` (the centre one covers clock and weather together, while the
+clock itself stays centred). Islands sit `barInset` from the screen edges with
+`barRadius` corners; these, like `popupGap`, are design tokens. The bar surface
+and its exclusive zone span the inset plus `barHeight`, and the input mask is
+the edge strip plus each island's column of that band, so the gaps between
+islands pass clicks through while `BarHitGeometry` still reaches the screen edge.
+Widgets with their own mouse handling, such as the workspace buttons, extend
+their hit areas by `bar.edgeReach` instead, so pushing the pointer against the
+edge still selects them.
 Each feature is an internal QML module under `defaults/quickshell/Modules/`.
 Reusable presentation lives under `Components/`, and process-backed data goes
 through `Services/ScriptPoller.qml`.
 
 Bar position and visibility are shared shell preferences exposed in the system
 overview panel. The bar can anchor to either vertical screen edge. Every
-`ControlPopup` and tooltip must flip its anchor and gravity with that edge, and
-bar-edge indicators must face the desktop. The fullscreen policy follows
+`ControlPopup` and tooltip must flip its anchor and gravity with that edge and
+float `popupGap` from the islands; above a bottom bar, where a negative anchor
+rect is not allowed, the popup keeps that gap as a transparent margin outside
+its input mask. Bar-edge indicators must face the desktop. The fullscreen policy follows
 `Hyprland.monitorFor(screen).activeWorkspace.hasFullscreen`, so each monitor
 reacts to its own workspace. Auto-hide always uses a zero exclusive zone to
 avoid moving tiled windows during reveal; fullscreen hide releases its zone only

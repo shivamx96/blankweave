@@ -4,10 +4,11 @@
     "section": 14, "panel": 18, "content": 32,
     "widgetPadding": 6, "sectionPadding": 7, "widgetContentGap": 4,
     "barItemGap": 0, "dividerMargin": 5,
+    "barInset": 8, "islandPadding": 5, "popupGap": 8,
     "labelGap": 5, "descriptionGap": 9, "group": 16, "page": 20,
     "controlInset": 24, "rowInset": 28
   },
-  "shape": {"controlRadius": 4, "panelRadius": 14, "borderWidth": 1, "windowRadius": 10, "windowBorderWidth": 2, "notificationRadius": 0, "lockFieldRadius": 10},
+  "shape": {"barRadius": 20, "controlRadius": 4, "panelRadius": 14, "borderWidth": 1, "windowRadius": 10, "windowBorderWidth": 2, "notificationRadius": 0, "lockFieldRadius": 10},
   "typography": {
     "fontFamily": "Atkinson Hyperlegible Next",
     "monoFontFamily": "JetBrainsMono Nerd Font",

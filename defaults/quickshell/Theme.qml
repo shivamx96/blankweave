@@ -104,7 +104,7 @@ QtObject {
         return defaults && defaults[key] !== undefined ? defaults[key] : compatibilityDefault
     }
     // Emergency geometry for an old or incomplete install and the first load.
-    readonly property var compatibilitySpacing: ({"xxs": 2, "xs": 4, "sm": 6, "md": 8, "lg": 10, "xl": 12, "section": 14, "panel": 18, "content": 32, "widgetPadding": 6, "sectionPadding": 7, "widgetContentGap": 4, "barItemGap": 0, "dividerMargin": 5, "labelGap": 5, "descriptionGap": 9, "group": 16, "page": 20, "controlInset": 24, "rowInset": 28})
+    readonly property var compatibilitySpacing: ({"xxs": 2, "xs": 4, "sm": 6, "md": 8, "lg": 10, "xl": 12, "section": 14, "panel": 18, "content": 32, "widgetPadding": 6, "sectionPadding": 7, "widgetContentGap": 4, "barItemGap": 0, "dividerMargin": 5, "barInset": 8, "islandPadding": 5, "popupGap": 8, "labelGap": 5, "descriptionGap": 9, "group": 16, "page": 20, "controlInset": 24, "rowInset": 28})
     readonly property int osdWidth: designValue("geometry", "osdWidth", 280)
     readonly property int osdBarHeight: designValue("geometry", "osdBarHeight", 4)
 
@@ -165,7 +165,14 @@ QtObject {
     readonly property int controlIconSize: designValue("sizes", "controlIcon", 17)
     readonly property int heroIconSize: designValue("sizes", "heroIcon", 21)
 
+    // The bar is floating glass islands: barHeight is an island's height,
+    // barInset their distance from the screen edges, and barRadius their
+    // corners (clamped to a pill). Panels and tooltips float popupGap away.
     readonly property int barHeight: designValue("sizes", "barHeight", 40)
+    readonly property int barInset: spacing("barInset")
+    readonly property int islandPadding: spacing("islandPadding")
+    readonly property int popupGap: spacing("popupGap")
+    readonly property int barRadius: Math.min(designValue("shape", "barRadius", 20), Math.floor(barHeight / 2))
     readonly property int widgetHeight: designValue("sizes", "widgetHeight", 30)
     readonly property int widgetRadius: designValue("shape", "controlRadius", 4)
     // Panels hang below the bar as separate surfaces, so they take the same

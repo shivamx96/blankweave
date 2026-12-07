@@ -41,15 +41,34 @@ PanelWindow {
     readonly property bool popupHeld: visibilityHolds.length > 0
     readonly property bool barShown: !concealable || revealHeld || popupHeld || barHover.hovered
     readonly property int revealThickness: 2
+    // Distance from a widget's edge to the screen edge, across the island
+    // padding and inset. WidgetFrame reaches it through BarHitGeometry; widgets
+    // with their own mouse handling extend their hit areas by it instead.
+    readonly property int edgeReach: theme.barInset + Math.ceil((theme.barHeight - theme.widgetHeight) / 2)
 
     screen: modelData
     color: "transparent"
-    implicitHeight: theme.barHeight
+    // The surface spans the edge band: the inset gap plus the islands in it.
+    implicitHeight: theme.barInset + theme.barHeight
     exclusiveZone: visibilityMode === "auto-hide"
         || (visibilityMode === "fullscreen" && fullscreenHere)
         ? 0
-        : theme.barHeight
-    mask: Region { item: barInput }
+        : implicitHeight
+    // Input is the edge strip plus each island's column of the band, from the
+    // screen edge to the island's far side, so the gaps between islands pass
+    // clicks through while the edge above an island still reaches its widgets
+    // (see BarHitGeometry). The columns share barInput's vertical extent,
+    // which follows the slide.
+    mask: Region {
+        x: 0
+        y: barInput.y
+        width: root.width
+        height: root.revealThickness
+
+        Region { x: leftGlass.x; y: barInput.y; width: leftGlass.width; height: barInput.height }
+        Region { x: centerGlass.x; y: barInput.y; width: centerGlass.width; height: barInput.height }
+        Region { x: rightGlass.x; y: barInput.y; width: rightGlass.width; height: barInput.height }
+    }
     surfaceFormat.opaque: false
 
     anchors {
@@ -157,7 +176,7 @@ PanelWindow {
         x: 0
         y: root.barShown
             ? 0
-            : (root.atBottom ? root.theme.barHeight : -root.theme.barHeight)
+            : (root.atBottom ? root.implicitHeight : -root.implicitHeight)
         width: parent.width
         height: parent.height
 
@@ -172,39 +191,31 @@ PanelWindow {
             }
         }
 
-        GlassSurface {
+        // Islands sit in the band at the inset from the screen edge; the band's
+        // other side borders the desktop. Each is drawn behind its section.
+        readonly property real islandY: root.atBottom ? 0 : root.theme.barInset
+
+        BarIsland {
+            id: leftGlass
             surfaceTheme: root.theme
-            anchors.fill: parent
-            color: root.theme.barSurface
-
-            Rectangle {
-                x: 0
-                y: root.atBottom ? parent.height - height : 0
-                width: parent.width
-                height: 1
-                color: root.theme.barHighlight
-            }
-
-            Rectangle {
-                x: 0
-                y: root.atBottom ? 0 : parent.height - height
-                width: parent.width
-                height: 1
-                color: root.theme.outline
-            }
-
-            Rectangle {
-                x: Math.round((parent.width - width) / 2)
-                y: root.atBottom ? 0 : parent.height - height
-                width: Math.min(parent.width * 0.28, 560)
-                height: 1
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: "transparent" }
-                    GradientStop { position: 0.5; color: root.theme.accentBright }
-                    GradientStop { position: 1; color: "transparent" }
-                }
-            }
+            y: barContent.islandY
+            contentX: leftIsland.x
+            contentWidth: leftIsland.width
+        }
+        BarIsland {
+            id: centerGlass
+            surfaceTheme: root.theme
+            y: barContent.islandY
+            z: 1
+            contentX: centerIsland.x + centerIsland.contentLeft
+            contentWidth: Math.max(0, centerIsland.contentRight - centerIsland.contentLeft)
+        }
+        BarIsland {
+            id: rightGlass
+            surfaceTheme: root.theme
+            y: barContent.islandY
+            contentX: rightIsland.x
+            contentWidth: rightIsland.width
         }
 
         Timer {
@@ -219,13 +230,13 @@ PanelWindow {
         WidgetSection {
             id: leftIsland
             bar: root; theme: root.theme; group: "left"
-            anchors.left: parent.left; anchors.leftMargin: root.theme.sectionPadding
-            anchors.verticalCenter: parent.verticalCenter
+            anchors.left: parent.left; anchors.leftMargin: root.theme.barInset + root.theme.islandPadding
+            y: barContent.islandY
         }
         ClockCenteredLayout {
             id: centerIsland
             anchors.horizontalCenter: parent.horizontalCenter
-            anchors.verticalCenter: parent.verticalCenter; z: 2
+            y: barContent.islandY; z: 2
             clockVisible: centerClock.visibleIds.includes("clock")
             weatherFirst: Widgets.order("center", root.preferences.centerOrder)[0] === "weather"
             clockContent: WidgetSection {
@@ -239,8 +250,8 @@ PanelWindow {
         WidgetSection {
             id: rightIsland
             bar: root; theme: root.theme; group: "right"
-            anchors.right: parent.right; anchors.rightMargin: root.theme.sectionPadding
-            anchors.verticalCenter: parent.verticalCenter
+            anchors.right: parent.right; anchors.rightMargin: root.theme.barInset + root.theme.islandPadding
+            y: barContent.islandY
         }
     }
 
@@ -249,8 +260,12 @@ PanelWindow {
 
         visible: root.tooltipTarget !== null && root.tooltipText !== ""
         color: "transparent"
+        // Placed like ControlPopup: popupGap from the islands, kept as a
+        // transparent margin on the bar side when the bar is at the bottom.
+        readonly property int barClearance: root.atBottom ? root.theme.popupGap : 0
+
         implicitWidth: Math.min(420, tooltipLabel.implicitWidth + 24)
-        implicitHeight: tooltipLabel.implicitHeight + 18
+        implicitHeight: tooltipLabel.implicitHeight + 18 + barClearance
 
         anchor {
             id: tooltipAnchor
@@ -270,19 +285,20 @@ PanelWindow {
                 if (!target)
                     return
 
-                const targetY = root.atBottom ? 0 : target.height + 7
                 const point = root.contentItem.mapFromItem(
                     target,
                     target.width / 2 - tooltipWindow.implicitWidth / 2,
-                    targetY
+                    0
                 )
-                tooltipAnchor.rect.x = Math.round(Math.max(4, Math.min(point.x, root.width - tooltipWindow.implicitWidth - 4)))
-                tooltipAnchor.rect.y = Math.round(point.y)
+                const inset = root.theme.barInset
+                tooltipAnchor.rect.x = Math.round(Math.max(inset, Math.min(point.x, root.width - tooltipWindow.implicitWidth - inset)))
+                tooltipAnchor.rect.y = root.atBottom ? 0 : root.height + root.theme.popupGap
             }
         }
 
         Rectangle {
             anchors.fill: parent
+            anchors.bottomMargin: tooltipWindow.barClearance
             radius: root.theme.widgetRadius
             color: root.theme.surfaceRaised
             border.width: 1
