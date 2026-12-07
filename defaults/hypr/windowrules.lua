@@ -27,6 +27,29 @@ hl.window_rule({
     move = { "monitor_w-window_w-24", "monitor_h-window_h-48" },
 })
 
+-- Glass: the shell's translucent surfaces are blurred by the compositor, which
+-- is the only place that can see what lies behind them. The bar's surface spans
+-- the whole edge while only its painted parts are visible, so ignore_alpha
+-- restricts blur to pixels the shell actually draws; anything fainter, such as
+-- a soft shadow, must stay below it or it is frosted too. blur_popups covers
+-- the control panels and tooltips, which are xdg popups of the bar. The
+-- launcher's full-screen scrim is above the threshold, so the desktop behind
+-- an open launcher frosts as well.
+hl.layer_rule({
+    name = "glass-blankweave-bar",
+    match = { namespace = "^blankweave-bar$" },
+    blur = true,
+    blur_popups = true,
+    ignore_alpha = 0.2,
+})
+
+hl.layer_rule({
+    name = "glass-blankweave-launcher",
+    match = { namespace = "^blankweave-launcher$" },
+    blur = true,
+    ignore_alpha = 0.2,
+})
+
 -- Keep games rendering while another workspace is on screen. A game presents
 -- through the compositor, so a window Hyprland is not drawing never gets its
 -- buffers back, Present blocks, and the game's main thread stalls with it:

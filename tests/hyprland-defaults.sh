@@ -18,6 +18,16 @@ done
 grep -q 'match = { class = "^steam_app_\[0-9\]+$" }' "$hypr/windowrules.lua"
 grep -q 'render_unfocused = true' <<< "$(awk '/render-unfocused-steam-games/,/\}\)/' "$hypr/windowrules.lua")"
 
+# The shell's glass surfaces are blurred by the compositor: the bar together
+# with its popups, and the launcher. ignore_alpha keeps the transparent parts
+# of the full-width bar surface unblurred.
+for namespace in blankweave-bar blankweave-launcher; do
+    rule=$(awk -v ns="namespace = \"^$namespace\$\"" 'index($0, ns) { found = 1 } found { print } found && /^\}\)/ { exit }' "$hypr/windowrules.lua")
+    grep -q 'blur = true' <<< "$rule"
+    grep -q 'ignore_alpha = 0\.' <<< "$rule"
+done
+awk '/glass-blankweave-bar/,/\}\)/' "$hypr/windowrules.lua" | grep -q 'blur_popups = true'
+
 # The Lua files at least parse; the compositor validates the rest on install.
 if command -v luac > /dev/null 2>&1; then
     for lua_file in "$hypr"/*.lua; do
