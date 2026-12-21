@@ -49,7 +49,11 @@ QtObject {
         ? "Saved scale " + percent(monitor.scale) + " is not active. Choose a scale to apply it again."
         : monitor && monitor.scale === "auto" ? "Automatic scaling follows your display’s pixel density." : ""
 
-    function percent(value) { return Math.round(Number(value) * 10000) / 100 + "%" }
+    // Thirds such as 4/3 read as 133%, while an exact half (187.5%) is kept.
+    function percent(value) {
+        const exact = Math.round(Number(value) * 10000) / 100
+        return (Number.isInteger(exact * 2) ? exact : Math.round(exact)) + "%"
+    }
     function label(row) { return (row.internal ? "Built-in display" : row.description) + " · " + row.name }
     function choices(id) {
         if (id === "mirroring") return ["Extend desktop"].concat(mirrorSources.map(row => "Mirror " + row.name))

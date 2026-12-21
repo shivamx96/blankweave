@@ -86,6 +86,15 @@ jq -e '.[0].scale == 1' "$MODE_TEST_STATE" >/dev/null
 "$script" mode-revert "$(token)"
 [[ $(jq '.[0].scale' "$MODE_TEST_STATE") == 1.5 && $(cat "$config") == "$saved" ]]
 
+# A third that still divides the new mode into whole pixels is kept: 4/3 fits
+# both 1920x1080 and 3840x2160.
+"$script" set-scale DP-1 1.333333
+"$script" mode-preview DP-1 3840x2160@60.00
+jq -e '.[0].scale == 1.333333' "$MODE_TEST_STATE" >/dev/null
+"$script" mode-revert "$(token)"
+"$script" set-scale DP-1 1.5
+[[ $(width) == 1920 && $(jq '.[0].scale' "$MODE_TEST_STATE") == 1.5 && $(cat "$config") == "$saved" ]]
+
 # A failed revert retains its token and previous geometry for a retry.
 "$script" mode-preview DP-1 3840x2160@60.00
 if MODE_TEST_REJECT=1 "$script" mode-revert "$(token)" 2>/dev/null; then exit 1; fi

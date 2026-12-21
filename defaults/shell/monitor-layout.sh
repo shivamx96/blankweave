@@ -84,23 +84,29 @@ valid_description() {
     [[ $1 =~ ^[[:print:]]+$ ]] && [[ $1 != *'"'* ]] && [[ $1 != *\\* ]]
 }
 
-scale_options() {
-    local monitor=$1
-
-    # Hyprland requires a scale to produce whole logical pixels. Start with
-    # useful desktop increments, discard invalid results for this mode, and
-    # always retain the compositor's current value.
-    jq -c '
+# Hyprland keeps every scale on the fractional-scale protocol's 1/120 grid
+# and accepts one only when it divides the mode into whole logical pixels.
+# Thirds such as 4/3 have no short decimal, so count grid steps instead of
+# dividing by the rounded value: 1.333333 is 160 steps, and 3840 * 120 / 160
+# is whole. Offer useful desktop increments that fit this mode, and always
+# retain the compositor's current value.
+# shellcheck disable=SC2016
+scale_jq='
+    def scale_fits($width; $height):
+        (. * 120 | round) as $steps
+        | $steps > 0 and ((. * 120 - $steps) | fabs) < 0.001
+            and ($width * 120) % $steps == 0
+            and ($height * 120) % $steps == 0;
+    def supported_scales:
         . as $monitor
-        | def integral: ((. - round) | fabs) < 0.000001;
-        def supported($scale):
-            (($monitor.width / $scale) | integral)
-            and (($monitor.height / $scale) | integral);
-        (([1, 1.1, 1.2, 1.25, 1.3, 1.4, 1.5, 1.6, 1.75, 1.8, 2, 2.25, 2.5, 3]
-            | map(select(supported(.)))) + [$monitor.scale]
-            | map(select(type == "number" and . > 0))
-            | unique)
-    ' <<< "$monitor"
+        | ([1, 1.1, 1.2, 1.25, 1.3, 1.333333, 1.4, 1.5, 1.6, 1.666667, 1.75, 1.8, 2, 2.25, 2.5, 3]
+            | map(select(scale_fits($monitor.width; $monitor.height)))) + [$monitor.scale]
+        | map(select(type == "number" and . > 0))
+        | unique;
+'
+
+scale_options() {
+    jq -c "$scale_jq supported_scales" <<< "$1"
 }
 
 write_entries() {
@@ -142,16 +148,7 @@ cmd_status() {
     if [ -r "$pending_file" ]; then
         preview=$(jq '{token, connector, mode, deadline, kind, label}' "$pending_file")
     fi
-    jq -c --argjson setups "$saved_setups" --argjson preview "$preview" --argjson persisted "$entries" '
-        def integral: ((. - round) | fabs) < 0.000001;
-        def supported_scales($monitor):
-            (([1, 1.1, 1.2, 1.25, 1.3, 1.4, 1.5, 1.6, 1.75, 1.8, 2, 2.25, 2.5, 3]
-                | map(select(
-                    (($monitor.width / .) | integral)
-                    and (($monitor.height / .) | integral)
-                ))) + [$monitor.scale]
-                | map(select(type == "number" and . > 0))
-                | unique);
+    jq -c --argjson setups "$saved_setups" --argjson preview "$preview" --argjson persisted "$entries" "$scale_jq"'
         {
             preview: $preview,
             presets: $setups.presets,
@@ -180,7 +177,7 @@ cmd_status() {
                     modeOptions: ((.availableModes // [])
                         | map(select(test("^[0-9]+x[0-9]+@[0-9]+([.][0-9]+)?Hz$")) | sub("Hz$"; ""))
                         | reduce .[] as $mode ([]; if index($mode) == null then . + [$mode] else . end)),
-                    scaleOptions: supported_scales($monitor),
+                    scaleOptions: ($monitor | supported_scales),
                     position: (
                         if $entry == null then "auto"
                         else ({
@@ -271,10 +268,12 @@ cmd_set_scale() {
         normalized=auto
     else
         [[ $choice =~ ^[0-9]+(\.[0-9]+)?$ ]] || fail "Unknown scale: $choice"
+        # Match the nearest offered value so a rounded 1.33 selects 1.333333.
         options=$(scale_options "$monitor")
-        jq -e --argjson wanted "$choice" 'index($wanted) != null' <<< "$options" \
-            >/dev/null || fail "Scale $choice is not supported by $connector at its current resolution"
-        normalized=$(jq -nr --argjson scale "$choice" '$scale')
+        normalized=$(jq -r --argjson wanted "$choice" '
+            map(select((. - $wanted | fabs) < 0.005)) | min_by((. - $wanted) | fabs) // empty
+        ' <<< "$options")
+        [ -n "$normalized" ] || fail "Scale $choice is not supported by $connector at its current resolution"
     fi
 
     entries=$(persisted)
@@ -379,12 +378,11 @@ cmd_mode_preview() {
     position=$(jq -r '"\(.x)x\(.y)"' <<< "$monitor")
     [[ $scale =~ ^[0-9]+(\.[0-9]+)?$ && $position =~ ^-?[0-9]+x-?[0-9]+$ ]] || fail 'Invalid display geometry'
     entries=$(persisted)
-    entry=$(jq -c --arg description "$description" --arg mode "$choice" --argjson scale "$scale" '
+    entry=$(jq -c --arg description "$description" --arg mode "$choice" --argjson scale "$scale" "$scale_jq"'
         (map(select(.description == $description)) | first // {description:$description,position:"auto",scale:$scale,scaleExplicit:false})
         | .mode = $mode
         | ($mode | capture("^(?<w>[0-9]+)x(?<h>[0-9]+)@")) as $size
-        | def integral: ((. - round) | fabs) < 0.000001;
-        if .scale != "auto" and (((($size.w | tonumber) / .scale) | integral) and ((($size.h | tonumber) / .scale) | integral) | not)
+        | if .scale != "auto" and (.scale | scale_fits($size.w | tonumber; $size.h | tonumber) | not)
         then .scale = 1 | .scaleExplicit = true else . end
     ' <<< "$entries")
     token=$(cat /proc/sys/kernel/random/uuid)

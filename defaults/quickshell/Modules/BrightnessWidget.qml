@@ -97,6 +97,9 @@ WidgetFrame {
         placementProcess.running = true
     }
 
+    // Thirds are stored to six decimals; two are enough to tell choices apart.
+    function scaleLabel(scale) { return Math.round(Number(scale) * 100) / 100 + "×" }
+
     function setScale(connector, scale) {
         if (placementProcess.running)
             return
@@ -351,7 +354,7 @@ WidgetFrame {
                 ControlSectionLabel {
                     visible: displayRow.placement !== null
                     theme: root.theme
-                    text: "Scaling · active " + displayRow.effectiveScale + "×"
+                    text: "Scaling · active " + root.scaleLabel(displayRow.effectiveScale)
                 }
 
                 Flow {
@@ -375,7 +378,7 @@ WidgetFrame {
                             required property var modelData
 
                             theme: root.theme
-                            text: Number(modelData) + "×"
+                            text: root.scaleLabel(modelData)
                             selected: displayRow.currentScale !== "auto"
                                 && Number(displayRow.currentScale) === Number(modelData)
                             busy: displayRow.scaling
@@ -390,7 +393,7 @@ WidgetFrame {
                     visible: displayRow.placement !== null
                     Layout.fillWidth: true
                     text: displayRow.currentScale === "auto"
-                        ? "Hyprland chooses from display density · currently " + displayRow.effectiveScale + "×"
+                        ? "Hyprland chooses from display density · currently " + root.scaleLabel(displayRow.effectiveScale)
                         : "Logical desktop · "
                             + Math.round(Number((displayRow.placement && displayRow.placement.width) || 0) / displayRow.effectiveScale)
                             + " × "

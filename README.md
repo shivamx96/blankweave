@@ -344,7 +344,9 @@ before confirming completion. This action becomes available after the installer
 deploys its system helper; `blankweave theme sync` remains available in a terminal.
 
 Displays lists connected monitors and lets you choose a supported scale or
-Automatic for each one. It shows the active scale and display resolution,
+Automatic for each one. Only scales that divide the display's resolution into
+whole pixels are offered, including 133% and 167% where they fit: a 4K display
+at 133% gives a 2880 × 1620 desktop. It shows the active scale and display resolution,
 keeps changes made from the bar in sync, and saves choices through the existing
 monitor configuration. A saved choice that differs from the active scale is
 reported separately, including after a failed apply.
