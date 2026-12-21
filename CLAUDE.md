@@ -968,6 +968,13 @@ current scale so moving it never resizes anything; `scaleExplicit` distinguishes
 that snapshot from a scale the user selected. The panel offers Hyprland's
 PPI-derived `auto` setting and a curated set of fractional values filtered to
 those that divide the active physical resolution into whole logical pixels.
+Hyprland keeps scales on a 1/120 grid, so that filter (`scale_jq`, shared by
+status, `set-scale`, and mode previews) counts grid steps rather than dividing
+by a decimal; this is what admits thirds such as 4/3. Thirds are stored and
+offered as six-decimal values (`1.333333`, `1.666667`), `monitor-setups.py`
+normalises the 32-bit float Hyprland reports (`1.3333334`) to the same value,
+and the panels label them 133% and 1.33×. Do not compare scales by dividing
+the resolution by a rounded decimal.
 Scaling is available for every display and remains independent of position.
 Positions are Hyprland's relative
 `auto-left|right|up|down`, applied live with `hyprctl eval` and again on every

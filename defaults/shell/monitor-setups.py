@@ -24,10 +24,25 @@ def current_lid_closed():
     return any("closed" in node.read_text().lower() for node in nodes) if nodes else None
 
 
+def canonical_scale(scale):
+    """Hyprland keeps scales on a 1/120 grid and reports them as 32-bit floats,
+    so 4/3 arrives as 1.3333334. Name each grid value by one six-decimal number
+    that the saved rules, the offered choices, and the panels can compare."""
+    if type(scale) not in (int, float) or not math.isfinite(scale) or scale <= 0:
+        return scale
+    steps = round(scale * 120)
+    if steps <= 0 or abs(scale * 120 - steps) >= .001:
+        return scale
+    value = round(steps / 120, 6)
+    return int(value) if value == int(value) else value
+
+
 def live_monitors():
     rows = json.loads(subprocess.check_output(["hyprctl", "monitors", "all", "-j"], timeout=5))
     rows = [row for row in rows if not row.get("disabled", False)]
     for row in rows:
+        if "scale" in row:
+            row["scale"] = canonical_scale(row["scale"])
         source = str(row.get("mirrorOf", "none"))
         row["mirrorConnector"] = next((other["name"] for other in rows
             if str(other.get("id", "")) == source or other["name"] == source), "") if source != "none" else ""

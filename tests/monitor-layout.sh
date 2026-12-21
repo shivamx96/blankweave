@@ -44,7 +44,7 @@ status=$("$script" status)
 [[ $(jq -r '.monitors[1].position' <<< "$status") == auto ]]
 [[ $(jq -r '.monitors[0].scale' <<< "$status") == 1.6 ]]
 [[ $(jq -r '.monitors[0].effectiveScale' <<< "$status") == 1.6 ]]
-jq -e '.monitors[0].scaleOptions == [1, 1.2, 1.25, 1.5, 1.6, 1.8, 2, 2.25, 2.5, 3]' \
+jq -e '.monitors[0].scaleOptions == [1, 1.2, 1.25, 1.333333, 1.5, 1.6, 1.666667, 1.8, 2, 2.25, 2.5, 3]' \
     <<< "$status" >/dev/null
 jq -e '.monitors[0].scaleOptions | index(1.4) == null' <<< "$status" >/dev/null
 [[ ! -e $config ]]
@@ -138,6 +138,27 @@ fi
 grep -q 'rejected automatic monitor placement' "$test_root/error"
 [[ $(jq -r '.monitors[1].position' <<< "$("$script" status)") == auto ]]
 "$script" set DP-3 auto
+
+# Thirds have no short decimal. Hyprland reports 4/3 as a 32-bit float; status
+# names it 1.333333 and offers it wherever it divides the mode into whole
+# logical pixels, and a rounded 1.33 selects the same choice.
+jq '.[1].scale = 1.3333334' "$monitors" > "$test_root/thirds.json"
+mv "$test_root/thirds.json" "$monitors"
+status=$("$script" status)
+[[ $(jq -r '.monitors[1].effectiveScale' <<< "$status") == 1.333333 ]]
+jq -e '.monitors[1].scaleOptions == [1, 1.2, 1.25, 1.333333, 1.5, 1.6, 1.666667, 2, 2.5, 3]' \
+    <<< "$status" >/dev/null
+jq '.[1].scale = 1.5' "$monitors" > "$test_root/thirds.json"
+mv "$test_root/thirds.json" "$monitors"
+for choice in 1.333333 1.33; do
+    "$script" set-scale DP-3 1.5
+    "$script" set-scale DP-3 "$choice"
+    [[ $(jq -r '.monitors[] | select(.description | startswith("LG ")) | .scale' "$config") == 1.333333 ]]
+    grep -Fxq 'hl.monitor({ output = "desc:LG Electronics LG HDR 4K 0x000596ED", mode = "preferred", position = "auto", scale = 1.333333 })' "$rules"
+done
+"$script" set-scale DP-3 1.67
+[[ $(jq -r '.monitors[] | select(.description | startswith("LG ")) | .scale' "$config") == 1.666667 ]]
+[[ $(jq -r '.monitors[1].scale' <<< "$("$script" status)") == 1.666667 ]]
 
 # Invalid input is rejected before anything is written or applied.
 : > "$FAKE_HYPRCTL_LOG"

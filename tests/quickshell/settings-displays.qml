@@ -43,6 +43,8 @@ ShellRoot {
                     backend.selectDisplay(1)
                     test.check(backend.monitor.name === "DP-3", "Selection failed")
                     test.check(backend.choices("scale").join() === "Automatic,100%,125%,150%,200%", "Wrong scale choices")
+                    test.check(backend.percent(1.333333) === "133%" && backend.percent(1.666667) === "167%"
+                        && backend.percent(1.875) === "187.5%", "Wrong fractional scale labels")
                     backend.apply("scale", 99)
                     backend.apply("unknown", 0)
                     test.check(!backend.busy, "Invalid action accepted")
