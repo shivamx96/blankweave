@@ -217,6 +217,13 @@ Blankweave release versions.
   design tokens.
   The minimum supported configuration rollback release remains `0.1.0`.
 
+## 0.14.1
+
+- Offer 133% and 167% display scaling wherever they divide the display's
+  resolution into whole pixels, in both Settings and the bar's display panel.
+  A 4K display at 133% gives a 2880 × 1620 desktop, between 125% and 150%.
+  The minimum supported configuration rollback release remains `0.1.0`.
+
 Install and update select the highest stable SemVer annotated `vX.Y.Z` tag
 reachable from `origin/main` whose commit's `VERSION` matches. Unreleased main
 commits, lightweight tags, mismatched tags, and off-main tags are ignored.
