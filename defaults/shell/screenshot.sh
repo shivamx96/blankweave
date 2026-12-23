@@ -14,7 +14,10 @@ if [[ -n ${XDG_RUNTIME_DIR:-} && -d $XDG_RUNTIME_DIR ]]; then
 fi
 if [[ -f $state && ! -L $state ]]; then
     read -r previous < "$state" || true
-    [[ ${previous:-} =~ ^[0-9]+$ ]] && dunstctl close "$previous" || true
+    # The specification's own close call: no dependency on one daemon's tool.
+    [[ ${previous:-} =~ ^[0-9]+$ ]] && gdbus call --session --timeout 2 \
+        --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications \
+        --method org.freedesktop.Notifications.CloseNotification "$previous" >/dev/null || true
 fi
 monitors=$(hyprctl monitors -j) || exit 0
 args=()

@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
-"""Persistent notification policy shared by Settings and the desktop bar."""
+"""Persistent notification policy shared by Settings and the desktop bar.
+
+The shell shows notifications itself. This helper is the only writer of the
+saved preferences and of the session's pause state, which the shell follows.
+"""
 from runtime_paths import runtime_path
 import datetime
 import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 from settings_support import file_refusal, atomic, check_revision, cli, config_home, digest, locked, read, restore, run
 
 PATH = config_home() / 'blankweave/notifications.json'
-RULES = config_home() / 'dunst/dunstrc.d/90-blankweave-notifications.conf'
 STATE = runtime_path('notifications-state.json')
+SHELL = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local/share') / 'blankweave/quickshell'
 DEFAULT = dict(manual=False, schedule=False, start='22:00', end='08:00', blocked=[])
 
 
@@ -38,49 +43,28 @@ def quiet(value, now=None):
     return value['schedule'] and (start <= minute < end if start < end else minute >= start or minute < end)
 
 
-def config_files():
-    bases = [Path(p) for p in os.environ.get('XDG_CONFIG_DIRS', '/etc/xdg').split(':') if p]
-    result = []
-    for base in list(reversed(bases)) + [config_home()]:
-        for path in [base / 'dunst/dunstrc'] + sorted((base / 'dunst/dunstrc.d').glob('*.conf')):
-            if path != RULES and path.exists(): result.append((str(path), path.read_text()))
-    return result
+def ledger():
+    """This login's pause state, or None before its first change.
 
-
-def rules(value):
-    regex = False
-    pcre = False
-    for _, text in config_files():
-        for key, setting in re.findall(r'^\s*(enable_posix_regex|enable_pcre_regex)\s*=\s*(true|false)', text, re.M):
-            if key == 'enable_posix_regex': regex = setting == 'true'
-            else: pcre = setting == 'true'
-    lines = ['# Managed by Blankweave notification settings.\n']
-    for app in sorted(set(value['blocked'])):
-        pattern = '^' + re.escape(app) + '$' if regex or pcre else ''.join({'[': '[[]', '*': '[*]', '?': '[?]'}.get(c, c) for c in app)
-        lines.append(f'[blankweave-muted-{digest(app)[:16]}]\nappname = "{pattern}"\nskip_display = true\n')
-    return '\n'.join(lines)
-
-
-def paused():
-    value = run(['dunstctl', 'is-paused'])
-    if value not in ['true', 'false']: raise ValueError('Dunst returned an invalid pause state.')
-    return value == 'true'
-
-
-def set_paused(value):
-    if paused() != value: run(['dunstctl', 'set-paused', str(value).lower()])
-    if paused() != value: raise ValueError('Dunst did not accept the pause state.')
-
-
-def observation(actual, period):
+    The shell is the notification daemon and follows this file, so the saved
+    value is the actual one. It lives in the runtime directory: a shell restart
+    keeps Do Not Disturb, and a new login starts from the saved preference.
+    """
     raw = read(STATE)
-    state = json.loads(raw) if raw else dict(paused=actual, quiet=period, owned=False)
+    if raw is None: return None
+    state = json.loads(raw)
     if not isinstance(state, dict) or set(state) != {'paused', 'quiet', 'owned'} or any(type(v) is not bool for v in state.values()):
         raise ValueError('Invalid notification session state.')
-    if state['paused'] != actual:
-        # Another controller owns this decision, even during quiet hours.
-        state['owned'] = False
     return state
+
+
+def seen_apps():
+    """Application names the shell has shown; empty while it is not running."""
+    try:
+        names = json.loads(run(['qs', 'ipc', '-n', '-p', str(SHELL), 'call', 'blankweave', 'notificationApps'], timeout=3))
+    except (ValueError, OSError, subprocess.SubprocessError):
+        return []
+    return [name for name in names if valid_app(name)] if isinstance(names, list) else []
 
 
 def transition(state, actual, period):
@@ -97,52 +81,33 @@ def transition(state, actual, period):
 
 
 def reconcile(value):
-    actual = paused()
-    period = quiet(value)
-    old_state, old_policy = read(STATE), read(PATH)
-    state = observation(actual, False)
-    value = dict(value)
-    if old_state is None:
-        # Restore saved manual DND once per login, never continuously enforce it.
-        actual = actual or value['manual']
-    elif state['paused'] != actual:
-        value['manual'] = actual
-    state = transition(state, actual, period)
-    written_state = json.dumps(state) + '\n'
-    written_policy = json.dumps(value, indent=2) + '\n'
-    original_pause = paused()
-    try:
-        set_paused(state['paused'])
-        if old_policy != written_policy: atomic(PATH, written_policy)
-        if old_state != written_state: atomic(STATE, written_state)
-    except Exception:
-        restore(PATH, old_policy, written_policy); restore(STATE, old_state, written_state)
-        set_paused(original_pause)
-        raise
+    old = read(STATE)
+    # Restore saved manual Do Not Disturb once per login, never enforce it again.
+    state = ledger() or dict(paused=value['manual'], quiet=False, owned=False)
+    state = transition(state, state['paused'], quiet(value))
+    written = json.dumps(state) + '\n'
+    if old != written: atomic(STATE, written)
 
 
 def status():
     value = policy()
-    actual = paused()
-    history = json.loads(run(['dunstctl', 'history']))
-    names = [r.get('appname', {}).get('data', '') for r in history.get('data', [[]])[0]]
-    apps = sorted(set(a for a in names + value['blocked'] if valid_app(a)), key=str.casefold)
-    return dict(revision=digest([read(PATH), read(RULES), read(STATE), config_files(), actual]), policy=value,
-                paused=actual, quiet=quiet(value), apps=apps, writable=not PATH.is_symlink() and not RULES.is_symlink() and not STATE.is_symlink())
+    state = ledger()
+    apps = sorted(set(a for a in seen_apps() + value['blocked'] if valid_app(a)), key=str.casefold)
+    return dict(revision=digest([read(PATH), read(STATE)]), policy=value,
+                paused=bool(state and state['paused']), quiet=quiet(value), apps=apps,
+                writable=not PATH.is_symlink() and not STATE.is_symlink())
 
 
 def apply(request):
     with locked('notifications'):
         current = status()
         check_revision(request, current)
-        if not current['writable']: raise file_refusal('Notification preferences are symlinked; edit their source.', PATH, RULES)
+        if not current['writable']: raise file_refusal('Notification preferences are symlinked; edit their source.', PATH)
         value = dict(current['policy'])
         old_state = read(STATE)
-        state = observation(current['paused'], current['quiet'])
-        # Preserve an existing external pause on the first preferences edit.
-        # An observed external change supersedes a previously saved manual value.
-        if old_state is None or state['paused'] != current['paused']:
-            value['manual'] = current['paused']
+        state = ledger() or dict(paused=current['paused'], quiet=current['quiet'], owned=False)
+        # Before the first change of a login nothing is paused, whatever was saved.
+        if old_state is None: value['manual'] = current['paused']
         action = request.get('action')
         if action == 'manual' and type(request.get('value')) is bool: value['manual'] = request['value']
         elif action == 'schedule':
@@ -153,11 +118,9 @@ def apply(request):
             value['blocked'] = sorted((set(value['blocked']) | {app}) if request['blocked'] else (set(value['blocked']) - {app}))
         else: raise ValueError('Invalid notification request.')
         # Validate the entire candidate before touching any file.
-        old, old_rules = read(PATH), read(RULES)
+        old = read(PATH)
         written = json.dumps(value, indent=2) + '\n'
-        # policy validation is reusable without reading a candidate from disk.
         validate(value)
-        generated = rules(value)
         if action == 'manual':
             state.update(paused=value['manual'], quiet=quiet(value), owned=False)
         elif action == 'schedule':
@@ -166,15 +129,10 @@ def apply(request):
             state['paused'] = current['paused']
         written_state = json.dumps(state) + '\n'
         try:
-            atomic(RULES, generated)
-            run(['dunstctl', 'reload'])
             atomic(PATH, written)
-            set_paused(state['paused'])
             atomic(STATE, written_state)
         except Exception:
-            restore(PATH, old, written); restore(RULES, old_rules, generated); restore(STATE, old_state, written_state)
-            run(['dunstctl', 'reload'])
-            run(['dunstctl', 'set-paused', str(current['paused']).lower()])
+            restore(PATH, old, written); restore(STATE, old_state, written_state)
             raise
 
 

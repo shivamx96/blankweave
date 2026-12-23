@@ -1,7 +1,7 @@
 # Blankweave
 
 Blankweave configures an installed Arch Linux system as a Hyprland desktop with
-Quickshell, Ghostty, Dunst and capability-selected hardware support. It manages
+Quickshell, Ghostty and capability-selected hardware support. It manages
 system configuration and application defaults as well as appearance. It is not
 an operating-system installer or a package rollback tool; use Archinstall first
 if you need a base system, and keep backups of existing configuration.
@@ -187,7 +187,7 @@ system sync. System appearance needs authorization. Personal themes under
 to validate themes before applying them.
 
 Put personal snippets in `~/.config/blankweave/overrides/`: hyprland.lua,
-ghostty.conf, dunst.conf and zsh.zsh load after managed defaults. Missing starter
+ghostty.conf and zsh.zsh load after managed defaults. Missing starter
 files are seeded once. Managed data under `~/.local/share/blankweave/` is replaced
 on update. Fully custom entry points are preserved but must load snippets
 themselves. The Files list below records Settings storage and editing rules.
@@ -236,7 +236,7 @@ Other contents of the Blankweave configuration directory:
 - `~/.config/blankweave/accessibility.lua` — generated animations; writer: accessibility-settings.py; do not hand edit.
 - `~/.config/blankweave/system-bell.json` — desktop bell preference; writer: system_bell.py; hand editing supported with its schema.
 - `~/.config/blankweave/system-bell.lua` — generated bell rules; writer: system_bell.py; do not hand edit.
-- `~/.config/blankweave/overrides/` — personal Hyprland, Ghostty, Dunst and Zsh snippets; seeded by install.sh, then user-owned; hand editing supported.
+- `~/.config/blankweave/overrides/` — personal Hyprland, Ghostty and Zsh snippets; seeded by install.sh, then user-owned; hand editing supported.
 - `~/.config/blankweave/wallpapers/` — personal wallpaper images; writer: user; add or remove images by hand.
 - `~/.config/blankweave/themes/` — personal themes shadowing bundled IDs; writer: user; hand editing supported.
 - `~/.config/blankweave/color-profiles/` — imported display ICC profiles; writer: display_color.py; manage through Settings.
@@ -602,7 +602,6 @@ never replace them. You can also symlink these files to your own dotfiles repo.
 | --- | --- | --- |
 | `hyprland.lua` | After theme, hardware, monitor arrangement, and optional voice bindings | `hyprctl reload` |
 | `ghostty.conf` | After the themed terminal defaults | Ghostty's Reload Configuration action |
-| `dunst.conf` | A native `dunstrc.d/99-blankweave-user.conf` snippet, after the base config | `dunstctl reload` |
 | `zsh.zsh` | After shell defaults, before the legacy custom section in `.zshrc` | Open a new terminal |
 
 For example, in `overrides/hyprland.lua`:
@@ -618,15 +617,17 @@ font-size = 13
 ```
 
 Hyprland override errors are reported by the compositor and by
-`blankweave doctor`; they are not silently ignored. Dunst snippets use its normal
-filename ordering, so another snippet sorted after `99-blankweave-user.conf`
-can override the same settings. Ghostty uses its native
-[additional config files](https://ghostty.org/docs/config); Dunst uses its native
-[config snippets](https://dunst-project.org/documentation/dunst/).
+`blankweave doctor`; they are not silently ignored. Ghostty uses its native
+[additional config files](https://ghostty.org/docs/config).
+
+Notifications are drawn by the shell and follow the theme, so they have no
+override file. Releases before the shell took them over used Dunst: an
+existing `overrides/dunst.conf` is kept but no longer read, and the Dunst
+package stays installed until you remove it.
 
 For full control, replace an application's managed symlink with your own file
 or symlink. The installer preserves existing user configs for Hyprland,
-Hypridle, Hyprlock, Ghostty, Dunst, Fontconfig, portals, and VoxType. During
+Hypridle, Hyprlock, Ghostty, Fontconfig, portals, and VoxType. During
 upgrade, only byte-identical legacy generated Hyprland configs are adopted as
 managed symlinks. Edited files stay active. A fully custom `.zshrc` is also
 preserved; the old marked custom section continues to survive managed updates.
@@ -693,13 +694,17 @@ generated files. A custom compositor configuration must load Blankweave's
 
 ### More native Settings controls
 
-- **Notifications:** Settings → Apps controls manual Do Not Disturb, daily quiet
-  hours, and popup muting for apps seen in notification history. Quiet hours use
-  local time, can cross midnight, and continue while Settings is closed. Manual
-  pause/resume changes, including external Dunst controls, override the current
+- **Notifications:** The shell shows notifications itself, at the top right of
+  the focused display. Click one to run its default action, right-click to
+  dismiss it, and use its buttons for anything else; recent ones stay in the
+  bar's notifications panel. Settings → Notifications controls manual Do Not
+  Disturb, daily quiet hours, and muting for apps that have sent a
+  notification. Quiet hours use local time, can cross midnight, and continue
+  while Settings is closed. A manual pause or resume overrides the current
   quiet-hours window. Scheduling resumes at the next window; ending a window
-  only releases a pause created by that schedule. Muted popups remain in history.
-  The bar toggles the actual Dunst pause state.
+  only releases a pause created by that schedule. While paused, critical
+  alerts still appear and the rest are shown when notifications resume. A
+  muted app's notifications skip the screen and remain in the panel.
 - **Startup applications:** Enable or disable existing XDG autostart entries for
   the next sign-in. System entries use reversible user overrides; personal
   desktop restrictions and commands are preserved. Core desktop services are
@@ -721,8 +726,8 @@ generated files. A custom compositor configuration must load Blankweave's
   retains the last report locally for viewing or copying. Protected checks can
   be skipped; this does not perform repairs or updates.
 
-These preferences survive updates. Notifications use `notifications.json` and
-one Dunst drop-in; wallpapers use `wallpapers.json`; bar widgets use `shell.json`
+These preferences survive updates. Notifications use `notifications.json`;
+wallpapers use `wallpapers.json`; bar widgets use `shell.json`
 under `~/.config/blankweave`. Startup overrides live in `~/.config/autostart` and
 web-app entries in `~/.local/share/applications`. Diagnostics reports are stored
 privately under `~/.local/state/blankweave`.

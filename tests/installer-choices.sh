@@ -78,7 +78,7 @@ export PATH="$test_root/bin:$PATH"
 DOTS_DIR=$test_root/home/.local/share/blankweave
 mkdir -p "$DOTS_DIR" "$test_root/unmanaged"
 printf 'untouched\n' > "$test_root/unmanaged/file"
-managed_trees=(hypr quickshell voxtype dunst thunar ghostty xdg-desktop-portal fontconfig spotify-launcher mangohud shell webapps plymouth themes)
+managed_trees=(hypr quickshell voxtype thunar ghostty xdg-desktop-portal fontconfig spotify-launcher mangohud shell webapps plymouth themes)
 for tree in "${managed_trees[@]}"; do
     mkdir -p "$DOTS_DIR/$tree"
     touch "$DOTS_DIR/$tree/file"

@@ -4,7 +4,6 @@ local startup_commands = {
     "awww-daemon",
     "~/.local/share/blankweave/shell/wallpaper.sh theme",
     "quickshell -n -p ~/.local/share/blankweave/quickshell",
-    "dunst",
     "~/.local/share/blankweave/shell/idle-policy.sh",
     "wl-paste --type text --watch ~/.local/share/blankweave/shell/clipboard-store.sh",
     "wl-paste --type image --watch ~/.local/share/blankweave/shell/clipboard-store.sh",

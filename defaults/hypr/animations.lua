@@ -22,6 +22,7 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 2.5, bezier = "easeO
 hl.layer_rule({ match = { namespace = "^blankweave-bar$" }, no_anim = true })
 hl.layer_rule({ match = { namespace = "^blankweave-launcher$" }, no_anim = true })
 hl.layer_rule({ match = { namespace = "^blankweave-low-battery$" }, no_anim = true })
+hl.layer_rule({ match = { namespace = "^blankweave-notifications$" }, no_anim = true })
 hl.layer_rule({ match = { namespace = "^blankweave-osd$" }, no_anim = true })
 hl.layer_rule({ match = { namespace = "^blankweave-welcome$" }, no_anim = true })
 hl.layer_rule({ match = { namespace = "^blankweave-voxtype-transcript$" }, no_anim = true })

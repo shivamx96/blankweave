@@ -251,7 +251,7 @@ def missing(role, detail=None, setting=None):
     target = setting or target
     message = ('No ' + label + ' is installed. Install one, or choose a default in Settings › Apps.'
                if role in labels else label + ' is not installed. Install it to use this action.')
-    # One transient notification per attempt; Dunst does not store transient hints.
+    # One transient notification per attempt; the shell never archives those.
     result = subprocess.run(['notify-send', '--app-name=Blankweave', '--hint=int:transient:1',
                              '--action=default=Open Settings', '--expire-time=8000', '--wait', 'Application unavailable', message],
                             text=True, capture_output=True, timeout=12)

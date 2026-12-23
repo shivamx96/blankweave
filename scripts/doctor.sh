@@ -41,6 +41,7 @@ remedy() {
         'Hyprland runtime'|'UWSM session') printf 'restart the graphical session when ready' ;;
         'Hyprland deprecations') printf 'run hyprctl deprecated-config for migration guidance' ;;
         'temporary installer sudo rule') printf 'sudo rm -f /etc/sudoers.d/blankweave-install' ;;
+        'notification daemon') printf 'systemctl --user mask dunst.service, then sign in again' ;;
         'power key policy') printf 'inspect systemd/logind.conf drop-ins; run blankweave update --reapply' ;;
         'privileged boot scan') printf 'run blankweave doctor --full and inspect the boot-helper installation' ;;
         'UEFI boot order'|'bootloader recovery') printf 'inspect firmware boot entries and the Limine menu' ;;
@@ -149,7 +150,7 @@ check_repository() {
 
 check_commands() {
     local executable
-    local required_value=${BLANKWEAVE_DOCTOR_COMMANDS:-Hyprland uwsm qs hyprlock hypridle awww-daemon dunst ghostty cliphist wl-copy jq playerctl}
+    local required_value=${BLANKWEAVE_DOCTOR_COMMANDS:-Hyprland uwsm qs hyprlock hypridle awww-daemon ghostty cliphist wl-copy jq playerctl}
     local -a required=()
     local -a missing=()
 
@@ -742,6 +743,23 @@ check_services() {
     fi
 }
 
+# The shell shows notifications itself. A daemon the session bus can start on
+# demand claims the name first, and then the shell's panel and Do Not Disturb
+# do nothing for that login. Read-only: the unit's state, never the bus.
+check_notification_daemon() {
+    local state
+
+    if ! command -v systemctl > /dev/null 2>&1; then
+        skip 'notification daemon' 'systemctl is unavailable'
+        return
+    fi
+    state=$(systemctl --user is-enabled dunst.service 2> /dev/null || true)
+    case "$state" in
+        ''|masked|masked-runtime|not-found) pass 'notification daemon' 'shown by the shell' ;;
+        *) warn 'notification daemon' 'Dunst can still be started in place of the shell' ;;
+    esac
+}
+
 print_report() {
     local repository="$1"
     local os_release kernel session desktop package version os_file capabilities
@@ -891,6 +909,7 @@ main() {
     check_cpu_microcode "$repository"
     check_intel_gpu_monitoring "$repository"
     check_services "$repository"
+    check_notification_daemon
     check_firewall
 
     printf '\nSummary: %d passed, %d warnings, %d failures, %d skipped\n' \

@@ -112,6 +112,7 @@ QtObject {
     readonly property var compatibilitySpacing: ({"xxs": 2, "xs": 4, "sm": 6, "md": 8, "lg": 10, "xl": 12, "section": 14, "panel": 18, "content": 32, "widgetPadding": 6, "sectionPadding": 7, "widgetContentGap": 4, "barItemGap": 0, "dividerMargin": 5, "barInset": 8, "islandPadding": 5, "popupGap": 8, "labelGap": 5, "descriptionGap": 9, "group": 16, "page": 20, "controlInset": 24, "rowInset": 28})
     readonly property int osdWidth: designValue("geometry", "osdWidth", 280)
     readonly property int osdBarHeight: designValue("geometry", "osdBarHeight", 4)
+    readonly property int notificationWidth: designValue("geometry", "notificationWidth", 420)
 
     function spacing(name) {
         return designValue("spacing", name, compatibilitySpacing[name] || 0)
@@ -183,6 +184,7 @@ QtObject {
     // Panels float beside the bar's pill-shaped islands, so they take the
     // islands' generous curve; controls inside them follow controlRadius.
     readonly property int panelRadius: designValue("shape", "panelRadius", 20)
+    readonly property int notificationRadius: designValue("shape", "notificationRadius", 20)
     readonly property int sectionPadding: designValue("spacing", "sectionPadding", 7)
     readonly property int widgetPadding: designValue("spacing", "widgetPadding", 6)
     readonly property int metricLabelWidth: designValue("sizes", "metricLabelWidth", 32)

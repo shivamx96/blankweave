@@ -7,7 +7,7 @@ Item {
     id: root
 
     required property var theme
-    property int notificationId: 0
+    property string rowKey: ""
     property string appName: "Application"
     property string title: "Notification"
     property string body: ""
@@ -28,7 +28,9 @@ Item {
             return ""
         if (root.iconPath.startsWith("/"))
             return "file://" + root.iconPath
-        return Quickshell.iconPath(root.iconPath, "dialog-information")
+        if (root.iconPath.includes("://"))
+            return root.iconPath
+        return Quickshell.iconPath(root.iconPath, true)
     }
 
     Rectangle {
@@ -172,7 +174,7 @@ Item {
                     ControlMouseArea {
                         theme: root.theme
                         accessibleName: (actionItem.modelData.id === "restore" ? "Restore " : "Dismiss ") + root.title
-                        focusIdentity: String(root.notificationId) + ":" + String(actionItem.modelData.id)
+                        focusIdentity: root.rowKey + ":" + String(actionItem.modelData.id)
                         id: actionMouse
                         anchors.fill: parent
                         hoverEnabled: true

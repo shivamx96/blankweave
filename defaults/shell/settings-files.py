@@ -35,12 +35,10 @@ def metadata():
     hypr = 'scale arrangement mirroring resolution color-profile display-presets layouts shortcuts pointer cursor fonts large-text contrast motion sound-alerts'
     add(hypr, config / 'overrides/hyprland.lua')
     add('theme mode', config / 'overrides/ghostty.conf')
-    add('theme mode dnd notifications', config / 'overrides/dunst.conf')
     data = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local/share') / 'blankweave'
     for ids, entry, managed in [('screen-off', 'hypr/hypridle.conf', 'hypr/hypridle.conf'),
                                 (hypr, 'hypr/hyprland.lua', 'hypr/entry.lua'),
-                                ('theme mode', 'ghostty/config', 'ghostty/config'),
-                                ('theme mode dnd notifications', 'dunst/dunstrc', 'dunst/dunstrc')]:
+                                ('theme mode', 'ghostty/config', 'ghostty/config')]:
         path = resolve('~/.config/' + entry)
         if path.exists() and path.resolve() != (data / managed).resolve(): add(ids, path)
     try:

@@ -19,17 +19,19 @@ class Notifications(unittest.TestCase):
         self.env.start(); self.addCleanup(self.env.stop)
         spec = importlib.util.spec_from_file_location('notifications', SHELL / 'notification-settings.py')
         self.module = importlib.util.module_from_spec(spec); spec.loader.exec_module(self.module)
-        self.paused = False
-        self.fail = False
+        self.apps = ['Mail [Work]']
         self.calls = []
         def command(args, **kwargs):
+            # The only command left is the read-only question to the shell.
             self.calls.append(args)
-            if args[1] == 'is-paused': return str(self.paused).lower()
-            if args[1] == 'set-paused': self.paused = args[2] == 'true'; return ''
-            if args[1] == 'history': return json.dumps({'data': [[{'appname': {'data': 'Mail [Work]'}}]]})
-            if args[1] == 'reload' and self.fail: self.fail = False; raise ValueError('Reload failed')
-            return ''
+            if self.apps is None: raise ValueError('No running shell')
+            return json.dumps(self.apps)
         self.mock = patch.object(self.module, 'run', command); self.mock.start(); self.addCleanup(self.mock.stop)
+
+    @property
+    def paused(self):
+        # What the shell follows: this login's pause state.
+        return self.module.STATE.exists() and json.loads(self.module.STATE.read_text())['paused']
 
     def apply(self, **request):
         self.module.apply(dict(revision=self.module.status()['revision'], **request))
@@ -41,70 +43,66 @@ class Notifications(unittest.TestCase):
         value.update(start='09:00',end='17:00')
         self.assertTrue(self.module.quiet(value,datetime.datetime(2026,1,1,12)))
 
-    def test_manual_rules_and_stale_revision(self):
+    def test_manual_muting_and_stale_revision(self):
         stale = self.module.status()['revision']
+        self.assertFalse(self.module.status()['paused'])
         self.apply(action='manual', value=True)
         self.assertTrue(self.paused)
+        self.assertTrue(self.module.status()['paused'])
         with self.assertRaises(ValueError): self.module.apply(dict(revision=stale, action='manual', value=False))
         self.apply(action='app', app='Mail [Work]', blocked=True)
-        self.assertIn('appname = "Mail [[]Work]"', self.module.RULES.read_text())
+        self.assertEqual(self.module.policy()['blocked'], ['Mail [Work]'])
         self.apply(action='app', app='Mail [Work]', blocked=False)
-        self.assertNotIn('skip_display', self.module.RULES.read_text())
+        self.assertEqual(self.module.policy()['blocked'], [])
+        with self.assertRaises(ValueError): self.apply(action='app', app='Never seen', blocked=True)
 
-    def test_failed_reload_restores_and_invalid_schedule_no_write(self):
+    def test_shell_is_asked_read_only_and_may_be_absent(self):
+        self.assertEqual(self.module.status()['apps'], ['Mail [Work]'])
+        self.assertEqual(self.calls[-1][:2] + self.calls[-1][-3:], ['qs', 'ipc', 'call', 'blankweave', 'notificationApps'])
+        self.apply(action='app', app='Mail [Work]', blocked=True)
+        self.apps = None
+        # A muted application stays listed, and can be unmuted, with no shell.
+        self.assertEqual(self.module.status()['apps'], ['Mail [Work]'])
+        self.apply(action='app', app='Mail [Work]', blocked=False)
+        self.assertEqual(self.module.status()['apps'], [])
+        self.apps = ['ok', 'bad\nname', 7]
+        self.assertEqual(self.module.status()['apps'], ['ok'])
+        self.assertTrue(all(call[0] == 'qs' for call in self.calls))
+
+    def test_invalid_schedule_writes_nothing(self):
         self.apply(action='manual', value=True)
-        before = self.module.PATH.read_bytes(), self.module.RULES.read_bytes()
-        self.fail = True
-        with self.assertRaises(ValueError): self.apply(action='manual', value=False)
-        self.assertEqual(before, (self.module.PATH.read_bytes(), self.module.RULES.read_bytes()))
-        self.assertTrue(self.paused)
+        before = self.module.PATH.read_bytes(), self.module.STATE.read_bytes()
         with self.assertRaises(ValueError): self.apply(action='schedule', enabled=True, start='25:00', end='08:00')
-        self.assertEqual(before, (self.module.PATH.read_bytes(), self.module.RULES.read_bytes()))
+        with self.assertRaises(ValueError): self.apply(action='schedule', enabled=True, start='08:00', end='08:00')
+        self.assertEqual(before, (self.module.PATH.read_bytes(), self.module.STATE.read_bytes()))
+        self.assertTrue(self.paused)
 
-    def test_symlink_protected_and_personal_rules_preserved(self):
-        personal = Path(self.tmp.name) / 'dunst/dunstrc.d/95-personal.conf'
-        personal.parent.mkdir(parents=True); personal.write_text('# personal\n')
+    def test_symlinked_preferences_are_refused(self):
+        personal = Path(self.tmp.name) / 'elsewhere.json'
         self.apply(action='manual', value=True)
-        self.assertEqual(personal.read_text(), '# personal\n')
+        personal.write_text(self.module.PATH.read_text())
         self.module.PATH.unlink(); self.module.PATH.symlink_to(personal)
-        with self.assertRaises(ValueError): self.module.status()
+        self.assertFalse(self.module.status()['writable'])
+        with self.assertRaises(ValueError): self.apply(action='manual', value=False)
+        self.assertTrue(json.loads(personal.read_text())['manual'])
 
     def tick(self, active):
         with patch.object(self.module, 'quiet', return_value=active):
             self.module.reconcile(self.module.policy())
 
-    def test_app_edit_preserves_preexisting_pause(self):
-        self.paused = True
+    def test_app_edit_preserves_pause(self):
+        self.apply(action='manual', value=True)
         self.apply(action='app', app='Mail [Work]', blocked=True)
         self.assertTrue(self.paused)
         self.tick(False)
         self.assertTrue(self.paused)
-        self.assertFalse(any(c[1:] == ['set-paused', 'false'] for c in self.calls))
-
-    def test_external_pause_and_resume_are_adopted(self):
-        self.apply(action='manual', value=False)
-        self.paused = True
-        self.tick(False)
-        self.assertTrue(self.paused)
-        self.assertTrue(self.module.policy()['manual'])
-        self.paused = False
-        self.tick(False)
-        self.assertFalse(self.paused)
-        self.assertFalse(self.module.policy()['manual'])
-        self.tick(False)
-        self.assertFalse(self.paused)
 
     def test_toggle_uses_actual_state_in_both_directions(self):
-        self.apply(action='manual', value=False)
-        self.paused = True
-        state = self.module.status()
-        self.module.apply(dict(revision=state['revision'], action='manual', value=not state['paused']))
-        self.assertFalse(self.paused)
-        self.apply(action='manual', value=True)
-        self.paused = False
-        state = self.module.status()
-        self.module.apply(dict(revision=state['revision'], action='manual', value=not state['paused']))
-        self.assertTrue(self.paused)
+        for expected in [True, False, True]:
+            state = self.module.status()
+            self.module.apply(dict(revision=state['revision'], action='manual', value=not state['paused']))
+            self.assertEqual(self.paused, expected)
+            self.assertEqual(self.module.policy()['manual'], expected)
 
     def test_schedule_releases_only_its_own_pause(self):
         self.apply(action='manual', value=False)
@@ -112,40 +110,39 @@ class Notifications(unittest.TestCase):
         self.assertTrue(self.paused)
         self.tick(False)
         self.assertFalse(self.paused)
-        self.paused = True
+        self.apply(action='manual', value=True)
         self.tick(False)
         self.tick(True)
         self.tick(False)
         self.assertTrue(self.paused)
 
-    def test_external_resume_overrides_current_window_not_next_window(self):
-        self.apply(action='manual', value=False)
-        self.tick(True)
-        self.paused = False
-        self.tick(True)
-        self.tick(True)
-        self.assertFalse(self.paused)
-        self.tick(False)
-        self.tick(True)
-        self.assertTrue(self.paused)
-
-    def test_manual_resume_and_schedule_disable(self):
+    def test_manual_resume_overrides_current_window_not_next_window(self):
         self.apply(action='manual', value=False)
         self.tick(True)
         with patch.object(self.module, 'quiet', return_value=True):
             self.apply(action='manual', value=False)
         self.tick(True)
+        self.tick(True)
         self.assertFalse(self.paused)
         self.tick(False)
         self.tick(True)
+        self.assertTrue(self.paused)
+
+    def test_schedule_disable_releases_its_pause(self):
+        self.apply(action='manual', value=False)
+        self.tick(True)
+        self.assertTrue(self.paused)
         with patch.object(self.module, 'quiet', side_effect=[True, True, False]):
             self.apply(action='schedule', enabled=False, start='22:00', end='08:00')
         self.assertFalse(self.paused)
 
     def test_session_restore_and_failed_state_write_rollback(self):
         self.apply(action='manual', value=True)
+        # A new login: the runtime ledger is gone, the saved preference is not.
         self.module.STATE.unlink()
-        self.paused = False
+        self.assertFalse(self.module.status()['paused'])
+        self.tick(False)
+        self.assertTrue(self.paused)
         self.tick(False)
         self.assertTrue(self.paused)
         before = self.module.PATH.read_bytes(), self.module.STATE.read_bytes()
@@ -157,6 +154,13 @@ class Notifications(unittest.TestCase):
             with self.assertRaises(OSError): self.apply(action='manual', value=False)
         self.assertTrue(self.paused)
         self.assertEqual(before, (self.module.PATH.read_bytes(), self.module.STATE.read_bytes()))
+
+    def test_tick_never_rewrites_an_unchanged_ledger(self):
+        self.apply(action='manual', value=False)
+        self.tick(False)
+        stamp = self.module.STATE.stat().st_mtime_ns
+        self.tick(False)
+        self.assertEqual(stamp, self.module.STATE.stat().st_mtime_ns)
 
 
 if __name__ == '__main__': unittest.main()
