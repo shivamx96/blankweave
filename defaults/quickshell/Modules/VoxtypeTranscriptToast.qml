@@ -21,6 +21,11 @@ PanelWindow {
     property bool copyConfirmed: false
     readonly property bool focusedScreen: !Hyprland.focusedMonitor
         || modelData.name === Hyprland.focusedMonitor.name
+    // The shell's panel session; a fixture may leave it out.
+    property var panels: null
+    readonly property bool wanted: open && focusedScreen && !suppressed
+    // An open bar panel must not close when the transcript leaves.
+    property OverlayHold hold: OverlayHold { wanted: root.wanted; panels: root.panels }
 
     function copyTranscript() {
         if (root.transcript === "")
@@ -32,7 +37,9 @@ PanelWindow {
     }
 
     screen: modelData
-    visible: open && focusedScreen && !suppressed
+    visible: hold.mapped
+    // A held surface draws nothing and passes the pointer through.
+    mask: Region { width: root.wanted ? root.width : 0; height: root.wanted ? root.height : 0 }
     color: "transparent"
     implicitWidth: root.deliveryCopied ? 420 : 220
     implicitHeight: root.deliveryCopied ? 54 : 30
@@ -69,6 +76,7 @@ PanelWindow {
 
         surfaceTheme: root.theme
         anchors.fill: parent
+        visible: root.wanted
         // A pill while it shows one line, a panel corner once it grows.
         radius: Math.min(root.theme.panelRadius, height / 2)
         color: root.theme.panelSurface

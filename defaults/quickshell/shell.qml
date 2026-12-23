@@ -143,6 +143,7 @@ ShellRoot {
             voice: root.voxtype
             osd: root.osd
             suppressed: root.welcome.visible || root.power.lowBattery.warningLevel > 0
+            panels: root.panels
         }
     }
 
@@ -152,6 +153,7 @@ ShellRoot {
             modelData: modelData
             theme: root.theme
             power: root.power
+            panels: root.panels
         }
     }
 

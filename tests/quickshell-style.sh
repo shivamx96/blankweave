@@ -31,6 +31,12 @@ for p in (root/"defaults/quickshell").rglob("*.qml"):
         while k<len(lines) and (lines[k].startswith(indent) and not lines[k].startswith(indent[:-4]+"}")) and k<j+40:
             assert not (lines[k].startswith(indent+"Behavior on color") ), (name, i+1, "animated fill fades to transparent")
             k+=1
+# Hyprland closes an open bar panel when an overlay surface unmaps, so every
+# overlay toast leaves the decision to OverlayHold.
+for p in (root/"defaults/quickshell/Modules").glob("*.qml"):
+    text=p.read_text()
+    if "WlrLayer.Overlay" in text:
+        assert "OverlayHold {" in text and "visible: hold.mapped" in text,(p.name,"overlay toast without OverlayHold")
 brightness=(root/"defaults/quickshell/Services/DisplayBrightness.qml").read_text()
 assert not re.search(r'(reportedModel|serial)\s*===?\s*["\']',brightness)
 assert "LG HDR 4K" not in brightness and "27UL850" not in brightness

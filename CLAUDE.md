@@ -1834,8 +1834,10 @@ first, at the top right of the focused monitor on the overlay layer
 dismisses a grabbed popup whenever an overlay surface unmaps, so an overlay
 toast decides when to unmap through `Components/OverlayHold.qml`: it stays
 mapped, drawing nothing and taking no input, while any bar panel is open and
-unmaps only once the panel has closed. The notification stack and the OSD
-use it; the low-battery and dictation toasts do not yet. Restoring a row
+unmaps only once the panel has closed. Every overlay toast uses it (the
+notification stack, the OSD, the low-battery warning, and the dictation
+transcript), and `tests/quickshell-style.sh` fails one that does not; a
+toast with buttons also empties its input mask while held. Restoring a row
 from the panel closes the panel, which would otherwise cover the card. Left and
 middle click run the notification's default or sole action and then close
 it; right click dismisses without acting; other actions are inline buttons.
