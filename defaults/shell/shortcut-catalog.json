@@ -549,5 +549,26 @@
     "group": "Panels",
     "default": "SUPER + CTRL + D",
     "repeat": false
+  },
+  {
+    "id": "notification-open",
+    "label": "Open newest notification",
+    "group": "Notifications",
+    "default": "SUPER + I",
+    "repeat": false
+  },
+  {
+    "id": "notification-dismiss",
+    "label": "Dismiss newest notification",
+    "group": "Notifications",
+    "default": "SUPER + BackSpace",
+    "repeat": false
+  },
+  {
+    "id": "notification-dismiss-all",
+    "label": "Dismiss all notifications",
+    "group": "Notifications",
+    "default": "SUPER + SHIFT + BackSpace",
+    "repeat": false
   }
 ]

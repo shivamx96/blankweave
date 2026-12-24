@@ -290,6 +290,8 @@ Item {
             mouseClick(card, 30, 30, Qt.MiddleButton)
             mouseClick(card, 30, 30, Qt.RightButton)
             const later = findChild(card, "notificationAction:later")
+            // An action is a button at rest, not a line of text.
+            verify(later.outlined)
             verify(later !== null)
             mouseClick(later)
             compare(card.events, ["activated", "activated", "dismissed", "action:later"])
