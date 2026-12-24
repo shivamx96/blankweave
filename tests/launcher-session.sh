@@ -26,7 +26,13 @@ cat > "$test_root/bin/cliphist" <<'STUB'
 sleep 0.3
 exit 0
 STUB
-chmod +x "$test_root/bin/cliphist"
+# The window list comes from this stand-in, never the running compositor.
+cat > "$test_root/bin/hyprctl" <<'STUB'
+#!/usr/bin/env bash
+[[ "$*" == "-j clients" ]] || exit 1
+printf '%s\n' '[{"address":"0xfeed01","mapped":true,"title":"Stub editor","class":"stub-editor","workspace":{"id":1,"name":"1"},"focusHistoryID":0},{"address":"0xfeed02","mapped":true,"title":"Stub terminal","class":"stub-terminal","workspace":{"id":2,"name":"2"},"focusHistoryID":1}]'
+STUB
+chmod +x "$test_root/bin/cliphist" "$test_root/bin/hyprctl"
 export PATH="$test_root/bin:$PATH"
 cp -R "$repository/defaults/quickshell" "$test_root/shell"
 # Offscreen Qt has no layer-shell backend. Keep production search/activation and
@@ -38,7 +44,7 @@ s = s.replace('PanelWindow {', 'Rectangle {', 1)
 s = s.replace('    screen: targetScreen', '    property var screen: targetScreen')
 s = s.replace('    exclusiveZone: 0', '    width: 620; height: 680')
 s = s.replace('    surfaceFormat.opaque: false', '')
-a = s.index('    anchors {'); b = s.index('    function normalized', a)
+a = s.index('    anchors {'); b = s.index('    property point lastPointer', a)
 s = s[:a] + s[b:]
 p.write_text(s)
 PYWRAP

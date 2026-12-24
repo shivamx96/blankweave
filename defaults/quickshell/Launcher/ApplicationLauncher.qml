@@ -5,12 +5,9 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Widgets
-import "../Services/LauncherUsage.js" as Usage
 import "../Components"
-import "Launch.js" as Launch
 import "Clipboard.js" as Clipboard
-import "../Settings/Catalog.js" as Catalog
-import "../Services/PowerActions.js" as PowerActions
+import "Match.js" as Match
 
 PanelWindow {
     id: root
@@ -19,56 +16,56 @@ PanelWindow {
     readonly property var targetScreen: session.targetScreen
     required property var theme
     readonly property bool open: session.open
-    // "applications" or "clipboard". The two views are peers: applications come
-    // from DesktopEntries and are always current, while the clipboard is read
-    // from cliphist once per open, so they refresh independently.
+    // "applications" or "clipboard". The two views are peers: the first is
+    // everything that can be searched for and acted on, the second is history
+    // read from cliphist once per open, so they refresh independently.
     readonly property string mode: session.mode
-    property var clipboardEntries: []
-    property bool clipboardAvailable: true
-    property bool clipboardLoaded: false
-    readonly property bool clipboardLoading: clipboardQuery.running
-    readonly property bool showEmpty: Clipboard.showEmpty(root.results.length,
-        root.clipboardMode, root.clipboardLoaded, root.clipboardLoading)
-    property int deletionIndex: -1
-    property var runClipboardMutation: command => {
-        clipboardMutation.command = command
-        clipboardMutation.running = true
-    }
-    readonly property var applicationEntries: DesktopEntries.applications
-        ? DesktopEntries.applications.values
-        : []
     readonly property bool clipboardMode: root.mode === "clipboard"
     readonly property var modes: [
         { "id": "applications", "label": "Applications" },
         { "id": "clipboard", "label": "Clipboard" }
     ]
-    readonly property var results: root.clipboardMode
-        ? root.filterClipboard(root.session.searchText)
-        : root.rankApplications(root.session.searchText)
+
+    // Every row comes from a provider. A view is an ordered list of them, and
+    // that order is the ranking between sources: a provider's rows sort ahead
+    // of the next one's, whatever their scores.
+    property var usage: null
+    readonly property var applicationEntries: DesktopEntries.applications
+        ? DesktopEntries.applications.values
+        : []
+    readonly property ApplicationsProvider applications: ApplicationsProvider {
+        entries: root.applicationEntries
+        usage: root.usage
+    }
+    readonly property WindowsProvider windows: WindowsProvider { }
+    readonly property SettingsProvider settings: SettingsProvider { }
+    readonly property SystemActionsProvider system: SystemActionsProvider { }
+    readonly property ClipboardProvider clipboard: ClipboardProvider {
+        onReloaded: index => root.session.selectedIndex = root.clampSelection(
+            index >= 0 ? index : root.session.selectedIndex)
+    }
+    readonly property var views: ({
+        "applications": [root.applications, root.windows, root.settings, root.system],
+        "clipboard": [root.clipboard]
+    })
+    function providersFor(mode) {
+        return root.views[mode] || []
+    }
+    readonly property var results: root.collect(root.providersFor(root.mode), root.session.searchText)
+    readonly property bool showEmpty: Clipboard.showEmpty(root.results.length,
+        root.clipboardMode, root.clipboard.loaded, root.clipboard.loading)
 
     // Injectable executor keeps isolated tests from running desktop actions.
     property var executeCommand: command => Quickshell.execDetached(command)
     property string armedAction: ""
-    property bool automaticSignIn: true
-    readonly property string shellDir: Quickshell.env("HOME") + "/.local/share/blankweave/shell"
-    readonly property var systemActions: [
-        {id: "lock", name: "Lock", icon: "󰌾", command: PowerActions.lockCommand()},
-        {id: "suspend", name: "Suspend", icon: "󰒲", command: PowerActions.suspendCommand()},
-        {id: "restart", name: "Restart", icon: "󰜉", guarded: true, command: PowerActions.restartCommand()},
-        {id: "shutdown", name: "Shut down", icon: "󰐥", guarded: true, command: PowerActions.shutdownCommand()},
-        {id: "logout", name: PowerActions.exitLabel(automaticSignIn), icon: "󰍃", guarded: true, command: PowerActions.exitCommand()},
-        {id: "theme-toggle", name: "Toggle dark mode", icon: "󰖔", command: PowerActions.themeCommand(shellDir)},
-        {id: "dnd-toggle", name: "Toggle Do Not Disturb", icon: "󰂛", command: PowerActions.dndCommand(shellDir)}
-    ]
-    FileView {
-        path: "/etc/blankweave/signin.conf"
-        watchChanges: true
-        printErrors: false
-        onLoaded: root.automaticSignIn = text().trim() !== "no"
-        onLoadFailed: root.automaticSignIn = true
-        onFileChanged: reload()
+    onOpenChanged: {
+        armedAction = ""
+        lastPointer = Qt.point(-1, -1)
+        if (!open) {
+            for (const mode in root.views)
+                root.views[mode].forEach(provider => provider.reset())
+        }
     }
-    onOpenChanged: { armedAction = ""; lastPointer = Qt.point(-1, -1) }
     onArmedActionChanged: {
         if (armedAction === "clipboard-clear") clearTimeout.restart()
         else clearTimeout.stop()
@@ -95,11 +92,6 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
-    function normalized(value) {
-        return String(value || "").toLowerCase().trim()
-    }
-
-    property var usage: null
     property point lastPointer: Qt.point(-1, -1)
     function pointerMoved(x, y) {
         const moved = lastPointer.x >= 0 && (lastPointer.x !== x || lastPointer.y !== y)
@@ -111,125 +103,54 @@ PanelWindow {
     }
     HoverHandler {
         onPointChanged: {
-            const p = point.position
-            const local = resultList.mapFromItem(root, p.x, p.y)
+            // Scene coordinates: the handler's parent is the window's content
+            // item, and the window itself is not an Item to map from.
+            const p = point.scenePosition
+            const local = resultList.mapFromItem(null, p.x, p.y)
             if (local.x < 0 || local.x >= resultList.width || local.y < 0 || local.y >= resultList.height) { root.pointerRow(p.x, p.y, -1); return }
             const index = resultList.indexAt(local.x + resultList.contentX, local.y + resultList.contentY)
             root.pointerRow(p.x, p.y, index)
         }
     }
 
-    function applicationScore(entry, query) {
-        const name = root.normalized(entry.name)
-        const genericName = root.normalized(entry.genericName)
-        const id = root.normalized(entry.id)
-        const comment = root.normalized(entry.comment)
-        const keywords = root.normalized((entry.keywords || []).join(" "))
-        if (!query)
-            return usage && usage.history[entry.id]
-                ? -Usage.score(usage.history[entry.id], usage.referenceTime)
-                : Usage.neutral(entry)
-
-        const terms = query.split(/\s+/).filter(term => term !== "")
-        const haystack = [name, genericName, id, comment, keywords].join(" ")
-        for (let index = 0; index < terms.length; index++) {
-            if (!haystack.includes(terms[index]))
-                return -1
-        }
-        if (name === query) return 0
-        if (name.startsWith(query)) return 10
-        if (id.startsWith(query)) return 20
-        if (name.includes(query)) return 30
-        if (genericName.includes(query)) return 40
-        if (id.includes(query)) return 50
-        return 60
-    }
-
-    function rankApplications(value) {
-        const query = root.normalized(value)
+    function collect(providers, value) {
+        const query = Match.normalized(value)
         const ranked = []
-        const entries = root.applicationEntries || []
-        for (let index = 0; index < entries.length; index++) {
-            const entry = entries[index]
-            if (!entry || entry.noDisplay || !String(entry.name || ""))
-                continue
-            const score = root.applicationScore(entry, query)
-            if (!query || score >= 0)
-                ranked.push({ "entry": entry, "score": score })
-        }
-        if (query) {
-            // Preserve Catalog's own relevance ordering within Settings results.
-            Catalog.searchSettings(query).forEach(result => {
-                const page = Catalog.pages.find(page => page.id === result.pageId)
-                const entry = {id: result.id, target: result.pageId + "/" + result.id, name: result.title, kind: "setting",
-                    icon: "󰒓", genericName: page.title}
-                ranked.push({entry: entry, score: 100 + result.score})
+        providers.forEach((provider, band) => {
+            if (!query && !provider.listsWhenEmpty)
+                return
+            provider.results(query).forEach(row => {
+                row.provider = provider.providerId
+                row.band = band
+                ranked.push(row)
             })
-            root.systemActions.forEach(action => {
-                const score = root.applicationScore(action, query)
-                if (!query || score >= 0) ranked.push({entry: Object.assign({kind: "system"}, action), score: 200 + score})
-            })
-        }
+        })
         ranked.sort((left, right) => {
+            if (left.band !== right.band)
+                return left.band - right.band
             if (left.score !== right.score)
                 return left.score - right.score
-            return String(left.entry.name).localeCompare(String(right.entry.name))
-                || String(left.entry.id).localeCompare(String(right.entry.id))
+            return String(left.title).localeCompare(String(right.title))
+                || String(left.id).localeCompare(String(right.id))
         })
-        return ranked.map(item => item.entry)
+        return ranked
     }
 
-    // `cliphist list` emits "<id>\t<single-line preview>", most recent first,
-    // and describes anything unprintable as "[[ binary data … ]]".
-    function parseClipboard(output) {
-        const rows = []
-        const lines = String(output || "").split("\n")
-        for (let index = 0; index < lines.length; index++) {
-            const line = lines[index]
-            const separator = line.indexOf("\t")
-            if (separator <= 0)
-                continue
-            const preview = line.slice(separator + 1)
-            rows.push({
-                "clipboardId": line.slice(0, separator),
-                "preview": preview,
-                "binary": preview.startsWith("[[ binary data")
-            })
+    function providerOf(row) {
+        const providers = root.providersFor(root.mode)
+        for (let index = 0; index < providers.length; index++) {
+            if (providers[index].providerId === row.provider)
+                return providers[index]
         }
-        return rows
+        return null
     }
 
-    // Recency is the clipboard's ordering, so filtering only narrows the list
-    // rather than re-ranking it the way application search does.
-    function filterClipboard(value) {
-        const query = root.normalized(value)
-        const rows = root.clipboardEntries || []
-        if (!query)
-            return rows
-        const terms = query.split(/\s+/).filter(term => term !== "")
-        return rows.filter(row => {
-            const haystack = root.normalized(row.preview)
-            return terms.every(term => haystack.includes(term))
-        })
-    }
-
-    function rowTitle(item) {
-        if (!item)
+    function rowSubtitle(row) {
+        if (!row)
             return ""
-        if (root.clipboardMode)
-            return String(item.preview || "")
-        return String(item.name || "Application")
-    }
-
-    function rowSubtitle(item) {
-        if (!item)
-            return ""
-        if (root.clipboardMode)
-            return item.binary ? "Binary clipboard entry" : ""
-        if (item.kind === "system" && root.armedAction === item.id)
-            return "Press Enter again to " + item.name.toLowerCase()
-        if (item.id === "dnd-toggle") return "Critical alerts still appear"
-        return String(item.genericName || item.comment || "")
+        if (row.guarded && root.armedAction === row.id)
+            return "Press Enter again to " + String(row.title).toLowerCase()
+        return String(row.subtitle || "")
     }
 
     function clampSelection(value) {
@@ -246,39 +167,25 @@ PanelWindow {
         ))
     }
 
-    function activate(item) {
-        if (!item)
+    function activate(row) {
+        const provider = row ? root.providerOf(row) : null
+        if (!provider)
             return
-        if (item.kind === "system") {
-            if (item.guarded && root.armedAction !== item.id) {
-                root.armedAction = item.id
-                return
-            }
-            const command = item.command
-            root.armedAction = ""
-            root.dismissed()
-            root.executeCommand(command)
+        if (row.guarded && root.armedAction !== row.id) {
+            root.armedAction = row.id
             return
         }
-        if (item.kind === "setting") {
-            root.settingRequested(item.target)
+        root.armedAction = ""
+        const action = provider.action(row) || {}
+        if (action.setting) {
+            root.settingRequested(action.setting)
             return
         }
         root.dismissed()
-        if (root.clipboardMode) {
-            // The id is passed as an argument rather than spliced into the
-            // shell string, so a preview can never become shell syntax.
-            clipboardCopy.command = [
-                "sh", "-c", 'cliphist decode "$1" | wl-copy', "sh",
-                String(item.clipboardId)
-            ]
-            clipboardCopy.running = true
-            return
-        }
-        Qt.callLater(() => {
-            Launch.activate(item, command => Quickshell.execDetached(command))
-            if (root.usage) root.usage.record(String(item.id))
-        })
+        if (action.command)
+            root.executeCommand(action.command)
+        if (action.run)
+            Qt.callLater(action.run)
     }
 
     function closeLauncher() {
@@ -299,11 +206,9 @@ PanelWindow {
     }
 
     // The session signal can precede re-evaluation of this window's bindings.
-    // Read the authoritative mode directly when starting a clipboard query.
+    // Read the authoritative mode directly when asking providers to refresh.
     function refresh() {
-        if (root.session.mode === "clipboard" && !clipboardQuery.running) {
-            clipboardQuery.running = true
-        }
+        root.providersFor(root.session.mode).forEach(provider => provider.refresh())
         Qt.callLater(() => searchField.forceActiveFocus())
     }
 
@@ -312,40 +217,19 @@ PanelWindow {
     }
 
     function deleteClipboard() {
-        if (!root.clipboardMode || clipboardMutation.running || clipboardQuery.running) return
-        const item = root.results[root.session.selectedIndex]
-        if (!item) return
-        root.armedAction = ""
-        root.deletionIndex = root.session.selectedIndex
-        root.runClipboardMutation(["sh", "-c", 'cliphist delete "$1"', "sh", String(item.clipboardId)])
+        if (!root.clipboardMode) return
+        const index = root.session.selectedIndex
+        if (root.clipboard.remove(root.results[index], index)) root.armedAction = ""
     }
 
     function clearClipboard() {
-        if (!root.clipboardMode || clipboardMutation.running || clipboardQuery.running || !root.clipboardEntries.length) return
+        if (!root.clipboardMode || root.clipboard.busy || !root.clipboard.entries.length) return
         if (root.armedAction !== "clipboard-clear") {
             root.armedAction = "clipboard-clear"
             return
         }
         root.armedAction = ""
-        root.deletionIndex = 0
-        root.runClipboardMutation(["cliphist", "wipe"])
-    }
-
-    function completeClipboardLoad(text) {
-        root.clipboardEntries = root.parseClipboard(text)
-        root.clipboardLoaded = true
-        if (root.deletionIndex >= 0) {
-            root.session.selectedIndex = root.clampSelection(root.deletionIndex)
-            root.deletionIndex = -1
-        } else root.session.selectedIndex = root.clampSelection(root.session.selectedIndex)
-    }
-
-    Process {
-        id: clipboardMutation
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode === 0) root.refresh()
-            else root.deletionIndex = -1
-        }
+        root.clipboard.wipe()
     }
 
     Connections {
@@ -358,23 +242,6 @@ PanelWindow {
     // Changing a PanelWindow's screen can recreate its native surface. Keep
     // the QML search state and restore focus without starting a new query.
     onTargetScreenChanged: if (open && targetScreen !== null) Qt.callLater(() => searchField.forceActiveFocus())
-
-    Process {
-        id: clipboardQuery
-
-        command: ["cliphist", "list"]
-        stdout: StdioCollector {
-            waitForEnd: true
-            onStreamFinished: root.completeClipboardLoad(text)
-        }
-        onExited: (exitCode, exitStatus) => {
-            root.clipboardAvailable = exitCode === 0
-        }
-    }
-
-    Process {
-        id: clipboardCopy
-    }
 
     Rectangle {
         anchors.fill: parent
@@ -459,7 +326,7 @@ PanelWindow {
                                     ? " matching entries"
                                     : " matching results")
                             if (root.clipboardMode)
-                                return "Recent first · " + root.clipboardEntries.length + " entries"
+                                return "Recent first · " + root.clipboard.entries.length + " entries"
                             return "Quick launch · " + root.applicationEntries.length + " installed"
                         }
                         color: root.theme.textMuted
@@ -499,7 +366,7 @@ PanelWindow {
                 rightPadding: 14
                 placeholderText: root.clipboardMode
                     ? "Search clipboard history"
-                    : "Search applications, settings, and actions"
+                    : "Search applications, windows, settings, and actions"
                 text: root.session.searchText
                 color: root.theme.text
                 placeholderTextColor: root.theme.textMuted
@@ -606,8 +473,8 @@ PanelWindow {
                 }
                 Button {
                     text: root.armedAction === "clipboard-clear"
-                        ? "Confirm clear " + root.clipboardEntries.length + " entries" : "Clear history"
-                    enabled: root.clipboardEntries.length > 0 && !clipboardMutation.running && !clipboardQuery.running
+                        ? "Confirm clear " + root.clipboard.entries.length + " entries" : "Clear history"
+                    enabled: root.clipboard.entries.length > 0 && !root.clipboard.busy
                     onClicked: root.clearClipboard()
                     onActiveFocusChanged: if (!activeFocus && root.armedAction === "clipboard-clear") root.armedAction = ""
                 }
@@ -682,23 +549,23 @@ PanelWindow {
                             spacing: 11
 
                             IconImage {
-                                visible: !root.clipboardMode && !resultCard.modelData.kind
+                                visible: Boolean(resultCard.modelData.iconName)
                                 Layout.preferredWidth: 30
                                 Layout.preferredHeight: 30
-                                source: root.clipboardMode
-                                    ? ""
-                                    : Quickshell.iconPath(
-                                        String(resultCard.modelData.icon || ""),
+                                source: resultCard.modelData.iconName
+                                    ? Quickshell.iconPath(
+                                        String(resultCard.modelData.iconName),
                                         "application-x-executable"
                                     )
+                                    : ""
                                 mipmap: true
                             }
 
                             Text {
-                                visible: root.clipboardMode || Boolean(resultCard.modelData.kind)
+                                visible: !resultCard.modelData.iconName
                                 Layout.preferredWidth: 30
                                 horizontalAlignment: Text.AlignHCenter
-                                text: resultCard.modelData.icon || (resultCard.modelData.binary ? "󰋩" : "󰅌")
+                                text: String(resultCard.modelData.glyph || "")
                                 color: resultCard.selected
                                     ? root.theme.accentBright
                                     : root.theme.textMuted
@@ -713,16 +580,16 @@ PanelWindow {
 
                                 Text {
                                     Layout.fillWidth: true
-                                    text: root.rowTitle(resultCard.modelData)
+                                    text: String(resultCard.modelData.title || "")
                                     color: resultCard.selected
                                         ? root.theme.accentBright
                                         : root.theme.text
                                     elide: Text.ElideRight
-                                    font.family: root.clipboardMode
+                                    font.family: resultCard.modelData.mono
                                         ? root.theme.monoFontFamily
                                         : root.theme.fontFamily
                                     font.pixelSize: root.theme.smallTextSize
-                                    font.weight: root.clipboardMode ? Font.Normal : Font.DemiBold
+                                    font.weight: resultCard.modelData.mono ? Font.Normal : Font.DemiBold
                                     renderType: Text.NativeRendering
                                 }
 
@@ -740,7 +607,7 @@ PanelWindow {
 
                             Text {
                                 visible: resultCard.selected
-                                text: root.clipboardMode ? "Copy" : "Enter"
+                                text: String(resultCard.modelData.hint || "Enter")
                                 color: root.theme.accentBright
                                 font.family: root.theme.monoFontFamily
                                 font.pixelSize: root.theme.microTextSize
@@ -782,8 +649,8 @@ PanelWindow {
                     Layout.fillWidth: true
                     text: {
                         if (!root.clipboardMode)
-                            return "No matching applications"
-                        if (!root.clipboardAvailable)
+                            return "No matching results"
+                        if (!root.clipboard.available)
                             return "Clipboard history unavailable"
                         return root.session.searchText.trim() === ""
                             ? "Clipboard history is empty"
@@ -801,8 +668,8 @@ PanelWindow {
                     Layout.fillWidth: true
                     text: {
                         if (!root.clipboardMode)
-                            return "Try another name, category, or keyword."
-                        if (!root.clipboardAvailable)
+                            return "Try another name, window title, or keyword."
+                        if (!root.clipboard.available)
                             return "cliphist is not running or returned an error."
                         return "Copy something and it will appear here."
                     }
