@@ -135,3 +135,6 @@ bind("panel-network", "SUPER + CTRL + N", hl.dsp.exec_cmd('qs ipc -n -p "$HOME/.
 bind("panel-bluetooth", "SUPER + CTRL + B", hl.dsp.exec_cmd('qs ipc -n -p "$HOME/.local/share/blankweave/quickshell" call blankweave panel bluetooth'))
 bind("panel-notifications", "SUPER + CTRL + I", hl.dsp.exec_cmd('qs ipc -n -p "$HOME/.local/share/blankweave/quickshell" call blankweave panel notifications'))
 bind("panel-display", "SUPER + CTRL + D", hl.dsp.exec_cmd('qs ipc -n -p "$HOME/.local/share/blankweave/quickshell" call blankweave panel display'))
+
+-- The newest notification on screen.
+bind("notification-dismiss", main_mod .. " + BackSpace", hl.dsp.exec_cmd('qs ipc -n -p "$HOME/.local/share/blankweave/quickshell" call blankweave notification dismiss'))

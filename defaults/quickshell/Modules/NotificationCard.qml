@@ -139,6 +139,7 @@ GlassSurface {
                         objectName: "notificationAction:" + modelData.identifier
                         theme: root.theme
                         label: modelData.text || modelData.identifier
+                        outlined: true
                         onPressed: root.actionPressed(modelData.identifier)
                     }
                 }

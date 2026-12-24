@@ -107,6 +107,7 @@ change them; these are the bundled defaults:
 | `Super+Ctrl+B` | Open bluetooth panel <!-- shortcut:panel-bluetooth --> |
 | `Super+Ctrl+I` | Open notifications panel <!-- shortcut:panel-notifications --> |
 | `Super+Ctrl+D` | Open display panel <!-- shortcut:panel-display --> |
+| `Super+BackSpace` | Dismiss newest notification <!-- shortcut:notification-dismiss --> |
 
 The bar exposes workspaces, device controls, notifications, hardware meters and
 power, with optional profile/application indicators. Click an entry to open its

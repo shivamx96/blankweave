@@ -62,6 +62,20 @@ class ShortcutTests(unittest.TestCase):
         for panel, key in expected.items():
             self.assertNotIn('"SUPER + CTRL + ' + key + '"', voice)
 
+    def test_notification_dismiss_reaches_the_shell_and_stays_unlocked(self):
+        # One key only: acting on a card by key can hit one that just arrived.
+        rows = {r['id']: r for r in m.catalog()}
+        self.assertEqual([i for i in rows if i.startswith('notification-')], ['notification-dismiss'])
+        row = rows['notification-dismiss']
+        self.assertEqual(row['default'], 'SUPER + BackSpace')
+        self.assertEqual(row['group'], 'Notifications')
+        self.assertFalse(row.get('locked', False))
+        lua = (REPO / 'defaults/hypr/keybindings.lua').read_text()
+        line = next(l for l in lua.splitlines() if l.startswith('bind("notification-dismiss"'))
+        self.assertIn("call blankweave notification dismiss'", line)
+        self.assertNotIn('locked', line)
+        self.assertIn('action === "dismiss"', (REPO / 'defaults/quickshell/shell.qml').read_text())
+
     def test_settings_shortcuts_binding(self):
         self.assertIn('slash', m.KEYS)
         rows = [r for r in m.catalog() if r['default'] == 'SUPER + slash']

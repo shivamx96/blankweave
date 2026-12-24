@@ -9,6 +9,9 @@ Item {
     property string label: ""
     property bool active: false
     property bool attention: false
+    // A button standing alone on a surface, outside a panel's action row,
+    // needs an edge at rest to read as one.
+    property bool outlined: false
 
     signal pressed
 
@@ -50,6 +53,9 @@ Item {
             : actionMouse.containsMouse ? root.theme.surfaceHover
             : root.active ? root.theme.accentSurface
             : root.theme.stateFillClear
+        border.width: root.outlined ? root.theme.borderWidth : 0
+        // Never drawn at zero width; no theme read, so a bare fixture theme works.
+        border.color: root.outlined ? root.theme.outlineStrong : "transparent"
 
         Behavior on color {
             ColorAnimation { duration: root.theme.motionDuration; easing.type: root.theme.motionEasing }

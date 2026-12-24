@@ -1858,6 +1858,15 @@ so an unchecked name draws Quickshell's missing-icon checkerboard. Volume, brigh
 battery warning, and dictation keep their own toasts and are not
 notifications.
 
+`Super+BackSpace` dismisses the newest card through the
+`notification(action)` IPC method; it is not `locked` and does nothing with
+no card on screen. It is deliberately the only notification key: a key that
+runs a card's action can land on a notification that arrived a moment
+earlier, and the wider key layout belongs to a later change. A card's other
+actions are `ControlAction`s with `outlined` set, because a button that
+stands alone on a card needs an edge at rest; panel action rows stay
+borderless.
+
 Do Not Disturb and app muting have one writer, `notification-settings.py`,
 shared by Settings, the bar, and the launcher. It owns `notifications.json`
 (saved manual state, quiet hours, muted application names) and this login's
