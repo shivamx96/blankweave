@@ -224,6 +224,31 @@ Blankweave release versions.
   A 4K display at 133% gives a 2880 × 1620 desktop, between 125% and 150%.
   The minimum supported configuration rollback release remains `0.1.0`.
 
+## 0.15.0
+
+- Draw notifications in the shell instead of Dunst. Up to four cards show at
+  the top right of the focused monitor, newest first: click to run the
+  notification's action, right-click to dismiss, and use the buttons for its
+  other actions. Low-urgency cards stay four seconds, normal six, and critical
+  ones until dismissed; a hovered card waits, and cards wait while you are
+  away from the keyboard.
+- Keep the last 100 notifications in the bar's notifications panel, where they
+  can be shown again, removed, or cleared.
+- Do Not Disturb, quiet hours, and per-application muting work as before from
+  Settings, the bar, and the launcher. Critical alerts still appear while Do
+  Not Disturb is on.
+- Dismiss the newest notification with `Super+BackSpace`; the key can be
+  changed in Settings.
+- Dunst is no longer installed or started, and its package is left in place on
+  existing systems. The update removes Blankweave's own Dunst configuration
+  and stops Dunst from taking over notifications again. A personal Dunst
+  configuration is left untouched, and `overrides/dunst.conf` is kept on disk
+  but no longer read.
+- Keep an open bar panel open when the volume or brightness indicator, a
+  notification, the low-battery warning, or the dictation transcript
+  disappears.
+  The minimum supported configuration rollback release remains `0.1.0`.
+
 Install and update select the highest stable SemVer annotated `vX.Y.Z` tag
 reachable from `origin/main` whose commit's `VERSION` matches. Unreleased main
 commits, lightweight tags, mismatched tags, and off-main tags are ignored.
