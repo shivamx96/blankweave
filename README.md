@@ -119,6 +119,8 @@ The launcher searches installed desktop entries, open windows, Settings rows
 and a fixed set of system actions; choosing a window switches to it. It also
 offers clipboard history with Ctrl+Tab to switch views. It is not a general shell-command runner. Browser and file keys use the
 effective default applications; a base install without a browser is supported.
+`blankweave activity run -- <command>` shows a long job as a card with its
+result; see [Activities](#activities).
 
 Open Settings from the launcher or with `blankweave settings`. Use
 `blankweave settings --list` for page/row ids, then `blankweave settings <id>`
@@ -585,6 +587,41 @@ blankweave webapp sync          # re-converge the bundled entries
 
 To bind one, call `~/.local/share/blankweave/shell/webapp.sh launch <url>`
 from `keybindings.lua`.
+
+## Activities
+
+A long job can show itself on the desktop. An activity is a card in the
+notification stack that stays while the work runs and then turns into its
+result, which is kept in the notifications panel like any other card.
+
+```
+blankweave activity run -- make -j8
+blankweave activity run --title "Backup" -- restic backup ~/Documents
+```
+
+`run` passes the command's output through and returns its exit status. It
+runs the command the same way when the desktop is not running. A script that
+knows its own progress can drive the card itself:
+
+```
+id=$(blankweave activity start "Render" --detail "Frame 1 of 240" --progress 0)
+blankweave activity update "$id" --detail "Frame 120 of 240" --progress 50
+blankweave activity finish "$id"
+blankweave activity finish "$id" --failed --detail "Out of memory"
+blankweave activity list
+```
+
+- Dismissing a running card only hides it. The work stays under Running in
+  the notifications panel, and its result appears when it ends.
+- Every activity ends on its own: when it is finished, when the process
+  given with `--pid` exits, or after `--timeout` seconds without an update.
+  With neither option the timeout is 15 minutes. One that ends without a
+  result says so and claims neither success nor failure.
+- While Do Not Disturb is on, running work stays off screen and its result
+  waits with the other notifications.
+- Up to eight can run at once, and titles and details are plain text.
+- Running activities are not kept across a shell restart, which every update
+  performs; `run` still reports its result afterwards.
 
 ## Wallpapers
 

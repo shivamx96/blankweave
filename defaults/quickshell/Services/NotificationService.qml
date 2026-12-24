@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Notifications
+import "ActivityPolicy.js" as Activity
 
 // The shell is the notification daemon. This is the centre plus the two things
 // that reach outside the process: the D-Bus server and the files it follows.
@@ -62,6 +63,31 @@ NotificationCenter {
             if (!root.stateFound) root.stateFile.reload()
             if (!root.preferencesFound) root.preferencesFile.reload()
         }
+    }
+
+    // One `tail --pid` per owned activity: it returns when the owner is gone,
+    // and at once for a process that never existed. Nothing is polled here.
+    property Component ownerWatch: Component {
+        Process {
+            property string activity: ""
+            property bool released: false
+            onExited: if (!released) root.loseActivity(activity)
+        }
+    }
+    property var ownerWatches: ({})
+    function watchOwner(id, pid) {
+        releaseOwner(id)
+        ownerWatches[id] = ownerWatch.createObject(root, {
+            "activity": id, "command": ["tail", "--pid=" + pid, "-f", "/dev/null"], "running": true
+        })
+    }
+    function releaseOwner(id) {
+        const watch = Activity.own(ownerWatches, id)
+        if (!watch) return
+        delete ownerWatches[id]
+        watch.released = true
+        watch.running = false
+        watch.destroy()
     }
 
     // A sender's own image or file first, then its named icon, then the icon

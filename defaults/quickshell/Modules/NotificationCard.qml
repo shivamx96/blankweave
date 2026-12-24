@@ -63,10 +63,12 @@ GlassSurface {
                 asynchronous: true
             }
             Text {
+                objectName: "notificationCardGlyph"
                 visible: !artwork.visible
                 anchors.centerIn: parent
-                text: root.critical ? "󰂚" : "󰂞"
-                color: root.critical ? root.theme.critical : root.theme.accentBright
+                // An activity row brings its own glyph for its state.
+                text: root.row.glyph || (root.critical ? "󰂚" : "󰂞")
+                color: root.critical || root.row.state === "failed" ? root.theme.critical : root.theme.accentBright
                 font.family: root.theme.iconFontFamily
                 font.pixelSize: root.theme.heroIconSize
             }

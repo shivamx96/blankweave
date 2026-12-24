@@ -436,6 +436,18 @@ command_webapp() {
     exec "$script" "$@"
 }
 
+command_activity() {
+    local script=$BLANKWEAVE_DATA_DIR/shell/activity.py
+
+    if [[ $# -eq 0 ]]; then command_help activity; return; fi
+    case "$1" in
+        start|update|finish|list|run) ;;
+        *) unknown_command "$1" 'start update finish list run'; return 2 ;;
+    esac
+    [[ -r "$script" ]] || die "activity support is not deployed yet; run: blankweave update --reapply"
+    BLANKWEAVE_QUICKSHELL=$BLANKWEAVE_DATA_DIR/quickshell exec python3 "$script" "$@"
+}
+
 command_doctor() {
     local repository
 
@@ -751,6 +763,7 @@ Commands:
   doctor    Run read-only health checks; add --report for shareable diagnostics
   theme     Manage the desktop theme: list, status, set <id>, mode <dark|light>, toggle, sync, lint
   webapp    Manage Helium web apps: list, install <name> <url> <icon>, remove <name>, sync
+  activity  Show work in progress on the desktop: start, update, finish, list, run
   uninstall Preview the footprint; --apply removes proven owned files
   help      Show this help
 EOF
@@ -776,6 +789,24 @@ command_help() {
                 *) unknown_command "$sub" 'list install remove sync'; return 2 ;;
             esac
             printf 'Usage: blankweave webapp [list|install <name> <url> <icon>|remove <name>|sync]\nManage Helium web application entries.\n' ;;
+        activity)
+            case "$sub" in
+                ''|start|update|finish|list|run) ;;
+                *) unknown_command "$sub" 'start update finish list run'; return 2 ;;
+            esac
+            cat <<'EOF'
+Usage: blankweave activity start <title> [--id <id>] [--detail <text>] [--progress <0-100>] [--pid <pid>] [--timeout <seconds>]
+       blankweave activity update <id> [--title <text>] [--detail <text>] [--progress <0-100>]
+       blankweave activity finish <id> [--failed] [--detail <text>]
+       blankweave activity list
+       blankweave activity run [--title <text>] -- <command> [<argument>...]
+Show work in progress as a card on the desktop. start prints the id to use
+with update and finish. An activity ends when it is finished, when the
+process named by --pid exits, or after --timeout seconds without an update
+(15 minutes when neither is given). run does all of it for one command and
+returns that command's exit status, whether or not the desktop is running.
+EOF
+            ;;
         settings) printf 'Usage: blankweave settings [<id>|--list]\nOpen a Settings row or list valid identifiers.\n' ;;
         uninstall) printf 'Usage: blankweave uninstall [--apply] [--purge-config] [--yes]\nPreview removal; --apply removes proven owned files; packages stay installed.\n' ;;
         version) printf 'Usage: blankweave version\nShow release and installed revisions.\n' ;;
@@ -787,6 +818,7 @@ command_help() {
     case "$command" in
         theme) printf ' status' ;;
         webapp) printf ' list' ;;
+        activity) printf ' run -- make' ;;
         uninstall) printf ' --apply --yes' ;;
         settings) printf ' --list' ;;
         help) printf ' update' ;;
@@ -798,7 +830,7 @@ command_help() {
 
 unknown_command() {
     local closest
-    closest=$(python3 - "$1" "${2:-welcome version setup settings update rollback doctor theme webapp uninstall help}" <<'PYNEAR'
+    closest=$(python3 - "$1" "${2:-welcome version setup settings update rollback doctor theme webapp activity uninstall help}" <<'PYNEAR'
 import difflib, sys
 print(next(iter(difflib.get_close_matches(sys.argv[1], sys.argv[2].split(), n=1, cutoff=0.4)), 'help'))
 PYNEAR
@@ -889,6 +921,9 @@ PYLIST
             ;;
         webapp)
             command_webapp "$@"
+            ;;
+        activity)
+            command_activity "$@"
             ;;
         help|--help|-h)
             [[ $# -eq 0 ]] || die "help does not accept arguments"
