@@ -3,7 +3,7 @@
 
 Shell surfaces are composited over canvas. Lock panels are checked over both
 black and white wallpaper extremes; input fields sit over those panels.
-Dunst strips background alpha, as its template requests :rgb.
+Notification cards are shell panels and share their composite.
 """
 import json
 import sys
@@ -73,10 +73,10 @@ def checks(state):
             yield f"lock {token}/panel over {extreme}", ratio(rgba(lock[token]), panel), 4.5
         for token in ("text", "placeholder"):
             yield f"lock {token}/input over {extreme}", ratio(rgba(lock[token]), field), 4.5
-    # Dunst's background is the translucent panelSurface, blurred like the
+    # A notification card is the translucent panelSurface, blurred like the
     # shell's panels, so it is held to the same composite over the canvas.
     for token in ("text", "textMuted"):
-        yield f"Dunst {token}/background", ratio(rgba(c[token]), surfaces["panelSurface"]), 4.5
+        yield f"notification {token}/background", ratio(rgba(c[token]), surfaces["panelSurface"]), 4.5
 
 
 def main():

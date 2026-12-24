@@ -5,13 +5,11 @@ from pathlib import Path
 import sys
 
 state = json.loads(Path(sys.argv[1]).read_text())
-hypr, dunst, lock = (Path(p).read_text() for p in sys.argv[2:5])
+hypr, lock = (Path(p).read_text() for p in sys.argv[2:4])
 shape = state["design"]["shape"]
 shadow = state["windowShadow"]
 assert f'rounding = {shape["windowRadius"]},' in hypr
 assert f'border_size = {shape["windowBorderWidth"]},' in hypr
-assert f'corner_radius = {shape["notificationRadius"]}\n' in dunst
-assert f'frame_width = {shape["borderWidth"]}\n' in dunst
 assert f'$panel_radius = {shape["panelRadius"]}\n' in lock
 assert f'$lock_field_radius = {shape["lockFieldRadius"]}\n' in lock
 assert f'$border_width = {shape["borderWidth"]}\n' in lock
@@ -48,10 +46,10 @@ assert "border_size = theme.border_size or 2," in fallback
 typography = state['design']['typography']
 assert f"$lock_font = {typography['fontFamily']}\n" in lock
 assert f"$lock_icon_font = {typography['iconFontFamily']}\n" in lock
-assert '$lock_time = $TIME' in lock if len(sys.argv) <= 5 else True
-if len(sys.argv) > 5:
-    assert f'$lock_time = {sys.argv[5]}\n' in lock
-    assert f'$lock_time_size = {88 if sys.argv[5] == chr(36) + "TIME12" else 120}\n' in lock
+assert '$lock_time = $TIME' in lock if len(sys.argv) <= 4 else True
+if len(sys.argv) > 4:
+    assert f'$lock_time = {sys.argv[4]}\n' in lock
+    assert f'$lock_time_size = {88 if sys.argv[4] == chr(36) + "TIME12" else 120}\n' in lock
 assert 'cmd[update:1000] date' not in base_lock
 assert 'text = $lock_time' in base_lock
 assert 'Caps Lock' in (Path(__file__).resolve().parents[1] / 'defaults/shell/lock-caps.sh').read_text()

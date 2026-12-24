@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
+import "../Components"
 
 PanelWindow {
     id: root
@@ -11,9 +12,16 @@ PanelWindow {
     readonly property var warning: power.lowBattery
     readonly property bool focusedScreen: !Hyprland.focusedMonitor
         || modelData.name === Hyprland.focusedMonitor.name
+    // The shell's panel session; a fixture may leave it out.
+    property var panels: null
+    readonly property bool wanted: warning.warningLevel > 0 && focusedScreen
+    // An open bar panel must not close when the warning leaves.
+    property OverlayHold hold: OverlayHold { wanted: root.wanted; panels: root.panels }
 
     screen: modelData
-    visible: warning.warningLevel > 0 && focusedScreen
+    visible: hold.mapped
+    // A held surface draws nothing and passes the pointer through.
+    mask: Region { width: root.wanted ? root.width : 0; height: root.wanted ? root.height : 0 }
     color: "transparent"
     implicitWidth: card.implicitWidth
     implicitHeight: card.implicitHeight
@@ -29,6 +37,7 @@ PanelWindow {
     LowBatteryCard {
         id: card
         anchors.fill: parent
+        visible: root.wanted
         theme: root.theme
         power: root.power
     }

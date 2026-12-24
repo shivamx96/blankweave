@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
+import Quickshell.Wayland
 import "Bar"
 import "Launcher"
 import "Modules"
@@ -12,9 +13,22 @@ ShellRoot {
     id: root
 
     // Policy persists independently of the Settings window. A fresh process also
-    // picks up clock/timezone changes and retries after Dunst restarts.
+    // picks up clock and timezone changes for quiet hours.
     Timer { interval: 30000; running: true; repeat: true; triggeredOnStart: true; onTriggered: { if (!notificationPolicy.running) notificationPolicy.running = true } }
-    Process { id: notificationPolicy; command: ["python3", Quickshell.env("HOME") + "/.local/share/blankweave/shell/notification-settings.py", "tick"] }
+    Process {
+        id: notificationPolicy
+        command: ["python3", Quickshell.env("HOME") + "/.local/share/blankweave/shell/notification-settings.py", "tick"]
+        onExited: root.reloadNotificationPolicy()
+    }
+
+    property NotificationService notifications: NotificationService { idle: idleMonitor.isIdle }
+    // Hold a notification the user has not had the chance to see.
+    IdleMonitor { id: idleMonitor; timeout: 120; enabled: root.notifications.displayedCount > 0 }
+    function reloadNotificationPolicy() { root.notifications.reloadPolicy() }
+    Variants {
+        model: Quickshell.screens
+        delegate: NotificationToast { modelData: modelData; theme: root.theme; center: root.notifications; panels: root.panels }
+    }
     property Theme theme: Theme { }
     property LauncherUsage launcherUsage: LauncherUsage { }
     property ShellPreferences preferences: ShellPreferences { }
@@ -48,7 +62,7 @@ ShellRoot {
     }
     Variants {
         model: Quickshell.screens
-        delegate: OsdToast { modelData: modelData; theme: root.theme; feedback: root.osd }
+        delegate: OsdToast { modelData: modelData; theme: root.theme; feedback: root.osd; panels: root.panels }
     }
     property ActiveWindow activeWindow: ActiveWindow { }
     property WirelessControls wireless: WirelessControls { wifi: root.wifi; bluetooth: root.bluetooth; connections: root.connections }
@@ -129,6 +143,7 @@ ShellRoot {
             voice: root.voxtype
             osd: root.osd
             suppressed: root.welcome.visible || root.power.lowBattery.warningLevel > 0
+            panels: root.panels
         }
     }
 
@@ -138,6 +153,7 @@ ShellRoot {
             modelData: modelData
             theme: root.theme
             power: root.power
+            panels: root.panels
         }
     }
 
@@ -156,6 +172,15 @@ ShellRoot {
         function volume(action: string): void { root.osd.volume(action) }
         function micMute(): void { root.osd.micMute() }
         function brightness(action: string): void { root.brightness.adjust(action) }
+
+        // Read by notification-settings.py for the Settings mute list.
+        function notificationApps(): string { return JSON.stringify(root.notifications.apps) }
+        function notification(action: string): void {
+            const newest = root.notifications.popups[0]
+            if (action === "clear") root.notifications.dismissAll()
+            else if (newest && action === "open") root.notifications.activate(newest.key)
+            else if (newest && action === "dismiss") root.notifications.dismiss(newest.key)
+        }
 
         function welcome() { settingsWindow.visible = false; root.closeLauncher(); root.panels.dismiss(); root.welcome.reopen() }
 

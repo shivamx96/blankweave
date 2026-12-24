@@ -16,7 +16,7 @@ if [ "$EUID" -ne 0 ]; then
     echo "###"
     echo "###   This will install and configure:"
     echo "###     - Hyprland (window manager)"
-    echo "###     - Quickshell launcher, Dunst, Ghostty"
+    echo "###     - Quickshell shell and launcher, Ghostty"
     echo "###     - PipeWire audio, Bluetooth, NetworkManager"
     echo "###     - ZSH with Powerlevel10k"
     echo "###     - Capability-selected GPU drivers and hardware services"
@@ -324,7 +324,8 @@ rm -rf "$DOTS_DIR/voxtype"
 if installer_profile_enabled voice-dictation; then
     cp -Rv "$REPO_DIR/defaults/voxtype" "$DOTS_DIR/" || { echo "Failed to copy VoxType config"; exit 1; }
 fi
-cp -Rv "$REPO_DIR/defaults/dunst" "$DOTS_DIR/" || { echo "Failed to copy dunst"; exit 1; }
+# Notifications are drawn by the shell; drop the rendered Dunst tree of older releases.
+rm -rf "$DOTS_DIR/dunst"
 cp -Rv "$REPO_DIR/defaults/thunar" "$DOTS_DIR/" || { echo "Failed to copy thunar"; exit 1; }
 cp -Rv "$REPO_DIR/defaults/ghostty" "$DOTS_DIR/" || { echo "Failed to copy ghostty"; exit 1; }
 cp -Rv "$REPO_DIR/defaults/xdg-desktop-portal" "$DOTS_DIR/" || { echo "Failed to copy xdg-desktop-portal"; exit 1; }
@@ -374,7 +375,7 @@ user_config_install_zsh() { user_config_as_user user_config_install_zsh "$@"; }
 section "FIXING OWNERSHIP"
 # Only deployed trees, never the checkout or unrelated user data. -P and -h
 # keep symlinks from leading ownership changes outside these trees.
-for managed_tree in hypr quickshell voxtype dunst thunar ghostty xdg-desktop-portal fontconfig spotify-launcher mangohud shell webapps plymouth themes; do
+for managed_tree in hypr quickshell voxtype thunar ghostty xdg-desktop-portal fontconfig spotify-launcher mangohud shell webapps plymouth themes; do
     if [[ -d $DOTS_DIR/$managed_tree && ! -L $DOTS_DIR/$managed_tree ]]; then
         find -P "$DOTS_DIR/$managed_tree" -exec chown -h "$SUDO_USER:$SUDO_USER" {} +
     fi
@@ -384,7 +385,6 @@ chown -h "$SUDO_USER:$SUDO_USER" "$DOTS_DIR/VERSION" "$DOTS_DIR/MIN_ROLLBACK_VER
 
 section "GENERATING USER CONFIGS"
 sudo -H -u "$SUDO_USER" mkdir -p "$CONFIG_DIR/hypr"
-sudo -H -u "$SUDO_USER" mkdir -p "$CONFIG_DIR/dunst"
 sudo -H -u "$SUDO_USER" mkdir -p "$CONFIG_DIR/ghostty"
 
 # Seed only missing override files. A user's file or symlink always wins.
@@ -448,13 +448,6 @@ section "SYMLINKING CONFIGS"
 # Thunar rewrites custom actions in its editor: seed a copy, never a symlink.
 user_config_seed "$DOTS_DIR/thunar/uca.xml" "$CONFIG_DIR/Thunar/uca.xml" \
     /etc/xdg/Thunar/uca.xml
-
-# Dunst
-user_config_link "$DOTS_DIR/dunst/dunstrc" "$CONFIG_DIR/dunst/dunstrc"
-
-# A native Dunst snippet keeps user settings above the rendered theme.
-user_config_link "$CONFIG_DIR/blankweave/overrides/dunst.conf" \
-    "$CONFIG_DIR/dunst/dunstrc.d/99-blankweave-user.conf"
 
 # XDG Desktop Portal
 sudo -H -u "$SUDO_USER" mkdir -p "$CONFIG_DIR/xdg-desktop-portal"

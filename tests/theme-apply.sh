@@ -23,7 +23,7 @@ expect_failure() {
 # never touch the developer's real session.
 fake_bin=$test_root/fake-bin
 mkdir -p "$fake_bin"
-for command in gsettings dunstctl hyprctl awww systemctl; do
+for command in gsettings hyprctl awww systemctl; do
     ln -s "$repository/tests/fixtures/fake-log.sh" "$fake_bin/$command"
 done
 ln -s "$repository/tests/fixtures/fake-gdbus.sh" "$fake_bin/gdbus"
@@ -31,7 +31,7 @@ ln -s "$repository/tests/fixtures/fake-gdbus.sh" "$fake_bin/gdbus"
 home=$test_root/home
 data=$home/.local/share/blankweave
 mkdir -p "$data" "$home/.config"
-for directory in dunst ghostty hypr plymouth shell themes voxtype; do
+for directory in ghostty hypr plymouth shell themes voxtype; do
     cp -R "$repository/defaults/$directory" "$data/"
 done
 
@@ -52,7 +52,6 @@ printf 'idle\n' > "$XDG_RUNTIME_DIR/voxtype/state"
 
 script=$data/shell/theme-apply.sh
 state=$XDG_CONFIG_HOME/blankweave/theme.json
-dunstrc=$data/dunst/dunstrc
 ghostty=$data/ghostty/config
 hyprlock=$data/hypr/hyprlock-theme.conf
 hypr_theme=$XDG_CONFIG_HOME/blankweave/theme.lua
@@ -60,10 +59,8 @@ plymouth=$data/plymouth/blankweave/blankweave.script
 voxtype=$data/voxtype/config.toml
 
 # Theme changes must preserve both layered overrides and full user configs.
-mkdir -p "$XDG_CONFIG_HOME/blankweave/overrides" "$XDG_CONFIG_HOME/dunst" "$XDG_CONFIG_HOME/ghostty"
+mkdir -p "$XDG_CONFIG_HOME/blankweave/overrides" "$XDG_CONFIG_HOME/ghostty"
 printf 'font-size = 17\n' > "$XDG_CONFIG_HOME/blankweave/overrides/ghostty.conf"
-printf '[global]\nwidth = 400\n' > "$XDG_CONFIG_HOME/blankweave/overrides/dunst.conf"
-printf '# custom notification config\n' > "$XDG_CONFIG_HOME/dunst/dunstrc"
 printf '# custom terminal config\n' > "$XDG_CONFIG_HOME/ghostty/config"
 
 mkdir -p "$XDG_CONFIG_HOME/gtk-3.0" "$XDG_CONFIG_HOME/gtk-4.0"
@@ -84,7 +81,7 @@ assert_rendered() {
     done
     [[ -f "$XDG_CONFIG_HOME/hypr/hyprtoolkit.conf" && ! -L "$XDG_CONFIG_HOME/hypr/hyprtoolkit.conf" ]]
     grep -Fxq 'font_family = Atkinson Hyperlegible Next' "$XDG_CONFIG_HOME/hypr/hyprtoolkit.conf"
-    for file in "$dunstrc" "$ghostty" "$hyprlock" "$hypr_theme" "$plymouth" "$voxtype"; do
+    for file in "$ghostty" "$hyprlock" "$hypr_theme" "$plymouth" "$voxtype"; do
         [[ -f $file ]]
         if grep -q '{{' "$file"; then
             printf 'Unrendered placeholder in %s\n' "$file" >&2
@@ -103,32 +100,10 @@ assert_rendered
 [[ $(jq -r '.colors.accent' "$state") == '#3b82f6' ]]
 [[ $(jq -r '.wallpaper' "$state") == "$data/themes/obsidian/obsidian-dark.png" ]]
 [[ -f $(jq -r '.wallpaper' "$state") ]]
-# Notifications are glass: the translucent panel tint, rounded on every corner,
-# placed on the bar islands' inset and the popups' gap.
-grep -Fxq 'background = "#0b111cc7"' "$dunstrc"
-for line in 'corners = all' 'offset = (8, 8)' 'gap_size = 8'; do
-    grep -Fxq "$line" "$dunstrc"
-done
-grep -Fxq 'frame_color = "#4f75ad"' "$dunstrc"
-
-# Notification interaction, placement, idle retention and critical DND bypass.
-for line in 'monitor = 0' 'follow = keyboard' 'idle_threshold = 120s' \
-    'mouse_left_click = do_action, close_current' \
-    'mouse_middle_click = do_action, close_current' \
-    'mouse_right_click = close_current'; do
-    grep -Fxq "$line" "$dunstrc"
-done
-expect_failure grep -Eq '^mouse_.*=.*context' "$dunstrc"
-awk '
-    /^\[/ { critical = ($0 == "[urgency_critical]") }
-    /^override_pause_level =/ {
-        if (!critical || $0 != "override_pause_level = 100") exit 1
-        found++
-    }
-    END { if (found != 1) exit 1 }
-' "$dunstrc"
-
-grep -Fq "foreground='#8798ae'" "$dunstrc"
+# Notifications are drawn by the shell from the same palette, so nothing is
+# rendered for, or sent to, a separate notification daemon.
+[[ ! -e $data/dunst ]]
+expect_failure grep -qi 'dunst' "$FAKE_LOG"
 grep -Fxq 'theme = light:Catppuccin Latte,dark:Catppuccin Mocha' "$ghostty"
 grep -Fxq 'config-file = ?~/.config/blankweave/overrides/ghostty.conf' "$ghostty"
 grep -Fxq "\$accent = rgba(3b82f6ff)" "$hyprlock"
@@ -160,7 +135,6 @@ grep -Fxq 'gtk-application-prefer-dark-theme=1' "$XDG_CONFIG_HOME/gtk-4.0/settin
 grep -Fxq 'gsettings set org.gnome.desktop.interface color-scheme prefer-dark' "$FAKE_LOG"
 grep -Fq "awww img $data/themes/obsidian/obsidian-dark.png" "$FAKE_LOG"
 grep -Fxq 'hyprctl reload' "$FAKE_LOG"
-grep -Fxq 'dunstctl reload' "$FAKE_LOG"
 grep -Fq 'gdbus call --session --dest com.mitchellh.ghostty --object-path /com/mitchellh/ghostty --method org.gtk.Actions.Activate reload-config [] {}' "$FAKE_LOG"
 grep -Fxq 'systemctl --user restart voxtype.service' "$FAKE_LOG"
 [[ $(< "$home/.cache/blankweave-wallpaper") == "$data/themes/obsidian/obsidian-dark.png" ]]
@@ -177,7 +151,6 @@ fi
 printf 'idle\n' > "$XDG_RUNTIME_DIR/voxtype/state"
 
 # The rendered configs are complete files, not just colour lines.
-grep -Fxq 'font = Atkinson Hyperlegible Next 11' "$dunstrc"
 grep -Fxq 'font-family = JetBrains Mono Nerd Font' "$ghostty"
 
 # Toggling keeps the theme and flips only the mode, everywhere at once.
@@ -187,7 +160,6 @@ assert_rendered
 [[ $(jq -r '.theme' "$state") == obsidian ]]
 [[ $(jq -r '.mode' "$state") == light ]]
 [[ $(jq -r '.label' "$state") == Porcelain ]]
-grep -Fxq 'background = "#f8fbffd1"' "$dunstrc"
 grep -Fxq 'background = "#f7fbff"' "$voxtype"
 grep -Fxq 'color = "#1d4ed8"' "$voxtype"
 grep -Fxq "\$accent = rgba(1d4ed8ff)" "$hyprlock"
@@ -199,8 +171,6 @@ grep -Fxq 'hyprctl setcursor Bibata-Modern-Classic 24' "$FAKE_LOG"
 grep -Fxq 'gsettings set org.gnome.desktop.interface color-scheme prefer-light' "$FAKE_LOG"
 grep -Fq "awww img $data/themes/obsidian/porcelain-light.png" "$FAKE_LOG"
 [[ $(< "$XDG_CONFIG_HOME/blankweave/overrides/ghostty.conf") == 'font-size = 17' ]]
-grep -Fxq 'width = 400' "$XDG_CONFIG_HOME/blankweave/overrides/dunst.conf"
-[[ $(< "$XDG_CONFIG_HOME/dunst/dunstrc") == '# custom notification config' ]]
 [[ $(< "$XDG_CONFIG_HOME/ghostty/config") == '# custom terminal config' ]]
 grep -Fxq 'config-file = ?~/.config/blankweave/overrides/ghostty.conf' "$ghostty"
 
@@ -244,18 +214,18 @@ for theme_file in "$data"/themes/*/theme.json; do
             "$script" lock
             expected_time="\$TIME"
             [[ $time_format != 12h ]] || expected_time="\$TIME12"
-            python3 "$repository/tests/theme_render_checks.py" "$state" "$hypr_theme" "$dunstrc" "$hyprlock" "$expected_time"
+            python3 "$repository/tests/theme_render_checks.py" "$state" "$hypr_theme" "$hyprlock" "$expected_time"
         done
         printf '{"timeFormat":"auto"}\n' > "$XDG_CONFIG_HOME/blankweave/shell.json"
         for locale_name in en_US.UTF-8 en_GB.UTF-8; do
             LC_ALL=$locale_name "$script" lock
             expected_time="\$TIME"
             [[ $locale_name != en_US.UTF-8 ]] || expected_time="\$TIME12"
-            python3 "$repository/tests/theme_render_checks.py" "$state" "$hypr_theme" "$dunstrc" "$hyprlock" "$expected_time"
+            python3 "$repository/tests/theme_render_checks.py" "$state" "$hypr_theme" "$hyprlock" "$expected_time"
         done
         assert_rendered
         python3 "$repository/tests/theme_contrast.py" "$state"
-        python3 "$repository/tests/theme_render_checks.py" "$state" "$hypr_theme" "$dunstrc" "$hyprlock"
+        python3 "$repository/tests/theme_render_checks.py" "$state" "$hypr_theme" "$hyprlock"
         [[ $(jq -r '.theme' "$state") == "$theme_id" ]]
         [[ $(jq -r '.mode' "$state") == "$theme_mode" ]]
         [[ -f $(jq -r '.wallpaper' "$state") ]]
@@ -278,7 +248,7 @@ jq '.design.shape = {panelRadius: 9, controlRadius: 3, borderWidth: 2, windowRad
 "$script" set shape-test
 for theme_mode in dark light; do
     "$script" mode "$theme_mode"
-    python3 "$repository/tests/theme_render_checks.py" "$state" "$hypr_theme" "$dunstrc" "$hyprlock"
+    python3 "$repository/tests/theme_render_checks.py" "$state" "$hypr_theme" "$hyprlock"
 done
 rm -rf "$shape_theme"
 "$script" set obsidian
@@ -302,7 +272,6 @@ assert_rendered
 "$script" mode dark
 [[ $(jq -r '.mode' "$state") == dark ]]
 [[ $(jq -r '.colors.accent' "$state") == '#ff5500' ]]
-grep -Fxq 'highlight = "#ff7733"' "$dunstrc"
 grep -Fq 'active_border = { "rgba(ff5500ff)", "rgba(ff7733ff)" },' "$hypr_theme"
 # Valid theme artwork stays inside its directory.
 expect_failure grep -Fq 'awww img /nonexistent' "$FAKE_LOG"
@@ -350,12 +319,12 @@ grep -Fxq 'gsettings set org.gnome.desktop.interface font-name Atkinson Hyperleg
 grep -Fxq 'gsettings set org.gnome.desktop.interface monospace-font-name JetBrainsMono Nerd Font 11' "$FAKE_LOG"
 
 # Invalid requests fail before anything is touched.
-before=$(cat "$state" "$dunstrc")
+before=$(cat "$state" "$hyprlock")
 expect_failure "$script" set nope
 expect_failure "$script" set '../escape'
 expect_failure "$script" mode purple
 expect_failure "$script" bogus
-[[ $(cat "$state" "$dunstrc") == "$before" ]]
+[[ $(cat "$state" "$hyprlock") == "$before" ]]
 
 # A theme missing a companion token is rejected with a message naming it.
 broken=$XDG_CONFIG_HOME/blankweave/themes/nocursor
@@ -408,39 +377,39 @@ rm "$XDG_CONFIG_HOME/blankweave/interface.json"
 
 # Invalid toolkit preferences fail before any resolved theme outputs change.
 cp "$state" "$test_root/state-before-invalid.json"
-cp "$dunstrc" "$test_root/dunst-before-invalid"
+cp "$hyprlock" "$test_root/lock-before-invalid"
 cp "$XDG_CONFIG_HOME/hypr/hyprtoolkit.conf" "$test_root/toolkit-before-invalid"
 printf '{broken\n' > "$XDG_CONFIG_HOME/blankweave/accessibility.json"
 expect_failure "$script" mode light
 cmp "$state" "$test_root/state-before-invalid.json"
-cmp "$dunstrc" "$test_root/dunst-before-invalid"
+cmp "$hyprlock" "$test_root/lock-before-invalid"
 cmp "$XDG_CONFIG_HOME/hypr/hyprtoolkit.conf" "$test_root/toolkit-before-invalid"
 rm "$XDG_CONFIG_HOME/blankweave/accessibility.json"
 
 # An unknown placeholder in a template aborts the render and leaves no
 # staged output behind the previously rendered file.
-cp "$data/dunst/dunstrc.tmpl" "$test_root/dunst-template"
-printf '\nbogus = "{{colors.nothing}}"\n' >> "$data/dunst/dunstrc.tmpl"
+cp "$data/ghostty/config.tmpl" "$test_root/ghostty-template"
+cp "$ghostty" "$test_root/ghostty-before-placeholder"
+printf '\nbogus = {{colors.nothing}}\n' >> "$data/ghostty/config.tmpl"
 if "$script" 2> "$test_root/placeholder.err"; then
     printf 'An unknown placeholder must fail the render.\n' >&2
     exit 1
 fi
 grep -Fq 'unknown placeholder: colors.nothing' "$test_root/placeholder.err"
-grep -Fxq 'highlight = "#ff7733"' "$dunstrc"
-[[ -z $(find "$data/dunst" -name '.dunstrc.*') ]]
+cmp "$ghostty" "$test_root/ghostty-before-placeholder"
+[[ -z $(find "$data/ghostty" -name '.config.*') ]]
 
-cp "$test_root/dunst-template" "$data/dunst/dunstrc.tmpl"
+cp "$test_root/ghostty-template" "$data/ghostty/config.tmpl"
 
 printf 'Theme apply tests passed.\n'
 
 # Every invalid value and the very last template render leave all outputs intact.
-cp "$repository/defaults/dunst/dunstrc.tmpl" "$data/dunst/dunstrc.tmpl"
 "$script" set obsidian
 "$script" mode dark
 validation_theme=$XDG_CONFIG_HOME/blankweave/themes/validation-test
 mkdir -p "$validation_theme"
 cp -R "$data/themes/obsidian/." "$validation_theme/"
-outputs=("$state" "$dunstrc" "$ghostty" "$hyprlock" "$hypr_theme" "$plymouth" "$voxtype"
+outputs=("$state" "$ghostty" "$hyprlock" "$hypr_theme" "$plymouth" "$voxtype"
     "$data/plymouth/blankweave/logo.png" "$data/plymouth/blankweave/progress_bar.png"
     "$XDG_CONFIG_HOME/hypr/hyprtoolkit.conf" "$XDG_CONFIG_HOME/gtk-3.0/settings.ini"
     "$XDG_CONFIG_HOME/gtk-4.0/settings.ini" "$FAKE_LOG")

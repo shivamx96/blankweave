@@ -59,7 +59,8 @@ Hyprland 0.55+ deprecated Hyprlang (`.conf`) in favour of Lua.
 - [ ] `Super+M` = `exit` with no confirmation, one key from `Super+N`. Remove it or route
       it through the bar's power control, which already confirms logout.
 - [ ] Special workspace / scratchpad (`Super+grave`) for a floating terminal.
-- [ ] Notification history: `dunstctl history-pop` and `dunstctl close-all`.
+- [x] Notification history: the bar's notifications panel restores, removes, and
+      clears recent notifications, which the shell now owns (2026-12-24).
 
 ## Quickshell bar
 

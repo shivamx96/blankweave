@@ -1,6 +1,6 @@
 # blankweave
 
-Arch Linux + Hyprland bootstrap with capability-based hardware detection. Deploys a complete desktop environment (Quickshell, Dunst, Ghostty, PipeWire, etc.) across Intel, AMD, and NVIDIA systems without machine-class branches.
+Arch Linux + Hyprland bootstrap with capability-based hardware detection. Deploys a complete desktop environment (Quickshell, Ghostty, PipeWire, etc.) across Intel, AMD, and NVIDIA systems without machine-class branches.
 
 ## Architecture
 
@@ -8,8 +8,7 @@ Arch Linux + Hyprland bootstrap with capability-based hardware detection. Deploy
 blankweave/
   defaults/          # Universal configs, deployed to ~/.local/share/blankweave/
     hypr/            # Hyprland configs (keybindings, animations, window rules, etc.)
-    quickshell/      # Native status bar and launcher, shared UI primitives, services, modules
-    dunst/           # Notification daemon
+    quickshell/      # Native status bar, launcher, and notifications; shared UI primitives, services, modules
     ghostty/         # Terminal emulator
     shell/           # Helper scripts (wallpaper, theme toggle, OSD popups, monitoring)
     themes/          # Bundled themes: palette, lock treatment, wallpapers, splash art
@@ -290,9 +289,9 @@ test.
    `hardware-capabilities.json`
 3. Selects GPU environment, monitor, and Hypridle configuration from those capabilities
 4. Launches Quickshell directly from `~/.local/share/blankweave/quickshell/`
-5. Symlinks app configs: `~/.config/{dunst,ghostty}/` → `~/.local/share/blankweave/`,
+5. Symlinks app configs: `~/.config/ghostty/` → `~/.local/share/blankweave/`,
    plus the profile-gated `spotify-launcher.conf` and `MangoHud/MangoHud.conf`
-6. Runs `theme-apply.sh` as the user, rendering `dunstrc`,
+6. Runs `theme-apply.sh` as the user, rendering
    `ghostty/config`, `hyprlock-theme.conf`, and `~/.config/blankweave/theme.lua`
    from their `.tmpl` sources and writing `~/.config/blankweave/theme.json`
 
@@ -330,7 +329,7 @@ companion tools; only the Hyprland compositor config uses Lua.
 
 ### Symlink strategy
 
-Dunst, Ghostty, and Fontconfig are symlinked from `~/.config/` back to `~/.local/share/blankweave/`. Quickshell runs directly from the deployed defaults. This means:
+Ghostty and Fontconfig are symlinked from `~/.config/` back to `~/.local/share/blankweave/`. Quickshell runs directly from the deployed defaults. This means:
 - Running `blankweave update` updates the managed checkout and reapplies configs
 - Users can break a symlink and replace it with a custom file to override
 
@@ -410,9 +409,7 @@ Seed `~/.config/blankweave/overrides/` from `defaults/overrides/` only for missi
 files. Its Lua settings load after all compositor defaults, including voice
 bindings. Missing Lua overrides are optional, but syntax/runtime/read errors in
 an existing file must reach the compositor validator. Ghostty includes its
-override with native `config-file`; Dunst links its override as a native
-`dunstrc.d/99-blankweave-user.conf` snippet. Reload Dunst without explicit config
-arguments so both full user configs and snippets remain effective. Zsh sources
+override with native `config-file`. Zsh sources
 `overrides/zsh.zsh` before its legacy marked custom tail, preserved verbatim.
 Fully custom config entry points retain responsibility for loading overrides.
 
@@ -573,15 +570,12 @@ The shell's floating surfaces are glass. `Components/GlassSurface.qml` is a
 shows through it via the layer rules in `windowrules.lua` (`blankweave-bar`
 with `blur_popups`, covering control panels and tooltips,
 `blankweave-launcher`, and one rule per toast namespace: OSD, low battery,
-welcome, and the dictation transcript). Glass adds no colour tokens: the tint is the palette's
+welcome, the dictation transcript, and notifications). Glass adds no colour tokens: the tint is the palette's
 surface colour, so its alpha is the theme's translucency, and an opaque
 palette such as high contrast is solid and drops the sheen. Those rules set
 `ignore_alpha`; a glass tint must stay above it, and anything meant to remain
 unblurred, such as a soft shadow, below it. Use `GlassSurface` for new floating
-shell surfaces, with its own exact layer rule. Dunst matches without
-QML: its template takes the translucent `panelSurface`, rounds every corner,
-sits `barInset` from the edge and `popupGap` below the bar, and its
-`notifications` layer has the same blur rule. The Settings window is an
+shell surfaces, with its own exact layer rule. The Settings window is an
 ordinary opaque surface.
 
 Vector artwork lives in `Assets/marks.js` as tokenised SVG templates and is
@@ -635,7 +629,7 @@ readback complete. `OsdToast` is a pointer-transparent, unfocused overlay at
 bottom centre whose 1.5-second lifetime restarts on each step. Only one
 transient toast shows at a time, in the order battery warning, dictation,
 OSD; a suppressed OSD intent is dropped, never replayed. Volume and
-brightness feedback never goes through Dunst.
+brightness feedback is never a notification.
 
 Every bar panel opens and works from the keyboard. Widgets declare a stable
 `ControlPopup.panelId` and register with one `Launcher/PanelSession.qml` on
@@ -1171,7 +1165,7 @@ add sleeps, a custom shutdown service, or shortened global stop timeouts.
 `defaults/shell/theme-apply.sh` is the only writer of
 `~/.config/blankweave/theme.json` — the persisted `{theme, mode}` selection
 together with the resolved values of the active mode — and of every config
-rendered from a `.tmpl`: `dunst/dunstrc`,
+rendered from a `.tmpl`:
 `ghostty/config`, `hypr/hyprlock-theme.conf`, and the optional
 `voxtype/config.toml` next to their templates under
 `~/.local/share/blankweave/`, plus `~/.config/blankweave/theme.lua`, which
@@ -1185,7 +1179,7 @@ before any output is touched, and outputs are staged and renamed so a reader
 never sees a half-written file. The script then sets the portal colour
 scheme, icon theme, and cursor theme through `gsettings`, writes the GTK 3/4
 `settings.ini` with the same three, sets the mode's wallpaper, touches the
-config symlinks for inotify readers, reloads Dunst in place, runs `hyprctl
+config symlinks for inotify readers, runs `hyprctl
 reload`, and switches the running compositor's cursor with `hyprctl
 setcursor` (`env()` in the config only seeds a new session; running GTK apps
 keep their cursor until relaunched). Those side effects are guarded by `command -v`,
@@ -1243,9 +1237,9 @@ Hyprland configs, not in `design`.
 
 Shape reaches every surface through tokens, so a theme's corners are one
 decision. `panelRadius`, `controlRadius`, and `borderWidth` drive the shell,
-the Hyprlock panel and its borders, and Dunst's frame; `windowRadius` and
-`windowBorderWidth` drive Hyprland windows, `notificationRadius` Dunst's
-corners, and `lockFieldRadius` the Hyprlock input. Their defaults are the
+and the Hyprlock panel and its borders; `windowRadius` and
+`windowBorderWidth` drive Hyprland windows, `notificationRadius` the
+notification cards, and `lockFieldRadius` the Hyprlock input. Their defaults are the
 values Obsidian and Moss have always rendered (windows 10 and 2), except
 that panels (20), notifications (20), and controls (10) were rounded and the
 lock field (27, half its height) became a pill, to sit with the glass bar's
@@ -1535,7 +1529,7 @@ revalidates installed themes and writable keys before changing them, reads back
 writes, and reports preview failures. Status is read-only. `gtk_settings.py`
 merges GTK 3/4 fallback settings atomically under a shared lock; both appearance
 and sound updates use it so they preserve each other's keys and user settings.
-Do not imply these preferences control Dunst notifications or VoxType cues.
+Do not imply these preferences control notifications or VoxType cues.
 Tests mock GSettings and playback and isolate the native Settings backend.
 
 `PowerService` shares power-profile state and writes between Settings and every
@@ -1558,7 +1552,7 @@ pending-discharge states count as on battery; unknown, invalid, absent, or
 non-system-battery data never triggers a warning or implies AC. Startup below a
 threshold and jumps across several show only the most severe. The warning is a
 per-screen overlay toast on the focused monitor (`LowBatteryToast`), drawn by
-the shell so fullscreen and Do Not Disturb cannot hide it, never through Dunst
+the shell so fullscreen and Do Not Disturb cannot hide it, never a notification
 and never taking keyboard focus. 20% and 10% expire after eight seconds; 5%
 stays until dismissed, charging, or its Suspend action, which shares
 `PowerActions.js` with the power panel. Tests inject the battery device and
@@ -1702,7 +1696,7 @@ never mutate host input settings from automated tests.
 ## Gotchas
 
 - Colour notation differs per consumer and is handled by the renderer's
-  formats, never by hand: `css` (`#rrggbb[aa]`, Dunst),
+  formats, never by hand: `css` (`#rrggbb[aa]`),
   `hypr` (`rgba(rrggbbaa)`, Hyprland and Hyprlock), `rgb` (opaque
   `#rrggbb`), `plymouth` (`r, g, b` as 0–1 floats for
   `Window.SetBackground*Color`). Hyprlock needs `##` before a Pango hex colour, so that template
@@ -1819,33 +1813,88 @@ external changes. Discovery and selection never launch applications. Native
 controls freeze popup identities and revisions, refresh after hidden writes,
 and only poll on the visible Apps page. Real GIO tests use disposable XDG trees.
 
-Notifications in Settings and the bar share `notification-settings.py`. It owns
-`notifications.json` and one Dunst drop-in, leaving personal rules untouched.
-Daily quiet hours use local time and may cross midnight; the shell reconciles
-quiet-hours boundaries every 30 seconds even while Settings is closed. A session
-ledger in XDG_RUNTIME_DIR tracks schedule-owned pauses: only those are released
-at the end of a window. Manual and observed external changes override the current
-window; the next window starts normal scheduling again. Saved manual DND is
-restored once per login. App-muting edits preserve the actual pause state, and
-the bar toggles that actual state. Until preferences exist, reconciliation is inert. Muted app names come from Dunst
-history; new matching notifications skip popups but remain in history. Rules
-honor the configured regex/glob mode. Writes lock, reject stale revisions, and
-restore managed files/pause state after failures. `SettingsTask` is the common
-JSON helper adapter for subsequent Settings pages, with no optimistic updates.
-The temporary Keep awake preview was removed; idle timeouts remain authoritative.
+The shell is the notification daemon; Dunst was retired on 2026-12-24.
+`Services/NotificationService.qml`, one instance on `ShellRoot`, owns
+Quickshell's `NotificationServer` and so the session's
+`org.freedesktop.Notifications` name; never instantiate it a second time.
+Its base type `Services/NotificationCenter.qml` holds everything else and
+has no D-Bus or file access, so tests drive it with plain fake
+notifications, and the rules themselves (timeouts, markup, the default
+action, what Do Not Disturb holds) are the pure
+`Services/NotificationPolicy.js`. Views get primitive snapshot rows keyed
+`n<id>` (live), `h<n>` (archive), or `r<n>` (an archive row shown again),
+and every action resolves the live notification by key. A sender's
+replacement arrives as property changes on the existing object, not as a new
+notification, and restarts its countdown. Quickshell reports
+`expireTimeout` in milliseconds.
 
-The themed `dunstrc` owns click and placement behaviour. Left and middle
-click run the notification's default or sole action and then close it; right
-click dismisses without acting; no binding may depend on the `context` menu,
-which needs a dmenu the rice does not install. `follow = keyboard` overrides
-`monitor`, and on native Wayland the compositor picks the output.
-`idle_threshold = 120s` keeps a non-transient notification on screen until
-the user returns. Manual Do Not Disturb and quiet hours pause Dunst at level
-100, and critical urgency carries `override_pause_level = 100` so a failed
-backup still appears; app muting uses `skip_display` and still hides critical
-popups from a muted app. Keep that override in the template so the later
-user snippet can change it, and say "critical alerts still appear" wherever
-the interface describes Do Not Disturb.
+`Modules/NotificationToast.qml` draws up to four `NotificationCard`s, newest
+first, at the top right of the focused monitor on the overlay layer
+(`blankweave-notifications`), and never takes keyboard focus. Hyprland
+dismisses a grabbed popup whenever an overlay surface unmaps, so an overlay
+toast decides when to unmap through `Components/OverlayHold.qml`: it stays
+mapped, drawing nothing and taking no input, while any bar panel is open and
+unmaps only once the panel has closed. Every overlay toast uses it (the
+notification stack, the OSD, the low-battery warning, and the dictation
+transcript), and `tests/quickshell-style.sh` fails one that does not; a
+toast with buttons also empties its input mask while held. Restoring a row
+from the panel closes the panel, which would otherwise cover the card. Left and
+middle click run the notification's default or sole action and then close
+it; right click dismisses without acting; other actions are inline buttons.
+Low urgency stays four seconds, normal six, critical until dismissed, and a
+sender's own positive timeout wins. A hovered card does not count down, and
+`IdleMonitor` holds non-transient cards once the user has been away for 120
+seconds. An expired popup is closed towards its sender and kept in the
+archive, a snapshot list of the last 100 that the bar panel shows and can
+restore, remove, or clear; an archive row carries no actions, and transient
+notifications are never archived. Body markup is not advertised: known tags
+are stripped and entities decoded, never rendered. Quickshell hands a named
+icon or a path back wrapped as `image://icon/…`; rows carry the bare value,
+and `iconSource(row)` on the service is the one resolver for the card and
+the panel: the sender's image or file, then its named icon, then the
+sending application's desktop-entry icon, each lookup checked, and the bell
+glyph when nothing resolves. The shell's Qt icon theme is not the desktop's,
+so an unchecked name draws Quickshell's missing-icon checkerboard. Volume, brightness, the
+battery warning, and dictation keep their own toasts and are not
+notifications.
+
+Do Not Disturb and app muting have one writer, `notification-settings.py`,
+shared by Settings, the bar, and the launcher. It owns `notifications.json`
+(saved manual state, quiet hours, muted application names) and this login's
+ledger, `notifications-state.json` in the runtime directory; the shell
+follows both through `FileView` and writes neither. A watch cannot start on
+a file that does not exist yet, so the service looks again every two seconds
+until each file first appears, and a caller that has just run the helper
+calls `reloadNotificationPolicy()`. Daily quiet hours use local time and may
+cross midnight; the shell runs the helper's `tick` every 30 seconds even
+while Settings is closed. The ledger tracks schedule-owned pauses: only
+those are released at the end of a window, a manual change overrides the
+current window, and the next window schedules normally again. Saved manual
+Do Not Disturb is restored once per login. Until preferences exist,
+reconciliation is inert. While paused, the shell holds everything except
+critical urgency and shows the held notifications when it resumes; a
+transient one is expired instead of replayed. A muted application, matched
+by exact name, never reaches the screen, critical included, and is still
+archived. Say "critical alerts still appear" wherever the interface
+describes Do Not Disturb. The helper learns application names by asking the
+running shell, read-only, through the `notificationApps` IPC method, and
+reports none while the shell is down. Writes lock, reject stale revisions,
+and restore both files after a failure. `SettingsTask` is the common JSON
+helper adapter for subsequent Settings pages, with no optimistic updates.
+The temporary Keep awake preview was removed; idle timeouts remain
+authoritative.
+
+Dunst ships a D-Bus activation file for the same name, so wherever its
+package is still installed the bus would start it whenever the shell is not
+holding the name. The `retire-dunst` migration removes only Blankweave's
+exact Dunst links and its generated drop-in, and masks `dunst.service` for
+the user only where the managed `dunstrc` link was in place; a personal
+Dunst configuration is left alone and doctor warns that Dunst can still take
+the name. The package is never removed. `tests/notifications.sh` runs the
+real server on a private bus under an isolated home, and waits for it with
+`NameHasOwner` because calling the name would activate an installed Dunst;
+`tests/qml/tst_notifications.qml` covers the centre and the card. Never send
+test notifications to, or stop the daemon of, the developer's session.
 
 `startup-settings.py` manages existing XDG autostart desktop entries for the next
 sign-in, never launches/stops processes, and leaves core Hyprland services alone.

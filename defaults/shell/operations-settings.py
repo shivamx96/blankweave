@@ -171,8 +171,8 @@ def main():
             job = read_job(domain)
             if not job or job['phase'] != 'completed':
                 import shutil
-                if shutil.which('dunstify'):
-                    subprocess.run(['dunstify', '-a', 'Blankweave Backup', '-u', 'critical', 'Scheduled backup failed', 'Open Storage & Backup in Settings to review the failure.'], timeout=5, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                if shutil.which('notify-send'):
+                    subprocess.run(['notify-send', '-a', 'Blankweave Backup', '-u', 'critical', 'Scheduled backup failed', 'Open Storage & Backup in Settings to review the failure.'], timeout=5, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 raise ValueError((job or {}).get('message', 'Scheduled backup did not complete.'))
         else: raise ValueError('Usage: domain status|apply')
     except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError) as error:

@@ -207,7 +207,6 @@ render_lock() {
 }
 
 render_all() {
-    render_template css "$DOTS_DIR/dunst/dunstrc.tmpl" "$DOTS_DIR/dunst/dunstrc"
     render_template css "$DOTS_DIR/ghostty/config.tmpl" "$DOTS_DIR/ghostty/config"
     render_lock
     render_template hypr "$DOTS_DIR/hypr/theme.lua.tmpl" "$BLANKWEAVE_CONFIG_DIR/theme.lua"
@@ -314,15 +313,9 @@ reload_services() {
     local link voxtype_state voxtype_state_file
 
     # Symlink mtimes wake inotify-based readers such as Ghostty.
-    for link in "$CONFIG_DIR/ghostty/config" "$CONFIG_DIR/dunst/dunstrc"; do
-        if [[ -L $link ]]; then
-            touch -h "$link" 2> /dev/null || true
-        fi
-    done
-    # Reload its original config selection (including native snippets), keeping
-    # full user configs effective and notification history intact.
-    if command -v dunstctl > /dev/null; then
-        dunstctl reload 2> /dev/null || true
+    link=$CONFIG_DIR/ghostty/config
+    if [[ -L $link ]]; then
+        touch -h "$link" 2> /dev/null || true
     fi
     # VoxType reads its OSD palette from the rendered config. Restart only an
     # idle running daemon: a theme switch must never discard active speech.

@@ -14,7 +14,7 @@ providers = {
     'hyprctl': 'hyprland', 'jq': 'jq', 'playerctl': 'playerctl',
     'pavucontrol': 'pavucontrol', 'btop': 'btop', 'fastfetch': 'fastfetch',
     'bash': 'bash', 'gh': 'github-cli', 'python3': 'python',
-    'dunstctl': 'dunst', 'systemctl': 'systemd', 'loginctl': 'systemd',
+    'systemctl': 'systemd', 'loginctl': 'systemd',
     'sh': 'bash', 'uwsm': 'uwsm', 'cliphist': 'cliphist', 'notify-send': 'libnotify', 'satty': 'satty',
     'grim': 'grim', 'slurp': 'slurp', 'wl-copy': 'wl-clipboard',
 }

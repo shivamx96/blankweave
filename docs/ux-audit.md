@@ -542,7 +542,7 @@ a safer first step than a ruleset that fights Docker and the hotspot).
 
 | Proposal | Why not |
 |---|---|
-| Replace Dunst with Quickshell's notification server | Every cited defect is configuration (A13). The rewrite would discard the DND ledger, tests and the documented `dunstrc.d` override. Revisit only if inline action buttons become a real need. |
+| Replace Dunst with Quickshell's notification server | Every cited defect is configuration (A13). The rewrite would discard the DND ledger, tests and the documented `dunstrc.d` override. Revisit only if inline action buttons become a real need. **Revisited 2026-12-24:** the shell now owns notifications, with inline action buttons, as the first step towards one queue for everything transient. The Do Not Disturb ledger and its tests were kept; the `dunstrc.d` override was not. |
 | Hide the CPU / memory / GPU meters by default | Identity: a documented bar group on a developer's machine, already hideable in Settings. Only the spacing against the power button is a defect. |
 | Hide or collapse the completed Settings rows | They are finished work under an explicit contract; A35 finishes three properly instead. |
 | Update badge, unread dot, urgent-workspace marker, now-playing in the bar | An attention budget: the tray and inhibitor were declined for this reason. New signals should be event-only and transient (A3, A14), or pulled on demand (A35). |

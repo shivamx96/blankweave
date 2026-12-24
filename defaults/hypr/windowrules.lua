@@ -51,12 +51,12 @@ hl.layer_rule({
 })
 
 -- The transient toasts are glass cards on surfaces sized to the card, where the
--- same threshold keeps their rounded corners crisp. Dunst draws its stack of
--- notifications on one surface ("notifications"), and the threshold also leaves
--- the gaps between them clear.
+-- same threshold keeps their rounded corners crisp. The notification stack is
+-- one surface holding several cards, and the threshold also leaves the gaps
+-- between them clear.
 hl.layer_rule({
-    name = "glass-notifications",
-    match = { namespace = "^notifications$" },
+    name = "glass-blankweave-notifications",
+    match = { namespace = "^blankweave-notifications$" },
     blur = true,
     ignore_alpha = 0.2,
 })

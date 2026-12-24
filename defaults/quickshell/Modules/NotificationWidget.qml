@@ -8,78 +8,51 @@ import "../Services"
 
 WidgetFrame {
     id: root
-    dataSources: [statusPoller]
 
     readonly property string shellDir: Quickshell.env("HOME") + "/.local/share/blankweave/shell"
-    property var status: ({
-        "available": false,
-        "paused": false,
-        "displayedCount": 0,
-        "waitingCount": 0,
-        "historyCount": 0,
-        "error": "",
-        "notifications": []
-    })
+    // The shell-owned notification centre; absent only in a bar under test.
+    readonly property var center: root.bar.shell ? root.bar.shell.notifications || null : null
+    readonly property bool available: center !== null
+    readonly property bool paused: available && center.paused
+    readonly property int waiting: available ? center.waitingCount : 0
+    readonly property var archived: available ? center.history : []
 
-    function updateStatus(payload) {
-        if (!payload)
-            return
-        try {
-            root.status = JSON.parse(payload)
-        } catch (error) {
-            root.status = {
-                "available": false,
-                "paused": false,
-                "displayedCount": 0,
-                "waitingCount": 0,
-                "historyCount": 0,
-                "error": "Could not read notification history",
-                "notifications": []
-            }
-        }
+    // Do Not Disturb is saved by the helper; the centre follows its file.
+    // The panel covers the corner where the card returns, so it closes. This
+    // runs on the widget: restoring removes the row whose handler asked for it.
+    function restoreRow(key) {
+        notificationPanel.open = false
+        center.restore(key)
     }
 
-    function runControl(arguments) {
-        if (arguments[0] === "set-paused")
-            root.bar.run(PowerActions.dndCommand(root.shellDir))
-        else root.bar.run(["dunstctl"].concat(arguments))
-        refreshTimer.restart()
+    function toggleDnd() {
+        root.bar.run(PowerActions.dndCommand(root.shellDir))
+        followTimer.restart()
     }
 
-    iconMark: Boolean(status.paused) ? "notifications-paused" : "notifications"
-    icon: Boolean(status.paused) ? "󰂛" : "󰂚"
+    iconMark: paused ? "notifications-paused" : "notifications"
+    icon: paused ? "󰂛" : "󰂚"
     iconOnly: true
     active: notificationPanel.open
-    attention: Number(status.waitingCount || 0) > 0
-    rightClickHint: status.paused ? "resume notifications" : "pause notifications"
-    tooltip: Boolean(status.paused)
-        ? "Do not disturb · " + Number(status.waitingCount || 0) + " waiting"
-        : Number(status.historyCount || 0) + " archived notifications"
+    attention: waiting > 0
+    rightClickHint: paused ? "resume notifications" : "pause notifications"
+    tooltip: paused
+        ? "Do not disturb · " + waiting + " waiting"
+        : archived.length + " recent notifications"
 
     onPressed: button => {
         if (button === Qt.LeftButton) {
             root.bar.hideTooltip(root)
             notificationPanel.open = !notificationPanel.open
-            if (notificationPanel.open)
-                statusPoller.refresh()
         }
         else if (button === Qt.RightButton)
-            root.runControl(["set-paused", "toggle"])
-    }
-
-    SharedPoller {
-        id: statusPoller
-        service: root.bar.shell.pollers
-        key: "NotificationWidget:statusPoller"
-        command: root.shellDir + "/notifications-status.sh"
-        interval: notificationPanel.open ? 1500 : 5000
-        onUpdated: payload => root.updateStatus(payload)
+            root.toggleDnd()
     }
 
     Timer {
-        id: refreshTimer
-        interval: 220
-        onTriggered: statusPoller.refresh()
+        id: followTimer
+        interval: 400
+        onTriggered: if (root.bar.shell.reloadNotificationPolicy) root.bar.shell.reloadNotificationPolicy()
     }
 
     ControlPopup {
@@ -90,32 +63,27 @@ WidgetFrame {
         anchorItem: root
         panelWidth: 420
 
-        onOpenChanged: {
-            if (open)
-                statusPoller.refresh()
-        }
-
         ControlPanelHeader {
             theme: root.theme
             atBottom: root.bar.atBottom
-            icon: Boolean(root.status.paused) ? "󰂛" : "󰂚"
+            icon: root.paused ? "󰂛" : "󰂚"
             title: "Notifications"
-            subtitle: Boolean(root.status.paused)
-                ? "Do not disturb · " + Number(root.status.waitingCount || 0) + " waiting"
-                : "Dunst notification archive"
+            subtitle: root.paused
+                ? "Do not disturb · " + root.waiting + " waiting"
+                : "Recent notifications"
             actions: [
-                {"id": "dnd", "label": root.status.paused ? "Turn Do Not Disturb off" : "Turn Do Not Disturb on", "kind": "switch", "checked": Boolean(root.status.paused)},
+                {"id": "dnd", "label": root.paused ? "Turn Do Not Disturb off" : "Turn Do Not Disturb on", "kind": "switch", "checked": root.paused},
                 {
                     "id": "clear", "label": "Clear notification history",
                     "icon": "󰎟",
-                    "attention": Number(root.status.historyCount || 0) > 0
+                    "attention": root.archived.length > 0
                 }
             ]
             onActionPressed: actionId => {
                 if (actionId === "dnd")
-                    root.runControl(["set-paused", "toggle"])
-                else if (actionId === "clear")
-                    root.runControl(["history-clear"])
+                    root.toggleDnd()
+                else if (actionId === "clear" && root.available)
+                    root.center.clearHistory()
             }
         }
 
@@ -126,17 +94,17 @@ WidgetFrame {
             metrics: [
                 {
                     "label": "Archived",
-                    "value": Number(root.status.historyCount || 0),
-                    "active": Number(root.status.historyCount || 0) > 0
+                    "value": root.archived.length,
+                    "active": root.archived.length > 0
                 },
                 {
                     "label": "Visible",
-                    "value": Number(root.status.displayedCount || 0)
+                    "value": root.available ? root.center.displayedCount : 0
                 },
                 {
                     "label": "Waiting",
-                    "value": Number(root.status.waitingCount || 0),
-                    "active": Number(root.status.waitingCount || 0) > 0
+                    "value": root.waiting,
+                    "active": root.waiting > 0
                 }
             ]
         }
@@ -149,10 +117,10 @@ WidgetFrame {
         ListView {
             id: notificationList
 
-            visible: (root.status.notifications || []).length > 0
+            visible: root.archived.length > 0
             Layout.fillWidth: true
             Layout.preferredHeight: visible ? Math.min(contentHeight, 390) : 0
-            model: root.status.notifications || []
+            model: root.archived
             clip: true
             spacing: 1
             interactive: contentHeight > height
@@ -176,29 +144,25 @@ WidgetFrame {
                 required property var modelData
                 width: notificationList.width - 10
                 theme: root.theme
-                notificationId: Number(modelData.id || 0)
+                rowKey: String(modelData.key)
                 appName: String(modelData.appName || "Application")
                 title: String(modelData.title || "Notification")
-                body: String(modelData.body || "")
-                iconPath: String(modelData.iconPath || "")
+                body: String(modelData.body || "").replace(/\s+/g, " ")
+                iconPath: String(root.center.iconSource(modelData))
                 urgency: String(modelData.urgency || "normal")
-                onRestorePressed: root.runControl(["history-pop", String(notificationId)])
-                onDismissPressed: root.runControl(["history-rm", String(notificationId)])
+                onRestorePressed: root.restoreRow(rowKey)
+                onDismissPressed: root.center.removeHistory(rowKey)
             }
         }
 
         ApplicationEmptyState {
-            visible: (root.status.notifications || []).length === 0
+            visible: root.archived.length === 0
             theme: root.theme
-            icon: Boolean(root.status.paused) ? "󰂛" : "󰂚"
-            title: Boolean(root.status.available)
-                ? "No archived notifications"
-                : "Notification history unavailable"
-            message: Boolean(root.status.available)
-                ? (Boolean(root.status.paused)
-                    ? "Notifications wait until do not disturb is disabled. Critical alerts still appear; muted apps stay muted."
-                    : "Notifications will appear here after they leave the screen.")
-                : String(root.status.error || "Dunst is not responding.")
+            icon: root.paused ? "󰂛" : "󰂚"
+            title: "No recent notifications"
+            message: root.paused
+                ? "Notifications wait until do not disturb is disabled. Critical alerts still appear; muted apps stay muted."
+                : "Notifications will appear here after they leave the screen."
         }
         PanelSettingsAction {
             theme: root.theme

@@ -95,10 +95,10 @@ done
 printf 'font-size = 17\n' > "$overrides/ghostty.conf"
 user_config_seed "$repository/defaults/overrides/ghostty.conf" "$overrides/ghostty.conf"
 [[ $(< "$overrides/ghostty.conf") == 'font-size = 17' ]]
-rm "$overrides/dunst.conf"
-ln -s ./missing.conf "$overrides/dunst.conf"
-user_config_seed "$repository/defaults/overrides/dunst.conf" "$overrides/dunst.conf"
-[[ $(readlink "$overrides/dunst.conf") == ./missing.conf ]]
+rm "$overrides/zsh.zsh"
+ln -s ./missing.zsh "$overrides/zsh.zsh"
+user_config_seed "$repository/defaults/overrides/zsh.zsh" "$overrides/zsh.zsh"
+[[ $(readlink "$overrides/zsh.zsh") == ./missing.zsh ]]
 
 # Thunar actions are seeded copies; only unchanged packaged defaults are adopted.
 actions=$config/Thunar/uca.xml

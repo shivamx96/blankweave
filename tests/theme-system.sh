@@ -23,7 +23,7 @@ expect_failure() {
 # into the sandbox, so the test never needs root and never touches /usr.
 fake_bin=$test_root/fake-bin
 mkdir -p "$fake_bin"
-for command in gsettings dunstctl hyprctl awww systemctl plymouth-set-default-theme; do
+for command in gsettings hyprctl awww systemctl plymouth-set-default-theme; do
     ln -s "$repository/tests/fixtures/fake-log.sh" "$fake_bin/$command"
 done
 ln -s "$repository/tests/fixtures/fake-gdbus.sh" "$fake_bin/gdbus"
@@ -33,7 +33,7 @@ home=$test_root/home
 data=$home/.local/share/blankweave
 system=$test_root/system
 mkdir -p "$data" "$home/.config" "$system/share/plymouth/themes" "$system/boot/entries"
-for directory in dunst ghostty hypr plymouth shell themes; do
+for directory in ghostty hypr plymouth shell themes; do
     cp -R "$repository/defaults/$directory" "$data/"
 done
 for theme in Papirus Papirus-Dark Papirus-Light; do

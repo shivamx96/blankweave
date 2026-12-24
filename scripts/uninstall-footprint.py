@@ -59,7 +59,7 @@ def paths(root, home):
     result = [root / p.lstrip('/') for p in SYSTEM_FILES]
     result += [home / p for p in ['.local/share/blankweave', '.local/bin/blankweave', '.zshrc', '.zprofile', '.local/share/zsh/site-functions/_blankweave', '.local/share/bash-completion/completions/blankweave', '.local/share/applications/blankweave-settings.desktop', '.local/share/icons/hicolor/scalable/apps/blankweave-settings.svg']]
     # Entry points only; never record personal Blankweave preferences or keyrings.
-    for d in ['hypr', 'dunst', 'ghostty', 'fontconfig', 'xdg-desktop-portal', 'voxtype', 'MangoHud']:
+    for d in ['hypr', 'ghostty', 'fontconfig', 'xdg-desktop-portal', 'voxtype', 'MangoHud']:
         result += [home / '.config' / d]
     result += [home / '.config/spotify-launcher.conf']
     # Enablement links are ownership evidence; do not stop shared running services.

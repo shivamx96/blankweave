@@ -34,7 +34,7 @@ notify-send) echo 123 >&3; printf '%s' "${ACTION:-}" ;;
 esac
 STUB
 chmod +x "$testroot/bin/stub"
-for name in grim slurp wl-copy hyprctl notify-send xdg-user-dir satty xdg-open dunstctl; do
+for name in grim slurp wl-copy hyprctl notify-send xdg-user-dir satty xdg-open gdbus; do
  ln -s stub "$testroot/bin/$name"
 done
 reset_case() {
@@ -52,7 +52,7 @@ grep -q '<--action=default=Open> <--action=annotate=Annotate> <--id-fd=3>' "$tes
 grep -q '<--hint=string:image-path:' "$testroot/log"
 [[ $(cat "$testroot/clipboard") == PNG ]]
 run screen
-grep -q 'dunstctl <close> <123>' "$testroot/log"
+grep -q 'gdbus <call> <--session> .*<org.freedesktop.Notifications.CloseNotification> <123>' "$testroot/log"
 reset_case
 run region
 printf '10,20 300x200\n-50,40 500x250\n1,2 30x40\n3,4 20x30\n' > "$testroot/expected"

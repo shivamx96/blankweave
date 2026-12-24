@@ -8,7 +8,6 @@ lcms2
 xdg-desktop-portal-hyprland
 xdg-desktop-portal-gtk
 quickshell
-dunst
 ghostty
 thunar
 gvfs
