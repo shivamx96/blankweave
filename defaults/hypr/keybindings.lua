@@ -136,7 +136,5 @@ bind("panel-bluetooth", "SUPER + CTRL + B", hl.dsp.exec_cmd('qs ipc -n -p "$HOME
 bind("panel-notifications", "SUPER + CTRL + I", hl.dsp.exec_cmd('qs ipc -n -p "$HOME/.local/share/blankweave/quickshell" call blankweave panel notifications'))
 bind("panel-display", "SUPER + CTRL + D", hl.dsp.exec_cmd('qs ipc -n -p "$HOME/.local/share/blankweave/quickshell" call blankweave panel display'))
 
--- Notifications on screen: the newest card first.
-bind("notification-open", main_mod .. " + I", hl.dsp.exec_cmd('qs ipc -n -p "$HOME/.local/share/blankweave/quickshell" call blankweave notification open'))
+-- The newest notification on screen.
 bind("notification-dismiss", main_mod .. " + BackSpace", hl.dsp.exec_cmd('qs ipc -n -p "$HOME/.local/share/blankweave/quickshell" call blankweave notification dismiss'))
-bind("notification-dismiss-all", main_mod .. " + SHIFT + BackSpace", hl.dsp.exec_cmd('qs ipc -n -p "$HOME/.local/share/blankweave/quickshell" call blankweave notification clear'))

@@ -62,22 +62,19 @@ class ShortcutTests(unittest.TestCase):
         for panel, key in expected.items():
             self.assertNotIn('"SUPER + CTRL + ' + key + '"', voice)
 
-    def test_notification_bindings_reach_the_shell_and_stay_unlocked(self):
-        # A notification must not be opened or cleared from a locked screen.
-        expected = {'notification-open': ('SUPER + I', 'open'),
-                    'notification-dismiss': ('SUPER + BackSpace', 'dismiss'),
-                    'notification-dismiss-all': ('SUPER + SHIFT + BackSpace', 'clear')}
+    def test_notification_dismiss_reaches_the_shell_and_stays_unlocked(self):
+        # One key only: acting on a card by key can hit one that just arrived.
         rows = {r['id']: r for r in m.catalog()}
+        self.assertEqual([i for i in rows if i.startswith('notification-')], ['notification-dismiss'])
+        row = rows['notification-dismiss']
+        self.assertEqual(row['default'], 'SUPER + BackSpace')
+        self.assertEqual(row['group'], 'Notifications')
+        self.assertFalse(row.get('locked', False))
         lua = (REPO / 'defaults/hypr/keybindings.lua').read_text()
-        shell = (REPO / 'defaults/quickshell/shell.qml').read_text()
-        for ident, (key, action) in expected.items():
-            self.assertEqual(rows[ident]['default'], key)
-            self.assertEqual(rows[ident]['group'], 'Notifications')
-            self.assertFalse(rows[ident].get('locked', False))
-            line = next(l for l in lua.splitlines() if l.startswith('bind("' + ident + '"'))
-            self.assertIn('call blankweave notification ' + action + "'", line)
-            self.assertNotIn('locked', line)
-            self.assertIn('action === "' + action + '"', shell)
+        line = next(l for l in lua.splitlines() if l.startswith('bind("notification-dismiss"'))
+        self.assertIn("call blankweave notification dismiss'", line)
+        self.assertNotIn('locked', line)
+        self.assertIn('action === "dismiss"', (REPO / 'defaults/quickshell/shell.qml').read_text())
 
     def test_settings_shortcuts_binding(self):
         self.assertIn('slash', m.KEYS)
