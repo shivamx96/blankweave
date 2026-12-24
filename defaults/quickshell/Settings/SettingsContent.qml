@@ -560,7 +560,8 @@ Rectangle {
                                                     theme: root.theme
                                                     timeFormat: root.appearance && root.appearance.preferences ? root.appearance.preferences.resolvedTimeFormat : "24h"
                                                     setting: Object.assign({}, settingGroup.modelData, {file: settingGroup.modelData.file || root.page.file, store: settingGroup.modelData.store || root.page.store})
-                                                    backend: settingGroup.modelData.kind === "operations" ? (root.operations ? root.operations.provider(settingGroup.modelData.id) : null)
+                                                    backend: settingGroup.modelData.backend === "appearance" ? root.appearance
+                                                        : settingGroup.modelData.kind === "operations" ? (root.operations ? root.operations.provider(settingGroup.modelData.id) : null)
                                                         : settingGroup.modelData.kind === "system-info" ? root.system
                                                         : settingGroup.modelData.kind === "webapps" ? root.webapps
                                                         : settingGroup.modelData.kind === "wallpaper" ? root.wallpaper

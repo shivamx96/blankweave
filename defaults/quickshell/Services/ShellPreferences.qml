@@ -30,6 +30,7 @@ QtObject {
     property alias welcomeShown: preferences.welcomeShown
     property alias timeFormat: preferences.timeFormat
     property alias temperatureUnit: preferences.temperatureUnit
+    property alias shortcutLegend: preferences.shortcutLegend
 
     function formatTime(value, seconds) {
         return Formats.time(value, resolvedTimeFormat, sessionLocale, Boolean(seconds))
@@ -97,6 +98,8 @@ QtObject {
             property bool welcomeShown: false
             property string timeFormat: "auto"
             property string temperatureUnit: "auto"
+            // Holding Super shows the shortcut legend.
+            property bool shortcutLegend: true
             onTimeFormatChanged: {
                 const normalized = Formats.normalizeTime(timeFormat)
                 if (timeFormat !== normalized) timeFormat = normalized

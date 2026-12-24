@@ -570,7 +570,7 @@ The shell's floating surfaces are glass. `Components/GlassSurface.qml` is a
 shows through it via the layer rules in `windowrules.lua` (`blankweave-bar`
 with `blur_popups`, covering control panels and tooltips,
 `blankweave-launcher`, and one rule per toast namespace: OSD, low battery,
-welcome, the dictation transcript, and notifications). Glass adds no colour tokens: the tint is the palette's
+welcome, the dictation transcript, notifications, and the shortcut legend). Glass adds no colour tokens: the tint is the palette's
 surface colour, so its alpha is the theme's translucency, and an opaque
 palette such as high contrast is solid and drops the sheen. Those rules set
 `ignore_alpha`; a glass tint must stay above it, and anything meant to remain
@@ -945,6 +945,42 @@ re-tile the workspace, and floats Picture-in-Picture pinned in a corner
 without initial focus. The Lua option table is not validated, so a parser
 pass does not prove behaviour: when the live compositor may not be touched,
 record each new binding and rule as a manual check instead.
+
+Holding `Super` by itself shows the shortcut legend. The timing lives in the
+compositor (`hypr/legend.lua`), because only it sees keys. A `long_press`
+binding on bare `Super_L` and `Super_R` fires after the keyboard repeat delay
+only when nothing else was pressed in between, so a chord or a `Super`+drag
+cancels it, and it does not consume the key: applications still receive
+`Super`. Hyprland never runs a modifier's release binding after a chord or a
+drag, so hiding cannot be a binding; one `input.keyboard.key` listener sends
+`release` on the next key event while the legend is waiting or showing. That
+listener runs on every key event, so it must stay a flag test and never read
+which key it was called for. The repeat delay can be set as low as 100 ms,
+so a one-shot `hl.timer` tops the wait up to 600 ms; a one-shot timer is
+spent once it fires and each wait creates a new one. A mouse button
+is not a key event, so `non_consuming` bindings on the three drag gestures
+take the legend down when a drag starts under it, and the gestures still run;
+keep that list equal to the one in `keybindings.lua`. All of these bindings
+are fixed and stay out of the shortcut catalog, and `hyprland.lua` loads the file
+through `pcall` so a compositor without those hooks keeps its keys. The
+shell only answers the `legend(hold|release)` IPC method; the actions are not
+`show` and `hide` because `qs ipc call` takes a trailing `show` for its own
+subcommand and never makes the call.
+`Services/LegendState.qml` holds the state and is pure; `LegendService` adds
+the catalog and `hyprctl -j binds`, read at start and on each show, never
+polled. `Services/LegendModel.js` derives the sheet: every catalog action
+whose live binding includes Super, with the direction and workspace families
+folded into one row each while they stay uniform, and the pointer gestures.
+An action moved off Super or left unbound is omitted rather than shown with
+a key it lost. `Modules/LegendOverlay.qml` draws it centred on the display
+that was focused when it opened, with no keyboard focus and an empty input
+mask, so the chord or drag that follows reaches the desktop. It does not
+show while the launcher or a bar panel is open or when `shortcutLegend` is
+off in `shell.json` (Settings › Input & Accessibility), and a 60-second
+watchdog covers a `release` that never arrives, such as a configuration reload
+mid-hold. The binding semantics were confirmed on a live compositor with
+synthetic input; `tests/legend.sh` runs the Lua against stubs, so check them
+behaviourally again when a Hyprland upgrade touches bindings.
 
 `shell/screenshot.sh screen|region|window` owns captures. It writes the PNG
 under the Pictures directory's `Screenshots` folder first and only then
@@ -1864,8 +1900,8 @@ dismisses a grabbed popup whenever an overlay surface unmaps, so an overlay
 toast decides when to unmap through `Components/OverlayHold.qml`: it stays
 mapped, drawing nothing and taking no input, while any bar panel is open and
 unmaps only once the panel has closed. Every overlay toast uses it (the
-notification stack, the OSD, the low-battery warning, and the dictation
-transcript), and `tests/quickshell-style.sh` fails one that does not; a
+notification stack, the OSD, the low-battery warning, the dictation
+transcript, and the shortcut legend), and `tests/quickshell-style.sh` fails one that does not; a
 toast with buttons also empties its input mask while held. Restoring a row
 from the panel closes the panel, which would otherwise cover the card. Left and
 middle click run the notification's default or sole action and then close

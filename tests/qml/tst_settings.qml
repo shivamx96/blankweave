@@ -233,6 +233,16 @@ TestCase {
         }
     }
 
+    function test_shortcut_legend_search() {
+        for (const query of ["legend", "cheat sheet", "hold super", "shortcuts overlay"])
+            verify(Catalog.searchSettings(query).some(row => row.id === "shortcut-legend"), query)
+        // It sits with the shortcut editor, and "shortcuts" still finds the editor first.
+        const input = Catalog.pages.find(page => page.id === "input")
+        const rows = input.groups[0].rows.map(row => row.id)
+        compare(rows.indexOf("shortcut-legend"), rows.indexOf("shortcuts") + 1)
+        compare(Catalog.searchSettings("shortcuts")[0].id, "shortcuts")
+    }
+
     function test_cache_search_aliases() {
         for (const alias of ["cache", "disk space", "clean up", "paccache"])
             verify(Catalog.searchSettings(alias).some(row => row.id === "disk-usage"))

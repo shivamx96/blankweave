@@ -71,6 +71,16 @@ ShellRoot {
         model: Quickshell.screens
         delegate: OsdToast { modelData: modelData; theme: root.theme; feedback: root.osd; panels: root.panels }
     }
+    // Held Super: hypr/legend.lua decides when, this shows what.
+    property LegendService legend: LegendService {
+        enabled: root.preferences.shortcutLegend
+        blocked: launcherSession.open || root.panels.open
+        focusedScreenName: Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : (Quickshell.screens[0]?.name || "")
+    }
+    Variants {
+        model: Quickshell.screens
+        delegate: LegendOverlay { modelData: modelData; theme: root.theme; legend: root.legend; panels: root.panels }
+    }
     property ActiveWindow activeWindow: ActiveWindow { }
     property WirelessControls wireless: WirelessControls { wifi: root.wifi; bluetooth: root.bluetooth; connections: root.connections }
     property NetworkConnections connections: NetworkConnections { }
@@ -190,6 +200,9 @@ ShellRoot {
             else if (newest && action === "open") root.notifications.activate(newest.key)
             else if (newest && action === "dismiss") root.notifications.dismiss(newest.key)
         }
+
+        // hypr/legend.lua reports "hold" once Super has been held alone, then "release".
+        function legend(action: string): void { root.legend.request(action) }
 
         function welcome() { settingsWindow.visible = false; root.closeLauncher(); root.panels.dismiss(); root.welcome.reopen() }
 
