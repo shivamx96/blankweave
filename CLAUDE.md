@@ -627,8 +627,12 @@ because the slider is the feedback. Raising the volume unmutes.
 polling; the requested level shows immediately while the coalesced write and
 readback complete. `OsdToast` is a pointer-transparent, unfocused overlay at
 bottom centre whose 1.5-second lifetime restarts on each step. Only one
-transient toast shows at a time, in the order battery warning, dictation,
-OSD; a suppressed OSD intent is dropped, never replayed. Volume and
+transient toast shows at a time, in the order battery warning, welcome
+card, dictation, OSD; a suppressed OSD intent is dropped, never replayed.
+That order has one owner, `Services/LiveQueue.qml` on `ShellRoot`: each
+source reports whether it has something to show and asks `waits(kind)`
+whether anything ahead of it does. Add a transient toast by giving it a
+place in `order`, never by teaching the other toasts about it. Volume and
 brightness feedback is never a notification.
 
 Every bar panel opens and works from the keyboard. Widgets declare a stable
@@ -1882,6 +1886,30 @@ glyph when nothing resolves. The shell's Qt icon theme is not the desktop's,
 so an unchecked name draws Quickshell's missing-icon checkerboard. Volume, brightness, the
 battery warning, and dictation keep their own toasts and are not
 notifications.
+
+An activity is work in progress that a script or an agent posts with
+`blankweave activity`; it is a card in the same stack, held by the same
+centre, and not a notification. `shell/activity.py` turns a command line
+into one JSON request on the `activity` IPC method and keeps no state; the
+centre owns everything else and `Services/ActivityPolicy.js` holds the pure
+rules (ids, bounded one-line text, progress, timeouts, result wording). A
+running card never counts down. Dismissing it only hides it: the work stays
+listed under Running in the bar panel, an update never brings the card back,
+and the result does. A result is an ordinary card that leaves on time, waits
+for an absent user, and is archived. Every activity ends by itself: on
+`finish`, when the process named by `--pid` exits (one `tail --pid` per
+owned activity in `NotificationService`, nothing polled), or after its
+timeout without an update, which defaults to 15 minutes only when there is
+no owner. An ending without a result says "Stopped without reporting a
+result" and claims neither success nor failure. Under Do Not Disturb running
+work stays off screen and is not counted as waiting; its result waits like a
+notification. Activities live in memory, so a shell reload forgets the
+running ones, and a `finish` that names its title still shows a result.
+`blankweave activity run -- <command>` owns the activity with its own
+process, passes the command's output and exit status through, and must run
+the command unchanged when the shell is unreachable. `tests/activity.sh`
+covers the command line against a stub, `tests/notifications.sh` the real
+helper against the isolated shell.
 
 `Super+BackSpace` dismisses the newest card through the
 `notification(action)` IPC method; it is not `locked` and does nothing with

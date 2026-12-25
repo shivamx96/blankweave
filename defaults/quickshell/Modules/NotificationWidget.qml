@@ -16,6 +16,8 @@ WidgetFrame {
     readonly property bool paused: available && center.paused
     readonly property int waiting: available ? center.waitingCount : 0
     readonly property var archived: available ? center.history : []
+    // Work in progress posted through `blankweave activity`.
+    readonly property var running: available ? center.activities : []
 
     // Do Not Disturb is saved by the helper; the centre follows its file.
     // The panel covers the corner where the card returns, so it closes. This
@@ -38,7 +40,7 @@ WidgetFrame {
     rightClickHint: paused ? "resume notifications" : "pause notifications"
     tooltip: paused
         ? "Do not disturb · " + waiting + " waiting"
-        : archived.length + " recent notifications"
+        : archived.length + " recent notifications" + (running.length > 0 ? " · " + running.length + " running" : "")
 
     onPressed: button => {
         if (button === Qt.LeftButton) {
@@ -110,6 +112,26 @@ WidgetFrame {
         }
 
         ControlSectionLabel {
+            visible: root.running.length > 0
+            theme: root.theme
+            text: "Running"
+        }
+
+        // Still listed here after its card is dismissed, until it ends.
+        Repeater {
+            model: root.running
+            delegate: ApplicationListRow {
+                required property var modelData
+                objectName: "runningActivity:" + modelData.id
+                theme: root.theme
+                icon: "󰔟"
+                title: String(modelData.title)
+                subtitle: String(modelData.detail || "")
+                status: modelData.progress >= 0 ? modelData.progress + "%" : "Running"
+            }
+        }
+
+        ControlSectionLabel {
             theme: root.theme
             text: "Recent"
         }
@@ -145,7 +167,7 @@ WidgetFrame {
                 width: notificationList.width - 10
                 theme: root.theme
                 rowKey: String(modelData.key)
-                appName: String(modelData.appName || "Application")
+                appName: String(modelData.appName || (modelData.activity ? "Activity" : "Application"))
                 title: String(modelData.title || "Notification")
                 body: String(modelData.body || "").replace(/\s+/g, " ")
                 iconPath: String(root.center.iconSource(modelData))

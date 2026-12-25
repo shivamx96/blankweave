@@ -1,7 +1,9 @@
 #compdef blankweave
 # Public vocabulary is kept explicit for offline completion and scan tests.
-local commands='welcome version setup settings update rollback doctor theme webapp uninstall help'
+local commands='welcome version setup settings update rollback doctor theme webapp activity uninstall help'
 local flags='--help -h --version -V --non-interactive --list --check --dry-run --yes --to --reapply --allow-upgrade --full --normal --report --apply --purge-config'
+local activities='start update finish list run'
+local activity_flags='--id --detail --progress --pid --timeout --title --failed'
 local themes='list status set mode toggle sync lint'
 local webapps='list install remove sync'
 if (( CURRENT == 2 )); then
@@ -19,6 +21,12 @@ elif [[ $words[2] == theme ]]; then
     compadd -- ${(z)themes} --help -h
 elif [[ $words[2] == webapp ]]; then
     compadd -- ${(z)webapps} --help -h
+elif [[ $words[2] == activity && CURRENT -eq 3 ]]; then
+    compadd -- ${(z)activities} --help -h
+elif [[ $words[2] == activity && $words[3] == (update|finish) && CURRENT -eq 4 ]]; then
+    compadd -- ${(f)"$(blankweave activity list 2>/dev/null | jq -r '.[].id' 2>/dev/null)"}
+elif [[ $words[2] == activity ]]; then
+    compadd -- ${(z)activity_flags}
 elif [[ $words[2] == help ]]; then
     compadd -- ${(z)commands}
 else

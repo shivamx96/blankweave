@@ -41,11 +41,18 @@ ShellRoot {
     property WelcomeState welcome: WelcomeState {
         preferences: root.preferences
         busy: Hyprland.activeToplevel !== null
-        blocked: root.power.lowBattery.warningLevel > 0 || launcherSession.open || settingsWindow.visible || root.panels.open
+        blocked: root.live.waits("welcome") || launcherSession.open || settingsWindow.visible || root.panels.open
     }
     Variants {
         model: Quickshell.screens
         delegate: WelcomeToast { modelData: modelData; theme: root.theme; welcome: root.welcome }
+    }
+    // One transient toast at the bottom centre at a time; LiveQueue owns the order.
+    property LiveQueue live: LiveQueue {
+        battery: root.power.lowBattery.warningLevel > 0
+        welcome: root.welcome.visible
+        dictation: root.osd.panels.some(panel => panel.kind === "dictation")
+        osd: root.osd.open
     }
     property Voxtype voxtype: Voxtype { }
     property PowerService power: PowerService { }
@@ -53,7 +60,7 @@ ShellRoot {
     property OsdService osd: OsdService {
         audio: root.audio
         focusedScreenName: Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : (Quickshell.screens[0]?.name || "")
-        blocked: root.welcome.visible || root.power.lowBattery.warningLevel > 0 || root.osd.panels.some(p => p.kind === "dictation")
+        blocked: root.live.waits("osd")
     }
     property BrightnessRouter brightness: BrightnessRouter {
         osd: root.osd
@@ -142,7 +149,7 @@ ShellRoot {
             theme: root.theme
             voice: root.voxtype
             osd: root.osd
-            suppressed: root.welcome.visible || root.power.lowBattery.warningLevel > 0
+            suppressed: root.live.waits("dictation")
             panels: root.panels
         }
     }
@@ -175,6 +182,8 @@ ShellRoot {
 
         // Read by notification-settings.py for the Settings mute list.
         function notificationApps(): string { return JSON.stringify(root.notifications.apps) }
+        // `blankweave activity` posts work in progress; request and reply are JSON.
+        function activity(request: string): string { return JSON.stringify(root.notifications.activityRequest(request)) }
         function notification(action: string): void {
             const newest = root.notifications.popups[0]
             if (action === "clear") root.notifications.dismissAll()

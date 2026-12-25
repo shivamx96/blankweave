@@ -10,7 +10,7 @@ shell = (root/'defaults/quickshell/shell.qml').read_text()
 assert 'welcome-eligible' in shell
 assert 'function welcome()' in shell
 assert 'root.welcome.activity()' in shell
-assert 'blocked: root.welcome.visible || root.power.lowBattery.warningLevel > 0' in shell
+assert 'blocked: root.live.waits("welcome")' in shell and 'blocked: root.live.waits("osd")' in shell
 toast = (root/'defaults/quickshell/Modules/WelcomeToast.qml').read_text()
 assert 'WlrKeyboardFocus.OnDemand' in toast and 'WlrLayer.Top' in toast
 assert 'Hyprland.focusedMonitor.name' in toast

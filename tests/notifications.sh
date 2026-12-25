@@ -27,7 +27,7 @@ unset WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE
 shell=$XDG_DATA_HOME/blankweave/quickshell
 mkdir -p "$HOME" "$XDG_CONFIG_HOME" "$XDG_RUNTIME_DIR" "$shell/Services"
 chmod 700 "$XDG_RUNTIME_DIR"
-cp "$repository/defaults/quickshell/Services/"{NotificationService.qml,NotificationCenter.qml,NotificationPolicy.js} "$shell/Services/"
+cp "$repository/defaults/quickshell/Services/"{NotificationService.qml,NotificationCenter.qml,NotificationPolicy.js,ActivityPolicy.js} "$shell/Services/"
 cp "$repository/tests/quickshell/notifications.qml" "$shell/shell.qml"
 helper=$repository/defaults/shell/notification-settings.py
 send() { python3 "$repository/tests/fixtures/notify.py" send "$1"; }
@@ -117,6 +117,46 @@ follow .blocked '["Mail"]' 'the mute list is followed'
 send '{"app":"Mail","summary":"Muted","hints":{"urgency":["y",2]}}' > /dev/null
 expect .popups '["Backup failed","Held"]' 'a muted application stays off screen'
 [[ $(field '.history[0]') == '"Muted"' ]] || fail 'a muted notification is still archived'
+
+# Activities reach the same stack through the helper behind `blankweave
+# activity`, against this isolated shell and never the developer's.
+activity() { BLANKWEAVE_QUICKSHELL=$shell python3 "$repository/defaults/shell/activity.py" "$@"; }
+ipc dismissAll
+build=$(activity start 'Build "site" & more' --detail Compiling --progress 10)
+[[ $build == a1 ]] || fail "start printed '$build'"
+expect '.popups[0]' '"Build \"site\" & more"' 'an activity appears as a card, text intact'
+expect .body '"Compiling"' 'an activity shows its detail'
+activity update "$build" --detail Linking --progress 90
+expect .body '"Linking"' 'an update reaches the card'
+[[ $(activity list | jq -c '[.[] | {id, progress}]') == '[{"id":"a1","progress":90}]' ]] || fail "list: $(activity list)"
+ipc advance 600000
+expect .running '["Build \"site\" & more"]' 'running work does not expire'
+activity finish "$build" --detail '3 warnings'
+expect .body '"Finished · 3 warnings"' 'a result replaces the progress'
+expect .running '[]' 'finished work is no longer running'
+ipc advance 6000
+[[ $(field '.history[0]') == '"Build \"site\" & more"' ]] || fail 'a result is archived when it leaves'
+if activity update "$build" --progress 5 2> "$test_root/refused"; then fail 'an update to finished work succeeded'; fi
+grep -Fq 'no such activity' "$test_root/refused" || fail "refusal: $(< "$test_root/refused")"
+
+# run wraps one command, passes its output through, and returns its status.
+status=0
+output=$(activity run --title Tests -- sh -c 'echo ran; exit 3') || status=$?
+[[ $status == 3 && $output == ran ]] || fail "run returned $status with '$output'"
+expect '.popups[0]' '"Tests"' 'run reports under its title'
+expect .body '"Failed · Exit status 3"' 'run reports the exit status'
+ipc dismissAll
+
+# An owner that exits without finishing ends its activity.
+sleep 30 &
+owner=$!
+activity start Owned --id owned --pid "$owner" > /dev/null
+expect .running '["Owned"]' 'owned work is running'
+kill "$owner"
+wait "$owner" 2> /dev/null || true
+follow .running '[]' 'the activity ends with its owner'
+expect .body '"Stopped without reporting a result"' 'a lost activity says so'
+ipc dismissAll
 
 # The hand-over migration touches only Blankweave's own Dunst entry points, and
 # from an isolated HOME it never signals a process or the user manager.

@@ -3,6 +3,7 @@ import QtTest
 import "../../defaults/quickshell/Services"
 import "../../defaults/quickshell/Modules"
 import "../../defaults/quickshell/Components"
+import "../../defaults/quickshell/Services/ActivityPolicy.js" as Activity
 import "../../defaults/quickshell/Services/NotificationPolicy.js" as Policy
 
 // The centre is driven with plain objects: no server and no session bus.
@@ -63,7 +64,16 @@ Item {
         property int nextId: 0
         property var invoked: []
 
-        Component { id: centreComponent; NotificationCenter { ticking: false } }
+        Component {
+            id: centreComponent
+            NotificationCenter {
+                ticking: false
+                // The service watches an owning process; record what it was asked.
+                property var watched: []
+                function watchOwner(id, pid) { watched.push("watch:" + id + ":" + pid) }
+                function releaseOwner(id) { watched.push("release:" + id) }
+            }
+        }
         Component { id: holdComponent; OverlayHold { } }
         Component { id: panelComponent; QtObject { property bool open: false } }
         Component { id: sessionComponent; QtObject { property var panels: [] } }
@@ -278,6 +288,152 @@ Item {
             compare(Policy.icon(undefined), ""); compare(Policy.icon("firefox"), "firefox")
         }
 
+        function ask(request) { return centre.activityRequest(JSON.stringify(request)) }
+
+        function test_activity_card_stays_until_it_ends() {
+            const reply = ask({"action": "start", "title": "Build", "detail": "Compiling", "progress": 10})
+            verify(reply.ok); compare(reply.id, "a1")
+            compare(titles(), ["Build"])
+            const row = centre.popups[0]
+            compare(row.key, "aa1"); compare(row.body, "Compiling"); compare(row.progress, 10)
+            compare(row.state, "running"); compare(row.glyph, Activity.glyph("running")); compare(row.appName, "")
+            compare(centre.activities.map(item => item.title), ["Build"])
+            // Running work never counts down, however long it takes.
+            centre.advance(3600000)
+            compare(titles(), ["Build"])
+            verify(ask({"action": "update", "id": "a1", "detail": "Linking", "progress": 90}).ok)
+            compare(centre.popups.length, 1)
+            compare(centre.popups[0].body, "Linking"); compare(centre.popups[0].progress, 90)
+            compare(centre.popups[0].title, "Build")
+            verify(ask({"action": "finish", "id": "a1"}).ok)
+            compare(centre.activities, [])
+            compare(centre.popups[0].body, "Finished"); compare(centre.popups[0].progress, -1)
+            compare(centre.popups[0].state, "done"); compare(centre.popups[0].glyph, Activity.glyph("done"))
+            // The result is an ordinary card: it leaves on time and is archived.
+            centre.advance(5999); compare(titles(), ["Build"])
+            centre.advance(1); compare(titles(), [])
+            compare(archived(), ["Build"]); compare(centre.history[0].body, "Finished")
+            compare(centre.apps, [])
+        }
+
+        function test_dismissed_activity_keeps_running_and_reports_its_result() {
+            ask({"action": "start", "id": "deploy", "title": "Deploy"})
+            centre.dismiss("adeploy")
+            compare(titles(), []); compare(archived(), [])
+            compare(centre.activities.map(item => item.id), ["deploy"])
+            // An update is not a reason to interrupt again.
+            verify(ask({"action": "update", "id": "deploy", "progress": 50}).ok)
+            compare(titles(), []); compare(centre.activities[0].progress, 50)
+            verify(ask({"action": "finish", "id": "deploy", "failed": true, "detail": "Exit status 2"}).ok)
+            compare(titles(), ["Deploy"])
+            compare(centre.popups[0].body, "Failed · Exit status 2"); compare(centre.popups[0].state, "failed")
+            centre.activate("adeploy")
+            compare(titles(), []); compare(archived(), ["Deploy"])
+        }
+
+        function test_activity_owner_and_timeout() {
+            let time = 1000
+            centre.now = () => time
+            // Owned: no timeout unless one is asked for, and the owner is watched.
+            compare(ask({"action": "start", "id": "owned", "title": "Owned", "pid": 4242}).id, "owned")
+            compare(centre.watched, ["watch:owned:4242"])
+            compare(centre.activities[0].timeout, 0)
+            centre.sweepActivities(time + 86400000)
+            compare(centre.activities.length, 1)
+            centre.loseActivity("owned")
+            compare(centre.watched, ["watch:owned:4242", "release:owned"])
+            compare(centre.popups[0].body, "Stopped without reporting a result")
+            compare(centre.popups[0].state, "lost")
+            centre.loseActivity("owned"); compare(centre.popups.length, 1)
+            centre.dismissAll()
+            // Unowned: given up on after the default time without an update.
+            ask({"action": "start", "id": "quiet", "title": "Quiet"})
+            compare(centre.activities[0].timeout, Activity.DEFAULT_TIMEOUT)
+            time += (Activity.DEFAULT_TIMEOUT - 1) * 1000
+            centre.sweepActivities(time); compare(centre.activities.length, 1)
+            // An update is a sign of life and restarts the wait.
+            ask({"action": "update", "id": "quiet", "progress": 5})
+            time += (Activity.DEFAULT_TIMEOUT - 1) * 1000
+            centre.sweepActivities(time); compare(centre.activities.length, 1)
+            time += 1000
+            centre.sweepActivities(time)
+            compare(centre.activities, []); compare(centre.popups[0].state, "lost")
+            compare(Activity.timeout(0, 30), 30); compare(Activity.timeout(77, 30), 30)
+            compare(Activity.timeout(0, 9999999), Activity.MAX_TIMEOUT)
+            compare(Activity.owner(1), 0); compare(Activity.owner("12"), 12); compare(Activity.owner(-4), 0)
+            compare(Activity.owner(1.5), 0)
+        }
+
+        function test_activity_requests_are_validated() {
+            compare(centre.activityRequest("not json").error, "malformed request")
+            compare(centre.activityRequest("[1]").error, "malformed request")
+            compare(ask({"action": "erase"}).error, "unknown action")
+            compare(ask({"action": "start", "title": "  "}).error, "a title is required")
+            verify(!ask({"action": "start", "title": "x", "id": "no spaces"}).ok)
+            verify(!ask({"action": "start", "title": "x", "id": "-leading"}).ok)
+            compare(ask({"action": "update", "id": "ghost", "progress": 1}).error, "no such activity")
+            compare(ask({"action": "finish", "id": "ghost"}).error, "no such activity")
+            compare(titles(), [])
+            // An id is the caller's word and may spell a member every object has.
+            for (const name of ["constructor", "toString", "hasOwnProperty"]) {
+                compare(ask({"action": "update", "id": name, "progress": 1}).error, "no such activity")
+                compare(ask({"action": "finish", "id": name}).error, "no such activity")
+                centre.loseActivity(name)
+            }
+            compare(titles(), [])
+            compare(ask({"action": "start", "id": "constructor", "title": "Odd name", "pid": 77}).id, "constructor")
+            compare(centre.watched, ["watch:constructor:77"])
+            verify(ask({"action": "finish", "id": "constructor"}).ok)
+            compare(centre.popups[0].body, "Finished")
+            centre.dismissAll()
+            // Text is one bounded plain line; progress is clamped or unknown.
+            ask({"action": "start", "id": "t", "title": "Line\none <b>bold</b>" + "x".repeat(200), "detail": "a\tb", "progress": 250})
+            const row = centre.popups[0]
+            compare(row.title.length, 80); verify(row.title.startsWith("Line one <b>bold</b>")); verify(row.title.endsWith("…"))
+            compare(row.body, "a b"); compare(row.progress, 100)
+            ask({"action": "update", "id": "t", "progress": "soon", "title": ""})
+            compare(centre.popups[0].progress, -1); compare(centre.popups[0].title, row.title)
+            compare(Activity.progress(""), -1); compare(Activity.progress(0), 0); compare(Activity.progress(-3), -1)
+            compare(Activity.id("build:web.1_a-b"), "build:web.1_a-b"); compare(Activity.id("x".repeat(65)), "")
+            compare(ask({"action": "list"}).activities.map(item => item.id), ["t"])
+        }
+
+        function test_activity_restart_limit_and_late_result() {
+            ask({"action": "start", "id": "sync", "title": "Sync", "pid": 500})
+            ask({"action": "start", "id": "sync", "title": "Sync again", "progress": 1})
+            // The same id is the same card, and the old owner is let go.
+            compare(titles(), ["Sync again"]); compare(centre.activities.length, 1)
+            compare(centre.watched, ["watch:sync:500", "release:sync"])
+            centre.activityLimit = 2
+            verify(ask({"action": "start", "title": "Second"}).ok)
+            compare(ask({"action": "start", "title": "Third"}).error, "too many activities are running")
+            verify(ask({"action": "start", "id": "sync", "title": "Sync once more"}).ok)
+            verify(ask({"action": "finish", "id": "sync"}).ok)
+            verify(ask({"action": "start", "title": "Third"}).ok)
+            centre.dismissAll()
+            // Work begun before a reload still reports, if its result names it.
+            verify(ask({"action": "finish", "id": "old", "title": "Old build", "failed": true}).ok)
+            compare(centre.popups[0].title, "Old build"); compare(centre.popups[0].body, "Failed")
+        }
+
+        function test_activity_under_do_not_disturb() {
+            centre.paused = true
+            ask({"action": "start", "id": "quiet", "title": "Quiet build"})
+            // Progress is not worth an interruption, and is not something waiting.
+            compare(titles(), []); compare(centre.waitingCount, 0)
+            compare(centre.activities.length, 1)
+            ask({"action": "finish", "id": "quiet"})
+            compare(titles(), []); compare(centre.waitingCount, 1)
+            centre.paused = false
+            compare(titles(), ["Quiet build"]); compare(centre.popups[0].body, "Finished")
+            ask({"action": "start", "id": "loud", "title": "Loud build"})
+            compare(titles(), ["Loud build", "Quiet build"])
+            centre.paused = true
+            compare(titles(), [])
+            centre.paused = false
+            compare(titles(), ["Loud build", "Quiet build"])
+        }
+
         property var cardRow: ({"key": "n1", "appName": "Mail", "title": "Subject", "body": "Body", "icon": "",
             "urgency": "critical", "transient": false, "progress": 40, "activation": "default",
             "actions": [{"identifier": "later", "text": "Later"}], "live": true})
@@ -295,6 +451,11 @@ Item {
             verify(later !== null)
             mouseClick(later)
             compare(card.events, ["activated", "activated", "dismissed", "action:later"])
+            compare(findChild(card, "notificationCardGlyph").text, "󰂚")
+            cardRow = Object.assign({}, cardRow, {"urgency": "normal", "glyph": Activity.glyph("failed"), "state": "failed"})
+            // A failed activity says so with its own glyph, in the fault colour.
+            compare(findChild(card, "notificationCardGlyph").text, "󰅖")
+            compare(findChild(card, "notificationCardGlyph").color, theme.critical)
             cardRow = Object.assign({}, cardRow, {"urgency": "low", "progress": -1, "actions": []})
             verify(!findChild(card, "notificationCardProgress").visible)
             compare(card.border.color, theme.outline)
