@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Hyprland
+import "../Services/Workspaces.js" as Workspaces
 
 Item {
     id: root
@@ -46,20 +47,8 @@ Item {
 
     function activateWorkspace(workspaceId, showingHere) {
         // Hovering the bar has already focused its monitor, so "current
-        // monitor" is the one this bar belongs to. Mirrors summon_workspace
-        // in keybindings.lua.
-        let request
-        if (showingHere && root.monitorCount > 1) {
-            request = Hyprland.usingLua
-                ? "hl.dsp.workspace.move({ monitor = \"+1\" })"
-                : "movecurrentworkspacetomonitor +1"
-        }
-        else {
-            request = Hyprland.usingLua
-                ? "hl.dsp.focus({ workspace = " + workspaceId + ", on_current_monitor = true })"
-                : "focusworkspaceoncurrentmonitor " + workspaceId
-        }
-        Hyprland.dispatch(request)
+        // monitor" is the one this bar belongs to.
+        Hyprland.dispatch(Workspaces.summon(workspaceId, showingHere, root.monitorCount, Hyprland.usingLua))
     }
 
     implicitWidth: row.implicitWidth

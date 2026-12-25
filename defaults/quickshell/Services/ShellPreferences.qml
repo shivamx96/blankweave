@@ -118,6 +118,8 @@ QtObject {
                 // Shared by every screen so the shell keeps one consistent
                 // edge and visibility policy across the desktop.
                 property string position: "top"
+                // "islands", or "frame" for the margin without a bar.
+                property string style: "islands"
                 property string visibilityMode: "always"
                 property string leftOrder: ""
                 property string centerOrder: ""

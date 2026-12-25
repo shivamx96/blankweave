@@ -37,6 +37,14 @@ WidgetFrame {
     iconOnly: true
     active: notificationPanel.open
     attention: waiting > 0
+    live: {
+        if (waiting > 0) return {"kind": "waiting", "text": waiting + (waiting === 1 ? " notification waiting" : " notifications waiting")}
+        const latest = running.length ? running[running.length - 1] : null
+        if (!latest) return null
+        const percent = latest.progress >= 0 ? " " + Math.round(latest.progress) + "%" : ""
+        const others = running.length > 1 ? " +" + (running.length - 1) : ""
+        return {"kind": "activity", "text": latest.title, "suffix": percent + others, "progress": latest.progress >= 0 ? latest.progress / 100 : -1}
+    }
     rightClickHint: paused ? "resume notifications" : "pause notifications"
     tooltip: paused
         ? "Do not disturb · " + waiting + " waiting"

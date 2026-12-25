@@ -16,6 +16,7 @@ ShellRoot {
         property bool shortcutLegend: true
         property QtObject bar: QtObject {
             property string position: "top"
+            property string style: "islands"
             property string visibilityMode: "always"
         }
     }
@@ -47,6 +48,11 @@ ShellRoot {
                     test.check(backend.selection("theme") === 1, "External theme change not reflected")
                     backend.apply("bar-position", 1)
                     test.check(test.preferences.bar.position === "bottom", "Bar did not use shared preferences")
+                    test.check(backend.selection("bar-style") === 0, "The bar style did not read as islands")
+                    backend.apply("bar-style", 1)
+                    test.check(test.preferences.bar.style === "frame" && backend.selection("bar-style") === 1, "The frame was not selected")
+                    backend.apply("bar-style", 0)
+                    test.check(test.preferences.bar.style === "islands", "The islands were not restored")
                     backend.apply("bar-visibility", 2)
                     test.check(test.preferences.bar.visibilityMode === "auto-hide", "Visibility mapping failed")
                     test.check(backend.selection("shortcut-legend") === 0, "The legend preference did not read as on")

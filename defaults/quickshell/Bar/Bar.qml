@@ -4,9 +4,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import "../Components"
-import "../Components/BarHitGeometry.js" as HitGeometry
 import "../Modules"
-import "../Services/BarWidgets.js" as Widgets
 
 PanelWindow {
     id: root
@@ -26,6 +24,12 @@ PanelWindow {
     readonly property var preferences: root.shell.preferences.bar
     readonly property string position: String(preferences.position) === "bottom" ? "bottom" : "top"
     readonly property bool atBottom: position === "bottom"
+    // The frame replaces the islands with the screen's own margin; everything
+    // about the surface, its visibility, and its panels stays the same.
+    readonly property bool framed: String(preferences.style) === "frame"
+    readonly property var leftSpan: layout.item ? layout.item.leftSpan : ({"x": 0, "width": 0})
+    readonly property var centerSpan: layout.item ? layout.item.centerSpan : ({"x": 0, "width": 0})
+    readonly property var rightSpan: layout.item ? layout.item.rightSpan : ({"x": 0, "width": 0})
     readonly property string visibilityMode: {
         const requested = String(preferences.visibilityMode)
         return requested === "auto-hide" || requested === "fullscreen"
@@ -36,6 +40,11 @@ PanelWindow {
     readonly property bool fullscreenHere: Boolean(hyprlandMonitor
         && hyprlandMonitor.activeWorkspace
         && hyprlandMonitor.activeWorkspace.hasFullscreen)
+    // A workspace with windows, floating ones included, is a working view.
+    readonly property bool occupied: Boolean(hyprlandMonitor
+        && hyprlandMonitor.activeWorkspace
+        && hyprlandMonitor.activeWorkspace.toplevels
+        && hyprlandMonitor.activeWorkspace.toplevels.values.length > 0)
     readonly property bool concealable: visibilityMode === "auto-hide"
         || (visibilityMode === "fullscreen" && fullscreenHere)
     readonly property bool popupHeld: visibilityHolds.length > 0
@@ -44,19 +53,21 @@ PanelWindow {
     // Distance from a widget's edge to the screen edge, across the island
     // padding and inset. WidgetFrame reaches it through BarHitGeometry; widgets
     // with their own mouse handling extend their hit areas by it instead.
-    readonly property int edgeReach: theme.barInset + Math.ceil((theme.barHeight - theme.widgetHeight) / 2)
+    readonly property int edgeReach: framed ? Math.ceil((theme.frameHeight - theme.widgetHeight) / 2)
+        : theme.barInset + Math.ceil((theme.barHeight - theme.widgetHeight) / 2)
 
     screen: modelData
     color: "transparent"
     // The surface spans the edge band: the inset gap plus the islands in it.
-    implicitHeight: theme.barInset + theme.barHeight
+    // The frame's margin reaches the edge itself.
+    implicitHeight: framed ? theme.frameHeight : theme.barInset + theme.barHeight
     exclusiveZone: visibilityMode === "auto-hide"
         || (visibilityMode === "fullscreen" && fullscreenHere)
         ? 0
         : implicitHeight
-    // Input is the edge strip plus each island's column of the band, from the
-    // screen edge to the island's far side, so the gaps between islands pass
-    // clicks through while the edge above an island still reaches its widgets
+    // Input is the edge strip plus each group's column of the band, from the
+    // screen edge to the group's far side, so the gaps between them pass
+    // clicks through while the edge above a group still reaches its widgets
     // (see BarHitGeometry). The columns share barInput's vertical extent,
     // which follows the slide.
     mask: Region {
@@ -65,9 +76,9 @@ PanelWindow {
         width: root.width
         height: root.revealThickness
 
-        Region { x: leftGlass.x; y: barInput.y; width: leftGlass.width; height: barInput.height }
-        Region { x: centerGlass.x; y: barInput.y; width: centerGlass.width; height: barInput.height }
-        Region { x: rightGlass.x; y: barInput.y; width: rightGlass.width; height: barInput.height }
+        Region { x: root.leftSpan.x; y: barInput.y; width: root.leftSpan.width; height: barInput.height }
+        Region { x: root.centerSpan.x; y: barInput.y; width: root.centerSpan.width; height: barInput.height }
+        Region { x: root.rightSpan.x; y: barInput.y; width: root.rightSpan.width; height: barInput.height }
     }
     surfaceFormat.opaque: false
 
@@ -111,7 +122,7 @@ PanelWindow {
     onConcealableChanged: scheduleConceal()
 
     function hitBounds(target) {
-        return HitGeometry.bounds(barContent, target, root.atBottom)
+        return layout.item ? layout.item.hitBounds(target) : Qt.rect(0, 0, target.width, target.height)
     }
 
     function run(command) {
@@ -172,6 +183,7 @@ PanelWindow {
 
     Item {
         id: barContent
+        objectName: "barContent"
 
         x: 0
         y: root.barShown
@@ -191,32 +203,15 @@ PanelWindow {
             }
         }
 
-        // Islands sit in the band at the inset from the screen edge; the band's
-        // other side borders the desktop. Each is drawn behind its section.
-        readonly property real islandY: root.atBottom ? 0 : root.theme.barInset
-
-        BarIsland {
-            id: leftGlass
-            surfaceTheme: root.theme
-            y: barContent.islandY
-            contentX: leftIsland.x
-            contentWidth: leftIsland.width
+        Loader {
+            id: layout
+            anchors.fill: parent
+            // Wait for the saved style, so the other one never flashes at sign-in.
+            active: root.shell.preferences.ready
+            sourceComponent: root.framed ? frameLayout : islandsLayout
         }
-        BarIsland {
-            id: centerGlass
-            surfaceTheme: root.theme
-            y: barContent.islandY
-            z: 1
-            contentX: centerIsland.x + centerIsland.contentLeft
-            contentWidth: Math.max(0, centerIsland.contentRight - centerIsland.contentLeft)
-        }
-        BarIsland {
-            id: rightGlass
-            surfaceTheme: root.theme
-            y: barContent.islandY
-            contentX: rightIsland.x
-            contentWidth: rightIsland.width
-        }
+        Component { id: islandsLayout; IslandsLayout { bar: root; theme: root.theme } }
+        Component { id: frameLayout; FrameLayout { bar: root; theme: root.theme } }
 
         Timer {
             id: tooltipTimer
@@ -225,33 +220,6 @@ PanelWindow {
                 root.tooltipTarget = root.pendingTooltipTarget
                 root.tooltipText = root.pendingTooltipText
             }
-        }
-
-        WidgetSection {
-            id: leftIsland
-            bar: root; theme: root.theme; group: "left"
-            anchors.left: parent.left; anchors.leftMargin: root.theme.barInset + root.theme.islandPadding
-            y: barContent.islandY
-        }
-        ClockCenteredLayout {
-            id: centerIsland
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: barContent.islandY; z: 2
-            clockVisible: centerClock.visibleIds.includes("clock")
-            weatherFirst: Widgets.order("center", root.preferences.centerOrder)[0] === "weather"
-            clockContent: WidgetSection {
-                id: centerClock
-                bar: root; theme: root.theme; group: "center"; included: ["clock"]
-            }
-            weatherContent: WidgetSection {
-                bar: root; theme: root.theme; group: "center"; included: ["weather"]
-            }
-        }
-        WidgetSection {
-            id: rightIsland
-            bar: root; theme: root.theme; group: "right"
-            anchors.right: parent.right; anchors.rightMargin: root.theme.barInset + root.theme.islandPadding
-            y: barContent.islandY
         }
     }
 

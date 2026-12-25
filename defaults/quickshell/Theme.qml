@@ -175,6 +175,9 @@ QtObject {
     // barInset their distance from the screen edges, and barRadius their
     // corners (clamped to a pill). Panels and tooltips float popupGap away.
     readonly property int barHeight: designValue("sizes", "barHeight", 40)
+    // The frame's margin carries bare text on the canvas, so it is only as
+    // tall as a widget needs.
+    readonly property int frameHeight: widgetHeight + spacing("xs")
     readonly property int barInset: spacing("barInset")
     readonly property int islandPadding: spacing("islandPadding")
     readonly property int popupGap: spacing("popupGap")

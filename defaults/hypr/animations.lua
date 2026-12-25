@@ -20,6 +20,7 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 2.5, bezier = "easeO
 -- These surfaces own their transitions in QML, including popups on the bar.
 -- Exact namespace matches keep unrelated layer clients unaffected.
 hl.layer_rule({ match = { namespace = "^blankweave-bar$" }, no_anim = true })
+hl.layer_rule({ match = { namespace = "^blankweave-canvas$" }, no_anim = true })
 hl.layer_rule({ match = { namespace = "^blankweave-launcher$" }, no_anim = true })
 hl.layer_rule({ match = { namespace = "^blankweave-legend$" }, no_anim = true })
 hl.layer_rule({ match = { namespace = "^blankweave-low-battery$" }, no_anim = true })

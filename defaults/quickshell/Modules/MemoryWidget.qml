@@ -63,6 +63,7 @@ WidgetFrame {
     label: String(status.text ?? "—") + "%"
     active: memoryPanel.open
     attention: Number(status.usage || 0) >= 90 || Number(status.pressure10 || 0) >= 10
+    live: attention ? {"kind": "resource", "text": Number(status.usage || 0) >= 90 ? "Memory " + Math.round(Number(status.usage)) + "%" : "Memory pressure"} : null
     tooltip: String(status.tooltip || "Memory information unavailable") + "\nClick for live details"
 
     SharedPoller {

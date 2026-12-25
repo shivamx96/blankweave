@@ -82,6 +82,13 @@ ShellRoot {
         delegate: LegendOverlay { modelData: modelData; theme: root.theme; legend: root.legend; panels: root.panels }
     }
     property ActiveWindow activeWindow: ActiveWindow { }
+    // The frame style: window positions for its miniatures, and its background.
+    readonly property bool framed: preferences.ready && preferences.bar.style === "frame"
+    property WindowMap windowMap: WindowMap { enabled: root.framed }
+    Variants {
+        model: root.framed ? Quickshell.screens : []
+        delegate: FrameCanvas { theme: root.theme }
+    }
     property WirelessControls wireless: WirelessControls { wifi: root.wifi; bluetooth: root.bluetooth; connections: root.connections }
     property NetworkConnections connections: NetworkConnections { }
     property NetworkWifi wifi: NetworkWifi { }

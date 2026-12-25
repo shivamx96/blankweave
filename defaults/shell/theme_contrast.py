@@ -53,6 +53,8 @@ def checks(state):
     yield "bar divider center/barSurface", ratio(rgba(c["outlineStrong"]), surfaces["barSurface"]), 3
     for token in ("textMuted", "accentBright"):
         yield f"tab badge canvas/{token}", ratio(canvas, rgba(c[token])), 4.5
+    # The frame's live slot draws its warning mark on a raised pill.
+    yield "frame warning mark/surfaceRaised", ratio(rgba(c["warning"]), surfaces["surfaceRaised"]), 3
     # Sliders and inactive rectangular row marks sit on surface or panelSurface.
     # 1.17 is the tightest two-decimal floor shared by bundled accent fills
     # (Moss light: 1.175957); surface contrast remains at least 3:1.

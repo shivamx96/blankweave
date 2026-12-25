@@ -60,6 +60,7 @@ QtObject {
         if (id === "temperature-unit") return ["Automatic (locale)", "Celsius", "Fahrenheit"]
         if (id === "theme") return themes.map(row => row.name + (row.invalid ? " — " + row.reason : ""))
         if (id === "mode") return ["Dark", "Light"]
+        if (id === "bar-style") return ["Islands", "Frame"]
         if (id === "bar-position") return ["Top", "Bottom"]
         if (id === "shortcut-legend") return ["On", "Off"]
         if (id === "bar-visibility") return ["Always visible", "Hide in fullscreen", "Auto-hide"]
@@ -71,6 +72,7 @@ QtObject {
         if (id === "temperature-unit") return ["auto", "celsius", "fahrenheit"].indexOf(preferences.temperatureUnit)
         if (id === "theme") return themes.findIndex(row => row.id === theme.themeId)
         if (id === "mode") return theme.mode === "light" ? 1 : 0
+        if (id === "bar-style") return preferences.bar.style === "frame" ? 1 : 0
         if (id === "bar-position") return preferences.bar.position === "bottom" ? 1 : 0
         if (id === "shortcut-legend") return preferences.shortcutLegend ? 0 : 1
         if (id === "bar-visibility") return ["always", "fullscreen", "auto-hide"].indexOf(preferences.bar.visibilityMode)
@@ -85,6 +87,7 @@ QtObject {
         syncMessage = ""
         if (id === "time-format") preferences.timeFormat = ["auto", "12h", "24h"][index]
         else if (id === "temperature-unit") preferences.temperatureUnit = ["auto", "celsius", "fahrenheit"][index]
+        else if (id === "bar-style") preferences.bar.style = ["islands", "frame"][index]
         else if (id === "bar-position") preferences.bar.position = ["top", "bottom"][index]
         else if (id === "shortcut-legend") preferences.shortcutLegend = index === 0
         else if (id === "bar-visibility") preferences.bar.visibilityMode = ["always", "fullscreen", "auto-hide"][index]

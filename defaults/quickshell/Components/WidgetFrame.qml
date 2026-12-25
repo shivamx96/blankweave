@@ -42,6 +42,9 @@ Item {
     }
     property bool active: false
     property bool attention: false
+    // What the frame's live slot says for this widget while it has something to
+    // report: {kind, text, progress}, or null. FrameModel.js owns the kinds.
+    property var live: null
     property bool iconOnly: false
     property int labelWeight: Font.Medium
     property int labelWidth: 0

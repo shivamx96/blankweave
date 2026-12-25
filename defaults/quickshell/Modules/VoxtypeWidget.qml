@@ -20,6 +20,8 @@ WidgetFrame {
     iconOnly: true
     active: dictationPanel.open || transcribing
     attention: recording || (voice.featureEnabled && !voice.available)
+    live: recording ? {"kind": "recording", "text": "Recording"}
+        : attention ? {"kind": "service", "text": "Dictation unavailable"} : null
     foreground: recording
         ? theme.critical
         : (transcribing ? theme.warning : (dictationPanel.open ? theme.accentBright : theme.text))

@@ -103,6 +103,7 @@ WidgetFrame {
     label: String(status.text ?? "—") + (root.usageAvailable ? "%" : "")
     active: gpuPanel.open
     attention: Number(status.temperature || 0) >= 85
+    live: attention ? {"kind": "resource", "text": "GPU " + Math.round(Number(status.temperature)) + " °C"} : null
     tooltip: String(status.tooltip || "GPU telemetry unavailable") + "\nClick for live details"
 
     SharedPoller {

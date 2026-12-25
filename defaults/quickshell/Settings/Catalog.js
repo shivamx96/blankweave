@@ -13,6 +13,7 @@ var pages = [
             { id: "temperature-unit", file: "~/.config/blankweave/shell.json", aliases: ["weather", "temperature", "celsius", "fahrenheit", "units", "locale"], title: "Temperature unit", description: "Choose weather temperature units.", kind: "choice", live: true }
         ] },
         { title: "Desktop bar", rows: [
+            { id: "bar-style", file: "~/.config/blankweave/shell.json", aliases: ["bar", "style", "islands", "frame", "margin", "minimal", "minimap", "hide wallpaper"], title: "Style", description: "Islands keep every control in view. Frame keeps only your workspace, the time, and what needs you.", kind: "choice", live: true },
             { id: "bar-position", file: "~/.config/blankweave/shell.json", aliases: ["bar", "panel", "position", "top", "bottom", "screen", "edge"], title: "Position", description: "Choose the screen edge on every display.", kind: "choice", live: true },
             { id: "bar-visibility", file: "~/.config/blankweave/shell.json", aliases: ["bar", "panel", "visibility", "always", "visible", "hide", "fullscreen", "auto"], title: "Visibility", description: "Keep the bar visible, hide in fullscreen, or reveal at the edge.", kind: "choice", live: true },
             { id: "widgets", file: "~/.config/blankweave/shell.json", aliases: ["widgets", "order", "bar", "panel", "clock", "tray", "battery", "weather"], title: "Widgets & order", description: "Choose what appears in your bar.", kind: "widgets", live: true }
