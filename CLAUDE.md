@@ -547,8 +547,12 @@ selected edge, separate from the painted bar. The input region follows the slide
 animation while the painted bar moves completely offscreen and fades with its
 visible height, preventing its accent border from lingering at the edge. Reveal
 eases out and concealment eases in. An open control popup holds the bar visible
-until it closes. A bar on a fullscreen workspace uses the overlay layer so the
-always-visible policy and both reveal strips remain above the fullscreen client.
+until it closes. The bar is always on the overlay layer, so the
+always-visible policy and both reveal strips remain above a fullscreen client.
+Never switch the layer on demand: the change waits for the surface's next
+frame, which Hyprland withholds from a `top` layer under a fullscreen client.
+Hover that holds the bar out is read from the content as well as the strip,
+because a widget sliding under the pointer takes it from the strip.
 
 The bar has two styles, `bar.style` in `shell.json` (`islands`, the default, or
 `frame`). `Bar.qml` owns the surface, visibility, input mask, holds, and tooltip
@@ -564,6 +568,9 @@ panel is open, and what the slot shows is frozen meanwhile so nothing moves. A
 widget reports to the slot through `WidgetFrame.live` (`{kind, text}`), and
 `Services/FrameModel.js` owns the kinds, their order, and their level; a widget
 that sets `attention` must set `live` too, and a stale reading never counts.
+A running activity has no card in the frame, because the slot shows it; its
+result still gets one. Pinned windows follow every workspace, so they are
+neither work nor part of the miniature (`FrameModel.occupied`).
 The low-battery warning, OSD, dictation transcript, and notification cards keep
 their own toasts in both styles. `Services/WindowMap.qml`, one instance on
 `ShellRoot`, refreshes window positions once per burst of compositor events and

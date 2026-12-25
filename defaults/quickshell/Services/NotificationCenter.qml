@@ -43,6 +43,9 @@ QtObject {
     // The running ones, oldest first, as primitive rows for views and `list`.
     property var activities: []
     property int activityLimit: 8
+    // The frame's live slot already shows running work, so it gets no card;
+    // its result still does.
+    property bool activitiesElsewhere: false
     property int activitySequence: 0
     // Replaced by tests that step time by hand.
     property var now: () => Date.now()
@@ -62,6 +65,7 @@ QtObject {
     }
 
     onPausedChanged: refresh()
+    onActivitiesElsewhereChanged: refresh()
     onBlockedChanged: refresh()
 
     function snapshot(key, notification) {
@@ -167,7 +171,7 @@ QtObject {
             const entry = entries[key]
             // Progress is not worth an interruption: while paused, running
             // work stays off screen and only its result waits.
-            if (paused && entry.row.state === "running") continue
+            if ((paused || activitiesElsewhere) && entry.row.state === "running") continue
             if ((entry.notification || entry.activity) && Policy.held(paused, entry.row.urgency)) waiting += 1
             else if (shown.length < limit) shown.push(entry.row)
             else waiting += 1

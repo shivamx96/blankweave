@@ -35,6 +35,16 @@ TestCase {
             compare(Frame.row("a", 1, data), null)
     }
 
+    function test_pinned_windows_are_not_work() {
+        const pinned = { lastIpcObject: { pinned: true } }
+        compare(Frame.occupied(null), false)
+        compare(Frame.occupied({ toplevels: { values: [pinned] } }), false)
+        compare(Frame.occupied({ toplevels: { values: [pinned, { lastIpcObject: { pinned: false } }] } }), true)
+        // Not described yet: a window that just opened counts.
+        compare(Frame.occupied({ toplevels: { values: [{ lastIpcObject: {} }] } }), true)
+        compare(Frame.row("a", 1, { at: [1, 2], size: [5, 5], pinned: true }), null)
+    }
+
     function test_miniature() {
         const map = Frame.miniature([window("f", 1400, 200, 400, 400, true), window("l", 1000, 0, 800, 800), window("r", 1800, 0, 800, 800)], screen, 16, 120)
         compare(map.width, 32)

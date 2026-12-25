@@ -56,11 +56,11 @@ import sys
 active = int(sys.argv[1])
 
 
-def client(address, workspace, x, y, width, height, floating=False):
+def client(address, workspace, x, y, width, height, floating=False, pinned=False):
     return {'address': address, 'mapped': True, 'hidden': False, 'at': [x, y], 'size': [width, height],
             'workspace': {'id': workspace, 'name': str(workspace)}, 'floating': floating, 'monitor': 0,
             'class': 'fixture', 'title': address, 'initialClass': 'fixture', 'initialTitle': '', 'pid': 1,
-            'xwayland': False, 'pinned': False, 'fullscreen': 0, 'focusHistoryID': 0}
+            'xwayland': False, 'pinned': pinned, 'fullscreen': 0, 'focusHistoryID': 0}
 
 
 def workspace(number, windows):
@@ -69,13 +69,15 @@ def workspace(number, windows):
 
 
 clients = [client('0xa1', 1, 4, 38, 950, 858), client('0xa2', 1, 962, 38, 634, 858),
-           client('0xa3', 1, 500, 300, 300, 200, True), client('0xb1', 3, 4, 38, 1592, 858)]
+           client('0xa3', 1, 500, 300, 300, 200, True), client('0xb1', 3, 4, 38, 1592, 858),
+           # A pinned overlay is on whichever workspace shows.
+           client('0xc1', active, 1500, 400, 72, 120, True, True)]
 print(json.dumps({
     'monitors': [{'id': 0, 'name': 'TEST-1', 'description': 'Fixture', 'make': '', 'model': '', 'serial': '',
                   'width': 1600, 'height': 900, 'refreshRate': 60, 'x': 0, 'y': 0, 'scale': 1, 'transform': 0,
                   'activeWorkspace': {'id': active, 'name': str(active)}, 'specialWorkspace': {'id': 0, 'name': ''},
                   'reserved': [0, 34, 0, 0], 'focused': True, 'dpmsStatus': True, 'vrr': False}],
-    'workspaces': [workspace(1, 3), workspace(3, 1)] + ([workspace(2, 0)] if active == 2 else []),
+    'workspaces': [workspace(1, 3), workspace(3, 1)] + ([workspace(2, 1)] if active == 2 else []),
     'clients': clients, 'activewindow': clients[0], 'status': {'configProvider': 'lua'}}))
 PY
     mv "$scratch/next.json" "$scratch/state.json"
@@ -109,7 +111,7 @@ expect '.leftEnd < 400 and .rightEnd == .width' 'the groups do not leave the mid
 
 # Work in progress, then things that matter more, one at a time.
 ipc activity '{"action":"start","id":"build","title":"Build","progress":62}' > /dev/null
-expect '.live == "Build" and .level == "accent" and .pill == 1 and .controls == 0' 'an activity is not shown'
+expect '.live == "Build" and .level == "accent" and .pill == 1 and .controls == 0 and .cards == 0' 'an activity is not shown'
 ipc poll MemoryWidget:statusPoller '{"text":"95","usage":95,"tooltip":"Memory: 95%"}'
 expect '.live == "Memory 95%" and .level == "critical"' 'a fault does not outrank an activity'
 ipc mic recording
@@ -138,7 +140,7 @@ expect '.panel == "notifications" and .controls == 1' 'the slot did not open its
 ipc panel notifications
 expect '.panel == "" and .controls == 0' 'the panel did not close'
 ipc activity '{"action":"finish","id":"build"}' > /dev/null
-expect "$quiet" 'the slot did not empty'
+expect "$quiet and .cards == 1" 'the result was not shown or the slot did not empty'
 
 # An empty workspace shows the wallpaper, so the margin turns to glass.
 compositor 2
@@ -148,8 +150,19 @@ echo 'workspacev2>>1,1' >&9
 expect '.occupied and .windows == 3 and .margin == "canvas"' 'the working view did not come back'
 
 # Auto-hide reserves nothing, and the islands return whole.
+ipc point 500 5000
 ipc visibility auto-hide
-expect '.zone == 0' 'auto-hide still reserves the margin'
+expect '.zone == 0 and (.shown | not)' 'auto-hide still reserves the margin'
+# A pointer resting on the edge holds the bar out, also once a widget has slid
+# under it; the bar must not conceal and return while nothing moves.
+ipc point 1450 0
+expect '.shown and .controls == 1' 'the edge did not reveal the bar'
+for _ in $(seq 1 15); do
+    sleep 0.1
+    ipc dump | jq -e .shown > /dev/null || { echo 'Frame: the bar left a resting pointer' >&2; exit 1; }
+done
+# Leaving cannot be checked: a test pointer has no leave event.
+ipc point 500 5000
 ipc visibility always
 ipc style islands
 expect '(.framed | not) and .height == 48 and .zone == 48 and .controls == -1' 'the islands did not return'
@@ -173,6 +186,7 @@ shell = root / 'defaults/quickshell'
 canvas = (shell / 'Bar/FrameCanvas.qml').read_text()
 assert 'WlrLayershell.layer: WlrLayer.Bottom' in canvas and 'mask: Region { }' in canvas
 assert 'ExclusionMode.Ignore' in canvas and 'WlrKeyboardFocus.None' in canvas
+assert 'WlrLayershell.layer: WlrLayer.Overlay' in (shell / 'Bar/Bar.qml').read_text(), 'the bar must not switch layers'
 entry = (shell / 'shell.qml').read_text()
 assert 'model: root.framed ? Quickshell.screens : []' in entry
 assert entry.count('WindowMap {') == 1 and 'WindowMap { enabled: root.framed }' in entry

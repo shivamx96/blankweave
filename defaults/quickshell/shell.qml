@@ -7,6 +7,7 @@ import "Bar"
 import "Launcher"
 import "Modules"
 import "Services"
+import "Services/BarWidgets.js" as BarWidgets
 import "Settings"
 
 ShellRoot {
@@ -21,7 +22,11 @@ ShellRoot {
         onExited: root.reloadNotificationPolicy()
     }
 
-    property NotificationService notifications: NotificationService { idle: idleMonitor.isIdle }
+    property NotificationService notifications: NotificationService {
+        idle: idleMonitor.isIdle
+        // The slot speaks through the notifications widget, so only while that is in the bar.
+        activitiesElsewhere: root.framed && !BarWidgets.hidden(root.preferences.bar.hiddenWidgets).includes("notifications")
+    }
     // Hold a notification the user has not had the chance to see.
     IdleMonitor { id: idleMonitor; timeout: 120; enabled: root.notifications.displayedCount > 0 }
     function reloadNotificationPolicy() { root.notifications.reloadPolicy() }

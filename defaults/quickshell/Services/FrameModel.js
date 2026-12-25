@@ -34,8 +34,17 @@ function pick(widgets) {
     return best ? { source: best, live: best.live, level: kinds[bestRank].level } : null
 }
 
+// Whether a workspace holds work. A pinned window follows every workspace, such
+// as a dictation button, so it says nothing about this one.
+function occupied(workspace) {
+    const windows = workspace && workspace.toplevels ? workspace.toplevels.values : []
+    return windows.some(window => !(window.lastIpcObject && window.lastIpcObject.pinned === true))
+}
+
 // One window from Hyprland's client data, or null until it has a real size.
+// Pinned windows are left out, as in occupied().
 function row(address, workspace, data) {
+    if (data && data.pinned === true) return null
     const at = data && data.at, size = data && data.size
     // These arrive as Qt sequences, which Array.isArray does not recognise.
     if (!at || !size || at.length !== 2 || size.length !== 2) return null

@@ -5,6 +5,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import "../Components"
 import "../Modules"
+import "../Services/FrameModel.js" as Frame
 
 PanelWindow {
     id: root
@@ -41,14 +42,14 @@ PanelWindow {
         && hyprlandMonitor.activeWorkspace
         && hyprlandMonitor.activeWorkspace.hasFullscreen)
     // A workspace with windows, floating ones included, is a working view.
-    readonly property bool occupied: Boolean(hyprlandMonitor
-        && hyprlandMonitor.activeWorkspace
-        && hyprlandMonitor.activeWorkspace.toplevels
-        && hyprlandMonitor.activeWorkspace.toplevels.values.length > 0)
+    readonly property bool occupied: Frame.occupied(hyprlandMonitor ? hyprlandMonitor.activeWorkspace : null)
     readonly property bool concealable: visibilityMode === "auto-hide"
         || (visibilityMode === "fullscreen" && fullscreenHere)
     readonly property bool popupHeld: visibilityHolds.length > 0
-    readonly property bool barShown: !concealable || revealHeld || popupHeld || barHover.hovered
+    readonly property bool barShown: !concealable || revealHeld || popupHeld || pointed
+    // A widget that slides under the pointer takes it from the strip beneath,
+    // so the content's own handler, which its children cannot shadow, counts too.
+    readonly property bool pointed: stripHover.hovered || contentHover.hovered
     readonly property int revealThickness: 2
     // Distance from a widget's edge to the screen edge, across the island
     // padding and inset. WidgetFrame reaches it through BarHitGeometry; widgets
@@ -91,8 +92,10 @@ PanelWindow {
 
     WlrLayershell.namespace: "blankweave-bar"
     // Hyprland suppresses Top layers behind fullscreen clients. Overlay keeps
-    // "always" honest and makes the concealed edge reachable in hide modes.
-    WlrLayershell.layer: root.fullscreenHere ? WlrLayer.Overlay : WlrLayer.Top
+    // "always" honest and makes the concealed edge reachable in hide modes. It
+    // is not switched on demand: a layer change waits for the surface's next
+    // frame, and a suppressed surface may never get one.
+    WlrLayershell.layer: WlrLayer.Overlay
 
     function setVisibilityHold(owner, held) {
         const next = []
@@ -115,11 +118,20 @@ PanelWindow {
             root.revealHeld = false
             concealTimer.stop()
         }
-        else if (!barHover.hovered && !root.popupHeld)
+        else if (!root.pointed && !root.popupHeld)
             concealTimer.restart()
     }
 
     onConcealableChanged: scheduleConceal()
+    onPointedChanged: {
+        if (pointed) {
+            revealHeld = true
+            concealTimer.stop()
+        }
+        else {
+            scheduleConceal()
+        }
+    }
 
     function hitBounds(target) {
         return layout.item ? layout.item.hitBounds(target) : Qt.rect(0, 0, target.width, target.height)
@@ -151,7 +163,7 @@ PanelWindow {
         id: concealTimer
         interval: 650
         onTriggered: {
-            if (!barHover.hovered && !root.popupHeld)
+            if (!root.pointed && !root.popupHeld)
                 root.revealHeld = false
         }
     }
@@ -166,19 +178,7 @@ PanelWindow {
         width: parent.width
         height: Math.max(root.revealThickness, barContent.height - Math.abs(barContent.y))
 
-        HoverHandler {
-            id: barHover
-
-            onHoveredChanged: {
-                if (hovered) {
-                    root.revealHeld = true
-                    concealTimer.stop()
-                }
-                else {
-                    root.scheduleConceal()
-                }
-            }
-        }
+        HoverHandler { id: stripHover }
     }
 
     Item {
@@ -202,6 +202,8 @@ PanelWindow {
                 easing.type: root.barShown ? Easing.OutCubic : Easing.InCubic
             }
         }
+
+        HoverHandler { id: contentHover }
 
         Loader {
             id: layout

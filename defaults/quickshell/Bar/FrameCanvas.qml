@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
+import "../Services/FrameModel.js" as Frame
 
 // The plain background behind a working view: it covers the wallpaper while the
 // display's workspace has windows, and leaves it alone when it has none. It
@@ -12,9 +13,7 @@ PanelWindow {
     required property var modelData
     required property var theme
     readonly property var monitor: Hyprland.monitorFor(modelData)
-    readonly property bool occupied: Boolean(monitor && monitor.activeWorkspace
-        && monitor.activeWorkspace.toplevels
-        && monitor.activeWorkspace.toplevels.values.length > 0)
+    readonly property bool occupied: Frame.occupied(monitor ? monitor.activeWorkspace : null)
 
     screen: modelData
     color: "transparent"

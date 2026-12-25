@@ -11,7 +11,7 @@ QtObject {
 
     property bool enabled: false
     property var hyprland: Hyprland
-    readonly property var events: ["openwindow", "closewindow", "movewindowv2", "changefloatingmode",
+    readonly property var events: ["openwindow", "closewindow", "movewindowv2", "changefloatingmode", "pin",
         "fullscreen", "activewindowv2", "workspacev2", "moveworkspacev2", "monitoraddedv2", "monitorremovedv2", "configreloaded"]
     readonly property var rows: {
         if (!enabled || !hyprland.toplevels) return []

@@ -1,4 +1,5 @@
 import QtQuick
+import QtTest
 import Quickshell
 import Quickshell.Io
 import "Bar"
@@ -15,7 +16,7 @@ ShellRoot {
     property ActiveWindow activeWindow: ActiveWindow { }
     property WindowMap windowMap: WindowMap { enabled: root.preferences.bar.style === "frame" }
     property PanelSession panels: PanelSession { screens: Quickshell.screens; focusedScreenName: "TEST-1" }
-    property NotificationCenter notifications: NotificationCenter { ticking: false }
+    property NotificationCenter notifications: NotificationCenter { ticking: false; activitiesElsewhere: root.preferences.bar.style === "frame" }
     property QtObject audio: QtObject {
         property bool available: true
         property bool muted: false
@@ -110,6 +111,8 @@ ShellRoot {
         delegate: Bar { theme: root.theme; shell: root }
     }
 
+    TestEvent { id: pointer }
+
     function find(item, name) {
         if (!item) return null
         if (item.objectName === name) return item
@@ -129,7 +132,7 @@ ShellRoot {
             const layout = controls ? controls.parent.parent : null
             return JSON.stringify({
                 "style": root.preferences.bar.style, "framed": bar.framed, "height": bar.implicitHeight,
-                "zone": bar.exclusiveZone, "occupied": bar.occupied,
+                "zone": bar.exclusiveZone, "shown": bar.barShown, "occupied": bar.occupied,
                 "margin": !margin ? "" : Qt.colorEqual(margin.color, root.theme.canvas) ? "canvas"
                     : Qt.colorEqual(margin.color, root.theme.barSurface) ? "glass" : "fading",
                 "controls": controls ? controls.opacity : -1, "controlsX": controls ? controls.mapToItem(null, 0, 0).x : -1,
@@ -138,6 +141,7 @@ ShellRoot {
                 "pill": pill ? pill.opacity : -1,
                 "windows": map && map.visible ? map.children.length - 1 : 0,
                 "leftEnd": bar.leftSpan.x + bar.leftSpan.width, "rightStart": bar.rightSpan.x, "rightEnd": bar.rightSpan.x + bar.rightSpan.width,
+                "cards": root.notifications.displayedCount,
                 "panel": root.panels.open ? root.panels.mode : "", "width": bar.width
             })
         }
@@ -148,6 +152,7 @@ ShellRoot {
         function stale(key: string, value: bool): void { root.pollers.acquire(key, null).stale = value }
         function activity(request: string): string { return JSON.stringify(root.notifications.activityRequest(request)) }
         function panel(id: string): void { root.panels.request(id) }
+        function point(x: int, y: int): void { pointer.mouseMove(bars.instances[0].contentItem, x, y, 0, Qt.NoButton, Qt.NoModifier) }
         function click(): void {
             const layout = root.find(bars.instances[0].contentItem, "frameControls").parent.parent
             layout.slotEntry.source.pressed(Qt.LeftButton)

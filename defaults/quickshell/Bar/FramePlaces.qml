@@ -20,7 +20,7 @@ Item {
     readonly property string focusedAddress: bar.shell.activeWindow ? bar.shell.activeWindow.focusedAddress : ""
     readonly property var places: Frame.places((Hyprland.workspaces ? Hyprland.workspaces.values : []).map(item => ({
         "id": item.id, "monitor": item.monitor ? String(item.monitor.name || "") : "",
-        "occupied": Boolean(item.toplevels && item.toplevels.values.length > 0)
+        "occupied": Frame.occupied(item)
     })), String((bar.screen && bar.screen.name) || ""), activeId)
     readonly property var map: Frame.miniature((bar.shell.windowMap ? bar.shell.windowMap.rows : [])
         .filter(window => window.workspace === activeId), bar.screen, 14, 120)
