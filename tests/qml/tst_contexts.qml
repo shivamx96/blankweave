@@ -35,23 +35,28 @@ TestCase {
         compare(suggestion.sources, ["z", "t"])
         // Two projects, equally present: no guess.
         compare(Contexts.suggest([zed, window("o", "dev.zed.Zed", "other")], appName), null)
-        compare(Contexts.suggest([web, window("x", "zen", "Another")], appName).text, "Zen Browser")
+        compare(Contexts.suggest([web, window("x", "zen", "Another")], appName).text, "Zen")
         compare(Contexts.suggest([web, window("s", "spotify")], appName), null)
         compare(Contexts.suggest([window("u", "unknown")], appName), null)
         compare(Contexts.suggest([], appName), null)
+        // One word, but two projects that share it are still two.
+        const shop = window("s1", "dev.zed.Zed", "My shop — a.js"), blog = window("s2", "dev.zed.Zed", "My blog — b.js")
+        compare(Contexts.suggest([shop], appName).text, "My")
+        compare(Contexts.suggest([shop, blog], appName), null)
+        compare(Contexts.label(1, { 1: "Chess engine" }, {}).text, "Chess engine")
     }
 
     function test_names_do_not_jump_around() {
         const web = window("w", "zen", "A page"), zed = window("z", "dev.zed.Zed", "chaturanga")
         const app = Contexts.settle(null, [web], appName)
-        compare(app.text, "Zen Browser")
+        compare(app.text, "Zen")
         // Another application beside it changes nothing; a project does.
         compare(Contexts.settle(app, [web, window("s", "spotify")], appName), app)
         const project = Contexts.settle(app, [web, zed], appName)
         compare(project.text, "chaturanga")
         // The same window on another project keeps the name until it is gone.
         compare(Contexts.settle(project, [web, window("z", "dev.zed.Zed", "other")], appName), project)
-        compare(Contexts.settle(project, [web], appName).text, "Zen Browser")
+        compare(Contexts.settle(project, [web], appName).text, "Zen")
         compare(Contexts.settle(project, [], appName), null)
         const all = Contexts.settleAll({}, [zed, window("p", "zen", "", 3), window("h", "zen", "", -98)], appName)
         compare(Object.keys(all), ["1", "3"])

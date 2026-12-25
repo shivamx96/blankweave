@@ -586,7 +586,8 @@ windows, then the number. A project is read only from applications known to keep
 it in a fixed place in their title, never from any other title: a browser's may
 be private and changes constantly. A suggestion holds while any window it came
 from remains, except that a project replaces an application's name; suggestions
-are never saved and are drawn in `textMuted`. `Bar/ContextMap.qml` is the
+are never saved, are cut to their first word, and are drawn in `textMuted`. The
+frame keeps the number beside a name, because it is the key that leads there. `Bar/ContextMap.qml` is the
 overview, with still window pictures taken when it opens. `ContextsPanel`
 (panel id `contexts`, `Super+Ctrl+W`) holds it with the name field, and
 `ContextsPeek` shows it under a pointer resting on the frame's name, without a

@@ -13,6 +13,9 @@ function clean(value) {
     return Array.from(text).slice(0, LIMIT).join("").trim()
 }
 
+// Suggested names are one word, the first; only a typed name can be longer.
+function word(text) { return text.split(" ")[0] }
+
 // The project a window says it has open. Only applications known to put the
 // project in a fixed place in their title are read: any other title, a web
 // page above all, may change constantly or be private.
@@ -45,11 +48,12 @@ function suggest(windows, appName) {
     if (projects.length) {
         const most = Math.max(...projects.map(item => item.sources.length))
         const leading = projects.filter(item => item.sources.length === most)
-        return leading.length === 1 ? leading[0] : null
+        // Projects are told apart by their whole names, then shortened.
+        return leading.length === 1 ? Object.assign(leading[0], { text: word(leading[0].text) }) : null
     }
     const apps = windows.map(window => String(window.appId || ""))
     if (!apps.length || !apps[0] || apps.some(app => app !== apps[0])) return null
-    const text = clean(appName(windows[0]))
+    const text = word(clean(appName(windows[0])))
     return text ? { text: text, project: false, sources: windows.map(window => window.address) } : null
 }
 

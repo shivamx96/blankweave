@@ -31,6 +31,7 @@ Item {
         .filter(window => window.workspace === activeId), bar.screen, 14, 120)
 
     implicitWidth: row.implicitWidth
+    function keyLabel(id) { return id === 10 ? "0" : String(id) }
 
     HoverHandler { id: hover }
     // The name and the miniature open the overview with its name field.
@@ -50,6 +51,15 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             width: 6; height: 6; radius: 3
             color: root.theme.accentBright
+        }
+        // The number is the key that leads here, so a name never replaces it.
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: root.activeName.kind !== "number"
+            text: root.keyLabel(root.activeId)
+            color: root.theme.textMuted
+            font.family: root.theme.fontFamily
+            font.pixelSize: root.theme.smallTextSize
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
@@ -100,7 +110,7 @@ Item {
                     readonly property bool used: root.places.used.includes(modelData)
                     readonly property var name: root.contexts && used && root.spelled ? root.contexts.label(modelData) : null
                     readonly property bool named: name !== null && name.kind !== "number"
-                    width: named ? Math.ceil(label.width) + 16 : 24
+                    width: named ? Math.ceil(number.width + label.width) + 5 + 16 : 24
                     height: parent.height
 
                     Rectangle {
@@ -111,10 +121,21 @@ Item {
                         Behavior on color { ColorAnimation { duration: root.theme.motionDuration; easing.type: root.theme.motionEasing } }
                     }
                     Text {
+                        id: number
+                        visible: place.named
+                        x: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.keyLabel(place.modelData)
+                        color: root.theme.textMuted
+                        font.family: root.theme.fontFamily
+                        font.pixelSize: root.theme.smallTextSize
+                    }
+                    Text {
                         id: label
-                        anchors.centerIn: parent
+                        x: place.named ? number.x + number.width + 5 : (parent.width - width) / 2
+                        anchors.verticalCenter: parent.verticalCenter
                         width: Math.min(implicitWidth, 110)
-                        text: place.named ? place.name.text : place.modelData === 10 ? "0" : String(place.modelData)
+                        text: place.named ? place.name.text : root.keyLabel(place.modelData)
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
                         color: place.used && !(place.named && place.name.kind === "suggested") ? root.theme.text : root.theme.textMuted

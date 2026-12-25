@@ -133,7 +133,9 @@ windows. Position and Visibility apply to both styles.
 
 Workspaces have names as well as numbers. One with a project open in Zed, VS
 Code, a JetBrains IDE, or T3 Code is named after it, one where every window
-belongs to a single application after that, and anything else keeps its number.
+belongs to a single application after that, and anything else is just its number.
+These automatic names are one word; yours can be longer. Frame shows the number in
+front of the name, because `Super` and that number is still how you get there.
 `Super+Ctrl+W` opens an overview of every workspace with pictures of its windows,
 where you can go to one or type a name for the current workspace; an empty name
 goes back to the automatic one. In Frame, resting the pointer on the workspace
