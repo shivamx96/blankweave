@@ -1037,8 +1037,8 @@ and UPower.
 
 `Launcher/ApplicationLauncher.qml` is the only launcher; Fuzzel was removed on
 2026-09-02 and there is no dmenu in the rice. It is a layer-shell overlay with
-exclusive keyboard focus, instantiated per screen by `Variants` in `shell.qml`
-and shown only on the focused monitor. It carries two peer views selected
+exclusive keyboard focus, one instance in `shell.qml` that moves to the
+focused monitor through its `LauncherSession`. It carries two peer views selected
 through `Components/ControlTabs.qml`: applications, ranked from
 `DesktopEntries` with a favourites order ahead of an empty query, and clipboard
 history, read from `cliphist list` once per open. `Ctrl+Tab` cycles the views
@@ -1065,15 +1065,40 @@ selected, and Clear history arms first and names the entry count. Both pass
 ids as arguments and update from the completed command, and a reload keeps
 the previous list on screen until the new one arrives.
 
-With a query, the applications view also lists matching Settings rows after
-the applications, then matching system actions: Lock, Suspend, Restart, Shut
-down, the session exit with the power panel's truthful label, Toggle dark
-mode, and Toggle Do Not Disturb. An empty query shows applications only.
-Restart, Shut down, and session exit need a second Enter on an armed row,
-which disarms when the selection, query, view, or open state changes. The
-commands come from `Services/PowerActions.js` and the existing theme and
-notification paths, never a second implementation. That is the whole of the
-launcher's scope beyond applications and clipboard.
+Every row comes from a provider, a `Launcher/LauncherProvider.qml` that
+draws nothing and answers two questions: `results(query)` returns plain
+snapshot rows (title, subtitle, an icon-theme name or a glyph, the hint beside
+the selected row, a score), and `action(row)` returns what activating one
+does as data — a Settings target, a detached command, or a function to run
+once the launcher has closed — which the launcher carries out. A view is an
+ordered list of providers, and that order is the ranking between sources: a
+provider's rows always sort ahead of the next one's, and the score only
+orders rows within a provider. The applications view is applications, open
+windows, Settings rows, then system actions; the clipboard view is the
+clipboard alone. `Launcher/Match.js` is the one text matcher. To add a
+source, write a provider and add it to a view; never branch on a row's kind
+in the delegate, and keep rows free of live objects that can be invalidated
+while the list is open.
+
+With a query, the applications view lists matching open windows after the
+applications, then Settings rows, then system actions: Lock, Suspend,
+Restart, Shut down, the session exit with the power panel's truthful label,
+Toggle dark mode, and Toggle Do Not Disturb. An empty query shows
+applications only. Restart, Shut down, and session exit need a second Enter
+on an armed row, which disarms when the selection, query, view, or open
+state changes. The commands come from `Services/PowerActions.js` and the
+existing theme and notification paths, never a second implementation. That
+is the whole of the launcher's scope beyond applications and clipboard.
+
+`WindowsProvider` reads `hyprctl -j clients` once per open, keeps primitive
+rows (`Launcher/Windows.js` parses and validates them), and drops them when
+the launcher closes, so a row never outlives the open it was read for. A
+window matches on its title, its application's name, and its class; equal
+matches order by recent use. Activating a row focuses that window where it
+is, with `hl.dsp.focus({ window = "address:…" })` through
+`Hyprland.dispatch`, after the launcher has closed; it never moves a window
+or summons a workspace. The address is checked against a strict pattern
+before it is written into the dispatcher expression.
 
 Rows select on pointer movement, never on hover alone: a list that scrolls,
 re-ranks, or opens under a resting pointer must not change what Enter

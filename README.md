@@ -19,7 +19,7 @@ These are planned image paths, not existing assets.
 ## What you get
 
 - A multi-monitor bar with keyboard-accessible device and system panels.
-- An application launcher, clipboard history, Settings search and system actions.
+- A launcher for applications, open windows, Settings rows and system actions, with clipboard history.
 - Native Settings for appearance, devices, networking and system maintenance.
 - Bundled dark/light themes and personal theme support.
 - Manual and idle lock-screen protection with Hyprlock.
@@ -115,9 +115,9 @@ panel; the Super+Ctrl keys above open common panels on the focused display.
 Tab/Shift+Tab move through controls, arrows adjust or navigate, Enter/Space
 activate, and Escape closes. Power actions that discard work require confirmation.
 
-The launcher searches installed desktop entries, Settings rows and a fixed set
-of system actions; it also offers clipboard history with Ctrl+Tab to switch
-views. It is not a general shell-command runner. Browser and file keys use the
+The launcher searches installed desktop entries, open windows, Settings rows
+and a fixed set of system actions; choosing a window switches to it. It also
+offers clipboard history with Ctrl+Tab to switch views. It is not a general shell-command runner. Browser and file keys use the
 effective default applications; a base install without a browser is supported.
 
 Open Settings from the launcher or with `blankweave settings`. Use
