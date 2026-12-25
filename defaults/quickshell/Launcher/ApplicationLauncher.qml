@@ -37,6 +37,8 @@ PanelWindow {
         entries: root.applicationEntries
         usage: root.usage
     }
+    property var contexts: null
+    readonly property ContextsProvider workspaces: ContextsProvider { contexts: root.contexts }
     readonly property WindowsProvider windows: WindowsProvider { }
     readonly property SettingsProvider settings: SettingsProvider { }
     readonly property SystemActionsProvider system: SystemActionsProvider { }
@@ -45,7 +47,7 @@ PanelWindow {
             index >= 0 ? index : root.session.selectedIndex)
     }
     readonly property var views: ({
-        "applications": [root.applications, root.windows, root.settings, root.system],
+        "applications": [root.applications, root.workspaces, root.windows, root.settings, root.system],
         "clipboard": [root.clipboard]
     })
     function providersFor(mode) {

@@ -579,7 +579,21 @@ with the next one. `Bar/FrameCanvas.qml` (`blankweave-canvas`, on the bottom
 layer, without input) covers the wallpaper with the canvas colour while the
 display's workspace has windows, and the margin turns from canvas to the bar's
 glass when it has none. `Services/Workspaces.js` builds the workspace dispatch
-for both styles. `tests/frame.sh` runs the real bar offscreen against
+for both styles. `Services/Contexts.qml`, one instance on `ShellRoot`, says what
+every workspace is called, in both styles; `ContextModel.js` holds the rules. A
+typed name (`workspaceNames` in `shell.json`) wins, then a suggestion from the
+windows, then the number. A project is read only from applications known to keep
+it in a fixed place in their title, never from any other title: a browser's may
+be private and changes constantly. A suggestion holds while any window it came
+from remains, except that a project replaces an application's name; suggestions
+are never saved, are cut to their first word (`SHORT_NAMES` holds the few
+applications whose first word says little), and are drawn in `textMuted`. The
+frame keeps the number beside a name, because it is the key that leads there. `Bar/ContextMap.qml` is the
+overview, with still window pictures taken when it opens. `ContextsPanel`
+(panel id `contexts`, `Super+Ctrl+W`) holds it with the name field, and
+`ContextsPeek` shows it under a pointer resting on the frame's name, without a
+grab and never beside an open panel. `ContextsProvider` lists named workspaces
+in the launcher. `tests/frame.sh` runs the real bar offscreen against
 `tests/fixtures/hyprland-ipc.py`; layer order, blur, and pointer reveal need a
 live compositor.
 
@@ -674,8 +688,8 @@ Every bar panel opens and works from the keyboard. Widgets declare a stable
 launcher); the `panel(id)` IPC method toggles one, closes any other panel
 and the launcher, and reveals a concealed bar, and an unknown or unavailable
 id is a no-op. `power()` routes through the same session. `Super+Ctrl+A`,
-`N`, `B`, `I`, and `D` open audio, network, Bluetooth, notifications, and
-display; the rest are reachable by IPC, and none is `locked`. Inside a panel
+`N`, `B`, `I`, `D`, and `W` open audio, network, Bluetooth, notifications,
+display, and the workspace overview; the rest are reachable by IPC, and none is `locked`. Inside a panel
 the shared `PanelNavigation.js` and `ControlMouseArea.qml` give every
 primitive focus, a pressed state, and Enter/Space activation: Tab and
 Shift+Tab walk the controls, Up/Down move between rows, Home/End jump to the
@@ -1146,8 +1160,8 @@ does as data — a Settings target, a detached command, or a function to run
 once the launcher has closed — which the launcher carries out. A view is an
 ordered list of providers, and that order is the ranking between sources: a
 provider's rows always sort ahead of the next one's, and the score only
-orders rows within a provider. The applications view is applications, open
-windows, Settings rows, then system actions; the clipboard view is the
+orders rows within a provider. The applications view is applications, named
+workspaces, open windows, Settings rows, then system actions; the clipboard view is the
 clipboard alone. `Launcher/Match.js` is the one text matcher. To add a
 source, write a provider and add it to a view; never branch on a row's kind
 in the delegate, and keep rows free of live objects that can be invalidated

@@ -212,6 +212,9 @@ PanelWindow {
             active: root.shell.preferences.ready
             sourceComponent: root.framed ? frameLayout : islandsLayout
         }
+        // Where the workspace overview hangs from, in either style.
+        Item { id: contextsAnchor; x: root.leftSpan.x; width: 1; height: parent.height }
+
         Component { id: islandsLayout; IslandsLayout { bar: root; theme: root.theme } }
         Component { id: frameLayout; FrameLayout { bar: root; theme: root.theme } }
 
@@ -223,6 +226,24 @@ PanelWindow {
                 root.tooltipText = root.pendingTooltipText
             }
         }
+    }
+
+    function toggleContexts() { contextsPanel.open = !contextsPanel.open }
+    ContextsPanel {
+        id: contextsPanel
+        bar: root
+        theme: root.theme
+        anchorItem: contextsAnchor
+    }
+    // For the tests: how many workspaces the open overview shows.
+    readonly property int overviewCards: contextsPanel.cardCount + contextsPeek.cardCount
+    readonly property bool peekShown: contextsPeek.shown
+    ContextsPeek {
+        id: contextsPeek
+        bar: root
+        theme: root.theme
+        anchorItem: contextsAnchor
+        pointed: Boolean(layout.item && layout.item.placesPointed)
     }
 
     PopupWindow {

@@ -107,6 +107,7 @@ change them; these are the bundled defaults:
 | `Super+Ctrl+B` | Open bluetooth panel <!-- shortcut:panel-bluetooth --> |
 | `Super+Ctrl+I` | Open notifications panel <!-- shortcut:panel-notifications --> |
 | `Super+Ctrl+D` | Open display panel <!-- shortcut:panel-display --> |
+| `Super+Ctrl+W` | Open workspace overview <!-- shortcut:panel-contexts --> |
 | `Super+BackSpace` | Dismiss newest notification <!-- shortcut:notification-dismiss --> |
 
 Hold `Super` by itself for a moment to see what it opens: a legend of the
@@ -130,7 +131,18 @@ opens its panel. Point at that end for the usual controls; the panel keys work
 as before. A plain background covers the wallpaper while a workspace has
 windows. Position and Visibility apply to both styles.
 
-The launcher searches installed desktop entries, open windows, Settings rows
+Workspaces have names as well as numbers. One with a project open in Zed, VS
+Code, a JetBrains IDE, or T3 Code is named after it, one where every window
+belongs to a single application after that, and anything else is just its number.
+These automatic names are one word; yours can be longer. Frame shows the number in
+front of the name, because `Super` and that number is still how you get there.
+`Super+Ctrl+W` opens an overview of every workspace with pictures of its windows,
+where you can go to one or type a name for the current workspace; an empty name
+goes back to the automatic one. In Frame, resting the pointer on the workspace
+name shows the same overview. Names also work in the launcher. Yours are kept in
+`~/.config/blankweave/shell.json`; suggested ones are never saved.
+
+The launcher searches installed desktop entries, named workspaces, open windows, Settings rows
 and a fixed set of system actions; choosing a window switches to it. It also
 offers clipboard history with Ctrl+Tab to switch views. It is not a general shell-command runner. Browser and file keys use the
 effective default applications; a base install without a browser is supported.

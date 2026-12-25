@@ -15,8 +15,13 @@ Item {
     readonly property var monitor: bar.hyprlandMonitor
     readonly property var workspace: monitor ? monitor.activeWorkspace : null
     readonly property int activeId: workspace ? workspace.id : 0
-    readonly property string activeName: !workspace ? ""
-        : workspace.name && workspace.name !== String(activeId) ? workspace.name : "Workspace " + activeId
+    readonly property var contexts: bar.shell.contexts || null
+    readonly property var activeName: !workspace ? ({ "text": "", "kind": "number" })
+        : contexts && activeId >= 1 && activeId <= 10 ? contexts.label(activeId)
+        : ({ "text": workspace.name || "Workspace " + activeId, "kind": "number" })
+    readonly property bool pointed: hover.hovered
+    // A few names fit beside the clock; past that the others are numbers.
+    readonly property bool spelled: places.used.length <= 3 && bar.width >= 1600
     readonly property string focusedAddress: bar.shell.activeWindow ? bar.shell.activeWindow.focusedAddress : ""
     readonly property var places: Frame.places((Hyprland.workspaces ? Hyprland.workspaces.values : []).map(item => ({
         "id": item.id, "monitor": item.monitor ? String(item.monitor.name || "") : "",
@@ -26,8 +31,16 @@ Item {
         .filter(window => window.workspace === activeId), bar.screen, 14, 120)
 
     implicitWidth: row.implicitWidth
+    function keyLabel(id) { return id === 10 ? "0" : String(id) }
 
     HoverHandler { id: hover }
+    // The name and the miniature open the overview with its name field.
+    MouseArea {
+        width: others.x
+        height: parent.height
+        cursorShape: Qt.PointingHandCursor
+        onClicked: root.bar.toggleContexts()
+    }
 
     Row {
         id: row
@@ -39,13 +52,24 @@ Item {
             width: 6; height: 6; radius: 3
             color: root.theme.accentBright
         }
+        // The number is the key that leads here, so a name never replaces it.
         Text {
             anchors.verticalCenter: parent.verticalCenter
+            visible: root.activeName.kind !== "number"
+            text: root.keyLabel(root.activeId)
+            color: root.theme.textMuted
+            font.family: root.theme.fontFamily
+            font.pixelSize: root.theme.smallTextSize
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            objectName: "frameName"
             width: Math.min(implicitWidth, 200)
-            text: root.activeName
+            text: root.activeName.text
             textFormat: Text.PlainText
             elide: Text.ElideRight
-            color: root.theme.text
+            // A suggested name is quieter than one the user chose.
+            color: root.activeName.kind === "suggested" ? root.theme.textMuted : root.theme.text
             font.family: root.theme.fontFamily
             font.pixelSize: root.theme.textSize
             font.weight: Font.DemiBold
@@ -75,6 +99,7 @@ Item {
             }
         }
         Row {
+            id: others
             height: parent.height
 
             Repeater {
@@ -83,7 +108,10 @@ Item {
                     id: place
                     required property int modelData
                     readonly property bool used: root.places.used.includes(modelData)
-                    width: 24; height: parent.height
+                    readonly property var name: root.contexts && used && root.spelled ? root.contexts.label(modelData) : null
+                    readonly property bool named: name !== null && name.kind !== "number"
+                    width: named ? Math.ceil(number.width + label.width) + 5 + 16 : 24
+                    height: parent.height
 
                     Rectangle {
                         anchors.centerIn: parent
@@ -93,9 +121,24 @@ Item {
                         Behavior on color { ColorAnimation { duration: root.theme.motionDuration; easing.type: root.theme.motionEasing } }
                     }
                     Text {
-                        anchors.centerIn: parent
-                        text: place.modelData === 10 ? "0" : String(place.modelData)
-                        color: place.used ? root.theme.text : root.theme.textMuted
+                        id: number
+                        visible: place.named
+                        x: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.keyLabel(place.modelData)
+                        color: root.theme.textMuted
+                        font.family: root.theme.fontFamily
+                        font.pixelSize: root.theme.smallTextSize
+                    }
+                    Text {
+                        id: label
+                        x: place.named ? number.x + number.width + 5 : (parent.width - width) / 2
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(implicitWidth, 110)
+                        text: place.named ? place.name.text : root.keyLabel(place.modelData)
+                        textFormat: Text.PlainText
+                        elide: Text.ElideRight
+                        color: place.used && !(place.named && place.name.kind === "suggested") ? root.theme.text : root.theme.textMuted
                         font.family: root.theme.fontFamily
                         font.pixelSize: root.theme.smallTextSize
                         font.weight: place.used ? Font.DemiBold : Font.Normal
@@ -105,11 +148,8 @@ Item {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onEntered: root.bar.showTooltip(place, "Workspace " + place.modelData + (place.used ? "" : " · empty"))
-                        onExited: root.bar.hideTooltip(place)
                         onClicked: Hyprland.dispatch(Workspaces.summon(place.modelData, false, 0, Hyprland.usingLua))
                     }
-                    Component.onDestruction: root.bar.hideTooltip(place)
                 }
             }
         }

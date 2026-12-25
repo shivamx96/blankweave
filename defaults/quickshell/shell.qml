@@ -87,9 +87,10 @@ ShellRoot {
         delegate: LegendOverlay { modelData: modelData; theme: root.theme; legend: root.legend; panels: root.panels }
     }
     property ActiveWindow activeWindow: ActiveWindow { }
-    // The frame style: window positions for its miniatures, and its background.
+    // Window positions, for workspace names, the overview, and the miniatures.
+    property WindowMap windowMap: WindowMap { enabled: root.preferences.ready }
+    property Contexts contexts: Contexts { preferences: root.preferences; windowMap: root.windowMap }
     readonly property bool framed: preferences.ready && preferences.bar.style === "frame"
-    property WindowMap windowMap: WindowMap { enabled: root.framed }
     Variants {
         model: root.framed ? Quickshell.screens : []
         delegate: FrameCanvas { theme: root.theme }
@@ -187,6 +188,7 @@ ShellRoot {
     }
 
     ApplicationLauncher {
+        contexts: root.contexts
         theme: root.theme
         usage: root.launcherUsage
         session: launcherSession
