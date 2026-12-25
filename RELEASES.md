@@ -249,6 +249,24 @@ Blankweave release versions.
   disappears.
   The minimum supported configuration rollback release remains `0.1.0`.
 
+## 0.16.0
+
+- Add Frame, an optional bar style chosen in Settings. The bar becomes a thin
+  margin with the workspace, the clock, and one place that shows whatever needs
+  attention; the controls appear under the pointer. Islands stay the default.
+- Give workspaces names. A name is suggested from the open project or
+  application, and one you type always wins. Numbers and their keys are
+  unchanged.
+- Add a workspace overview with pictures of the windows, opened with
+  `Super+Ctrl+W` or, in Frame, by resting the pointer on the workspace name.
+- Show a legend of the `Super` shortcuts while `Super` is held by itself. It can
+  be turned off in Settings.
+- Find open windows and named workspaces in the launcher.
+- Show work in progress from scripts and agents with `blankweave activity`;
+  `blankweave activity run -- <command>` follows a command to its end.
+- Keep the bar steady while the pointer rests on it in the hiding modes.
+  The minimum supported configuration rollback release remains `0.1.0`.
+
 Install and update select the highest stable SemVer annotated `vX.Y.Z` tag
 reachable from `origin/main` whose commit's `VERSION` matches. Unreleased main
 commits, lightweight tags, mismatched tags, and off-main tags are ignored.
