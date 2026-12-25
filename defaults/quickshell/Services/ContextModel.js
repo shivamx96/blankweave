@@ -14,7 +14,27 @@ function clean(value) {
 }
 
 // Suggested names are one word, the first; only a typed name can be longer.
-function word(text) { return text.split(" ")[0] }
+function word(text) { return text.split(" ")[0].replace(/[:,;]+$/, "") }
+
+// Applications whose first word says little, by how their name starts.
+const SHORT_NAMES = {
+    "google chrome": "Chrome",
+    "google messages": "Messages",
+    "microsoft edge": "Edge",
+    "visual studio code": "Code",
+    "gnu image manipulation program": "GIMP",
+    "lm studio": "LMStudio",
+    "document viewer": "Documents",
+    "image viewer": "Images",
+    "file roller": "Archives"
+}
+
+// One word for an application.
+function shortName(name) {
+    const lower = name.toLowerCase()
+    const known = Object.keys(SHORT_NAMES).find(start => lower === start || lower.startsWith(start + " "))
+    return known ? SHORT_NAMES[known] : word(name)
+}
 
 // The project a window says it has open. Only applications known to put the
 // project in a fixed place in their title are read: any other title, a web
@@ -53,7 +73,7 @@ function suggest(windows, appName) {
     }
     const apps = windows.map(window => String(window.appId || ""))
     if (!apps.length || !apps[0] || apps.some(app => app !== apps[0])) return null
-    const text = word(clean(appName(windows[0])))
+    const text = shortName(clean(appName(windows[0])))
     return text ? { text: text, project: false, sources: windows.map(window => window.address) } : null
 }
 

@@ -27,6 +27,18 @@ TestCase {
     }
     function test_projects(data) { compare(Contexts.project(window("a", data.app, data.title)), data.name) }
 
+    function test_short_names() {
+        const names = {
+            "Google Chrome": "Chrome", "Google Chrome (beta)": "Chrome", "Visual Studio Code": "Code",
+            "Microsoft Edge": "Edge", "Image Viewer": "Images", "Helium Browser": "Helium",
+            "Google Chromecast": "Google", "Cities: Skylines II": "Cities", "Spotify": "Spotify"
+        }
+        for (const name in names)
+            compare(Contexts.suggest([window("a", "app")], () => name).text, names[name])
+        // A project is never taken for an application.
+        compare(Contexts.suggest([window("z", "dev.zed.Zed", "image viewer — a.js")], appName).text, "image")
+    }
+
     function test_suggestions() {
         const zed = window("z", "dev.zed.Zed", "chaturanga"), web = window("w", "zen", "A page")
         const thread = window("t", "com.t3tools.T3Code", "Chaturanga / Tests")
