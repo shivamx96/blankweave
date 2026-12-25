@@ -9,3 +9,10 @@ function summon(id, showingHere, monitorCount, lua) {
     return lua ? "hl.dsp.focus({ workspace = " + id + ", on_current_monitor = true })"
         : "focusworkspaceoncurrentmonitor " + id
 }
+
+// Focus one window where it is. `address` is Quickshell's form, without 0x,
+// and is checked before it goes into a dispatcher expression.
+function focusWindow(address, lua) {
+    if (!/^[0-9a-f]+$/.test(String(address))) return ""
+    return lua ? "hl.dsp.focus({ window = \"address:0x" + address + "\" })" : "focuswindow address:0x" + address
+}

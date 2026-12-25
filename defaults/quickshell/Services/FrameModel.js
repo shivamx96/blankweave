@@ -50,6 +50,7 @@ function row(address, workspace, data) {
     if (!at || !size || at.length !== 2 || size.length !== 2) return null
     if (![at[0], at[1], size[0], size[1]].every(Number.isFinite) || size[0] <= 0 || size[1] <= 0) return null
     return { address: address, workspace: workspace, floating: data.floating === true,
+        appId: String(data.class || ""), title: String(data.title || ""),
         x: at[0], y: at[1], width: size[0], height: size[1] }
 }
 

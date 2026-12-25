@@ -31,6 +31,7 @@ QtObject {
     property alias timeFormat: preferences.timeFormat
     property alias temperatureUnit: preferences.temperatureUnit
     property alias shortcutLegend: preferences.shortcutLegend
+    property alias workspaceNames: preferences.workspaceNames
 
     function formatTime(value, seconds) {
         return Formats.time(value, resolvedTimeFormat, sessionLocale, Boolean(seconds))
@@ -100,6 +101,9 @@ QtObject {
             property string temperatureUnit: "auto"
             // Holding Super shows the shortcut legend.
             property bool shortcutLegend: true
+            // Names the user gave workspaces, by number. ContextModel.js cleans
+            // them on the way in and out; assign a whole new object.
+            property var workspaceNames: ({})
             onTimeFormatChanged: {
                 const normalized = Formats.normalizeTime(timeFormat)
                 if (timeFormat !== normalized) timeFormat = normalized

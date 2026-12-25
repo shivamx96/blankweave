@@ -14,7 +14,8 @@ ShellRoot {
     property Theme theme: Theme { }
     property ShellPreferences preferences: ShellPreferences { }
     property ActiveWindow activeWindow: ActiveWindow { }
-    property WindowMap windowMap: WindowMap { enabled: root.preferences.bar.style === "frame" }
+    property WindowMap windowMap: WindowMap { enabled: root.preferences.ready }
+    property Contexts contexts: Contexts { preferences: root.preferences; windowMap: root.windowMap }
     property PanelSession panels: PanelSession { screens: Quickshell.screens; focusedScreenName: "TEST-1" }
     property NotificationCenter notifications: NotificationCenter { ticking: false; activitiesElsewhere: root.preferences.bar.style === "frame" }
     property QtObject audio: QtObject {
@@ -141,6 +142,8 @@ ShellRoot {
                 "pill": pill ? pill.opacity : -1,
                 "windows": map && map.visible ? map.children.length - 1 : 0,
                 "leftEnd": bar.leftSpan.x + bar.leftSpan.width, "rightStart": bar.rightSpan.x, "rightEnd": bar.rightSpan.x + bar.rightSpan.width,
+                "name": at("frameName") ? at("frameName").text : "", "nameKind": root.contexts.label(1).kind,
+                "overview": bar.overviewCards, "peek": bar.peekShown,
                 "cards": root.notifications.displayedCount,
                 "panel": root.panels.open ? root.panels.mode : "", "width": bar.width
             })
@@ -153,6 +156,7 @@ ShellRoot {
         function activity(request: string): string { return JSON.stringify(root.notifications.activityRequest(request)) }
         function panel(id: string): void { root.panels.request(id) }
         function point(x: int, y: int): void { pointer.mouseMove(bars.instances[0].contentItem, x, y, 0, Qt.NoButton, Qt.NoModifier) }
+        function rename(id: int, text: string): void { root.contexts.rename(id, text) }
         function click(): void {
             const layout = root.find(bars.instances[0].contentItem, "frameControls").parent.parent
             layout.slotEntry.source.pressed(Qt.LeftButton)

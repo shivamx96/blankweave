@@ -14,6 +14,8 @@ trap cleanup EXIT
 
 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software \
     /usr/lib/qt6/bin/qmltestrunner -input "$repository/tests/qml/tst_frame.qml" -o -,txt < /dev/null
+QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software \
+    /usr/lib/qt6/bin/qmltestrunner -input "$repository/tests/qml/tst_contexts.qml" -o -,txt < /dev/null
 
 export HOME=$scratch/home XDG_CONFIG_HOME=$scratch/home/.config XDG_DATA_HOME=$scratch/home/.local/share
 export XDG_STATE_HOME=$scratch/state XDG_CACHE_HOME=$scratch/cache XDG_RUNTIME_DIR=$scratch/run
@@ -59,7 +61,9 @@ active = int(sys.argv[1])
 def client(address, workspace, x, y, width, height, floating=False, pinned=False):
     return {'address': address, 'mapped': True, 'hidden': False, 'at': [x, y], 'size': [width, height],
             'workspace': {'id': workspace, 'name': str(workspace)}, 'floating': floating, 'monitor': 0,
-            'class': 'fixture', 'title': address, 'initialClass': 'fixture', 'initialTitle': '', 'pid': 1,
+            # One window names a project; the others are nothing known.
+            'class': 'dev.zed.Zed' if address == '0xa1' else 'fixture',
+            'title': 'chaturanga' if address == '0xa1' else address, 'initialClass': 'fixture', 'initialTitle': '', 'pid': 1,
             'xwayland': False, 'pinned': pinned, 'fullscreen': 0, 'focusHistoryID': 0}
 
 
@@ -142,6 +146,23 @@ expect '.panel == "" and .controls == 0' 'the panel did not close'
 ipc activity '{"action":"finish","id":"build"}' > /dev/null
 expect "$quiet and .cards == 1" 'the result was not shown or the slot did not empty'
 
+# Names: suggested from the project, then typed, saved, and cleared again.
+expect '.name == "chaturanga" and .nameKind == "suggested" and .overview == 0' 'no name was suggested'
+ipc panel contexts
+expect '.panel == "contexts" and .overview == 2 and .controls == 0' 'the overview did not open on its own'
+ipc rename 1 'Chess'
+expect '.name == "Chess" and .nameKind == "own"' 'a typed name did not win'
+ipc panel contexts
+expect '.panel == "" and .overview == 0' 'the overview did not close'
+for _ in $(seq 1 30); do jq -e '.workspaceNames["1"] == "Chess"' "$XDG_CONFIG_HOME/blankweave/shell.json" > /dev/null && break; sleep 0.1; done
+jq -e '.workspaceNames == {"1": "Chess"} and .bar.style == "frame"' "$XDG_CONFIG_HOME/blankweave/shell.json" > /dev/null || { echo 'Frame: the name was not saved' >&2; exit 1; }
+ipc rename 1 ''
+expect '.name == "chaturanga" and .nameKind == "suggested"' 'clearing did not bring the suggestion back'
+# Resting on the name opens the same overview without the keyboard.
+ipc point 60 10
+expect '.peek and .overview == 2 and .panel == ""' 'pointing at the name did not open the overview'
+ipc point 500 5000
+
 # An empty workspace shows the wallpaper, so the margin turns to glass.
 compositor 2
 echo 'workspacev2>>2,2' >&9
@@ -189,7 +210,7 @@ assert 'ExclusionMode.Ignore' in canvas and 'WlrKeyboardFocus.None' in canvas
 assert 'WlrLayershell.layer: WlrLayer.Overlay' in (shell / 'Bar/Bar.qml').read_text(), 'the bar must not switch layers'
 entry = (shell / 'shell.qml').read_text()
 assert 'model: root.framed ? Quickshell.screens : []' in entry
-assert entry.count('WindowMap {') == 1 and 'WindowMap { enabled: root.framed }' in entry
+assert entry.count('WindowMap {') == 1 and 'WindowMap { enabled: root.preferences.ready }' in entry
 assert 'property string style: "islands"' in (shell / 'Services/ShellPreferences.qml').read_text()
 # Everything the bar flags as needing attention has words for the live slot.
 for path in (shell / 'Modules').glob('*Widget.qml'):

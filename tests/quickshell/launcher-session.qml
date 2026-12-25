@@ -149,6 +149,16 @@ ShellRoot {
     // Windows come from one compositor read per open, are listed only for a
     // query, and sit between applications and Settings rows.
     function checkWindows() {
+        launcher.workspaces.lua = true
+        launcher.workspaces.contexts = ({ label: id => id === 2 ? ({ text: "Chess", kind: "own" }) : ({ text: "Workspace " + id, kind: "number" }) })
+        check(launcher.workspaces.results("").length === 0, "Named workspaces wait for a query")
+        const named = launcher.workspaces.results("chess")
+        check(named.length === 1 && named[0].title === "Chess" && named[0].subtitle === "Workspace 2", "A named workspace is found by its name")
+        const summoned = []
+        launcher.workspaces.dispatch = request => summoned.push(request)
+        launcher.workspaces.action(named[0]).run()
+        check(summoned[0] === "hl.dsp.focus({ workspace = 2, on_current_monitor = true })", "A named workspace is summoned")
+        launcher.workspaces.contexts = null
         launcher.windows.lua = true
         launcher.windows.dispatch = request => test.dispatched.push(request)
         launcher.windows.lookup = id => id === "theme-app" ? ({name: "Theme studio", icon: "preferences-desktop-theme"}) : null

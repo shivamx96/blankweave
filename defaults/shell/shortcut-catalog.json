@@ -551,6 +551,13 @@
     "repeat": false
   },
   {
+    "id": "panel-contexts",
+    "label": "Open workspace overview",
+    "group": "Panels",
+    "default": "SUPER + CTRL + W",
+    "repeat": false
+  },
+  {
     "id": "notification-dismiss",
     "label": "Dismiss newest notification",
     "group": "Notifications",

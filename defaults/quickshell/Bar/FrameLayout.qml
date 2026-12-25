@@ -18,8 +18,10 @@ Item {
     readonly property var rightSpan: ({"x": tail.x, "width": tail.width})
 
     readonly property var entry: Frame.pick(widgets(controls))
-    // The clock's own panel has nothing to do with the controls.
-    readonly property bool panelOpen: bar.visibilityHolds.some(panel => panel.panelId !== "clock")
+    // The clock's panel and the workspace overview have nothing to do with the controls.
+    readonly property bool panelOpen: bar.visibilityHolds.some(panel => !["clock", "contexts"].includes(panel.panelId))
+    // The pointer is on the workspaces, which opens their overview.
+    readonly property bool placesPointed: places.pointed
     property bool revealed: false
     readonly property bool pointed: tailHover.hovered || panelOpen
     // Set while the controls show, so news arriving then cannot move them.

@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell.Hyprland
 import "FrameModel.js" as Frame
 
-// Where every window is, for the frame's miniatures. Hyprland's client data is
+// Where every window is, for miniatures and workspace names. Hyprland's client data is
 // a snapshot that Quickshell refreshes on request, so ask once per burst of
 // window events and never poll. A resize sends no event; the miniature catches
 // up with the next one.
