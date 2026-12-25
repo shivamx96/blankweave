@@ -13,6 +13,7 @@ ShellRoot {
     property QtObject preferences: QtObject {
         property bool ready: true
         property string writeError: ""
+        property bool shortcutLegend: true
         property QtObject bar: QtObject {
             property string position: "top"
             property string visibilityMode: "always"
@@ -48,6 +49,11 @@ ShellRoot {
                     test.check(test.preferences.bar.position === "bottom", "Bar did not use shared preferences")
                     backend.apply("bar-visibility", 2)
                     test.check(test.preferences.bar.visibilityMode === "auto-hide", "Visibility mapping failed")
+                    test.check(backend.selection("shortcut-legend") === 0, "The legend preference did not read as on")
+                    backend.apply("shortcut-legend", 1)
+                    test.check(test.preferences.shortcutLegend === false && backend.selection("shortcut-legend") === 1, "The legend switch did not turn off")
+                    backend.apply("shortcut-legend", 0)
+                    test.check(test.preferences.shortcutLegend === true, "The legend switch did not turn on")
                     backend.apply("bar-position", 99)
                     test.check(test.preferences.bar.position === "bottom", "Invalid value accepted")
                     test.preferences.ready = false

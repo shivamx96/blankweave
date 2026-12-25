@@ -83,6 +83,13 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
+    name = "glass-blankweave-legend",
+    match = { namespace = "^blankweave-legend$" },
+    blur = true,
+    ignore_alpha = 0.2,
+})
+
+hl.layer_rule({
     name = "glass-blankweave-voxtype-transcript",
     match = { namespace = "^blankweave-voxtype-transcript$" },
     blur = true,

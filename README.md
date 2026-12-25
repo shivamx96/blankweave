@@ -109,6 +109,12 @@ change them; these are the bundled defaults:
 | `Super+Ctrl+D` | Open display panel <!-- shortcut:panel-display --> |
 | `Super+BackSpace` | Dismiss newest notification <!-- shortcut:notification-dismiss --> |
 
+Hold `Super` by itself for a moment to see what it opens: a legend of the
+current keys, including any changed in Settings, appears on the focused display
+and leaves when a key is pressed, a drag starts, or `Super` is released. A chord or a
+`Super`+drag made straight away never shows it. Turn it off under Settings ›
+Input & Accessibility › "Show shortcuts while Super is held".
+
 The bar exposes workspaces, device controls, notifications, hardware meters and
 power, with optional profile/application indicators. Click an entry to open its
 panel; the Super+Ctrl keys above open common panels on the focused display.

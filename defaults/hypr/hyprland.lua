@@ -2,6 +2,8 @@ local config_dir = os.getenv("HOME") .. "/.local/share/blankweave/hypr/"
 
 require(config_dir .. "env")
 require(config_dir .. "keybindings")
+-- The legend is a convenience: a compositor without its hooks keeps every key.
+pcall(require, config_dir .. "legend")
 require(config_dir .. "windowrules")
 require(config_dir .. "input")
 require(config_dir .. "animations")

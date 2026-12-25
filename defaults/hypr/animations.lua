@@ -21,6 +21,7 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 2.5, bezier = "easeO
 -- Exact namespace matches keep unrelated layer clients unaffected.
 hl.layer_rule({ match = { namespace = "^blankweave-bar$" }, no_anim = true })
 hl.layer_rule({ match = { namespace = "^blankweave-launcher$" }, no_anim = true })
+hl.layer_rule({ match = { namespace = "^blankweave-legend$" }, no_anim = true })
 hl.layer_rule({ match = { namespace = "^blankweave-low-battery$" }, no_anim = true })
 hl.layer_rule({ match = { namespace = "^blankweave-notifications$" }, no_anim = true })
 hl.layer_rule({ match = { namespace = "^blankweave-osd$" }, no_anim = true })
