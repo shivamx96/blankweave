@@ -7,6 +7,7 @@ import "Bar"
 import "Launcher"
 import "Modules"
 import "Services"
+import "Services/BarWidgets.js" as BarWidgets
 import "Settings"
 
 ShellRoot {
@@ -21,7 +22,11 @@ ShellRoot {
         onExited: root.reloadNotificationPolicy()
     }
 
-    property NotificationService notifications: NotificationService { idle: idleMonitor.isIdle }
+    property NotificationService notifications: NotificationService {
+        idle: idleMonitor.isIdle
+        // The slot speaks through the notifications widget, so only while that is in the bar.
+        activitiesElsewhere: root.framed && !BarWidgets.hidden(root.preferences.bar.hiddenWidgets).includes("notifications")
+    }
     // Hold a notification the user has not had the chance to see.
     IdleMonitor { id: idleMonitor; timeout: 120; enabled: root.notifications.displayedCount > 0 }
     function reloadNotificationPolicy() { root.notifications.reloadPolicy() }
@@ -82,6 +87,13 @@ ShellRoot {
         delegate: LegendOverlay { modelData: modelData; theme: root.theme; legend: root.legend; panels: root.panels }
     }
     property ActiveWindow activeWindow: ActiveWindow { }
+    // The frame style: window positions for its miniatures, and its background.
+    readonly property bool framed: preferences.ready && preferences.bar.style === "frame"
+    property WindowMap windowMap: WindowMap { enabled: root.framed }
+    Variants {
+        model: root.framed ? Quickshell.screens : []
+        delegate: FrameCanvas { theme: root.theme }
+    }
     property WirelessControls wireless: WirelessControls { wifi: root.wifi; bluetooth: root.bluetooth; connections: root.connections }
     property NetworkConnections connections: NetworkConnections { }
     property NetworkWifi wifi: NetworkWifi { }

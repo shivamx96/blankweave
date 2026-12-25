@@ -82,6 +82,7 @@ WidgetFrame {
         + (remainingSeconds > 0 ? "\n" + timeLabel() : "")
         + (root.power.ready && root.power.available ? "\n" + root.power.profileName : "")
     attention: batteryAvailable && !charging && percentage <= 15
+    live: attention ? {"kind": "battery", "text": "Battery " + percentage + "%"} : null
     active: batteryPanel.open
 
     onPressed: button => {

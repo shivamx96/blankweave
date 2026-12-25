@@ -13,6 +13,7 @@ WidgetFrame {
     iconOnly: true
     active: usagePanel.open
     attention: usage.low
+    live: attention ? {"kind": "needs", "text": "Agent allowance is low"} : null
     tooltip: {
         const lines = ["Coding agent usage"]
         for (const agent of root.usage.agents) {

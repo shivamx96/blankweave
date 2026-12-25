@@ -58,6 +58,7 @@ WidgetFrame {
     label: String(status.text ?? "—") + "%"
     active: cpuPanel.open
     attention: Number(status.temperature || 0) >= 90
+    live: attention ? {"kind": "resource", "text": "CPU " + Math.round(Number(status.temperature)) + " °C"} : null
     tooltip: String(status.tooltip || "CPU information unavailable") + "\nClick for live details"
 
     SharedPoller {

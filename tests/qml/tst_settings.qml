@@ -243,6 +243,11 @@ TestCase {
         compare(Catalog.searchSettings("shortcuts")[0].id, "shortcuts")
     }
 
+    function test_bar_style_search() {
+        for (const query of ["frame", "bar style", "islands", "minimal bar"])
+            verify(Catalog.searchSettings(query).some(row => row.id === "bar-style"), query)
+    }
+
     function test_cache_search_aliases() {
         for (const alias of ["cache", "disk space", "clean up", "paccache"])
             verify(Catalog.searchSettings(alias).some(row => row.id === "disk-usage"))

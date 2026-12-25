@@ -187,6 +187,8 @@ WidgetFrame {
     iconOnly: true
     active: tailscalePanel.open
     attention: running && (!loggedIn || String(status.error || "") !== "")
+    live: !attention ? null : loggedIn ? {"kind": "service", "text": "Tailscale has a problem"}
+        : {"kind": "needs", "text": "Tailscale sign-in required"}
     tooltip: !loggedIn
         ? "Tailscale sign-in required\nClick to authenticate"
         : (connected

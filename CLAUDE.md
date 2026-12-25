@@ -514,7 +514,7 @@ All scripts live in `defaults/shell/`, deployed to `~/.local/share/blankweave/sh
 
 ### Quickshell modules
 
-The bar is three floating glass islands in `defaults/quickshell/Bar/Bar.qml`.
+The default bar is three floating glass islands, in `defaults/quickshell/Bar/IslandsLayout.qml`.
 The left and right `WidgetSection`s and the centre `ClockCenteredLayout` keep
 their own layout; a `Components/BarIsland.qml` behind each hugs its span plus
 `islandPadding` (the centre one covers clock and weather together, while the
@@ -547,8 +547,41 @@ selected edge, separate from the painted bar. The input region follows the slide
 animation while the painted bar moves completely offscreen and fades with its
 visible height, preventing its accent border from lingering at the edge. Reveal
 eases out and concealment eases in. An open control popup holds the bar visible
-until it closes. A bar on a fullscreen workspace uses the overlay layer so the
-always-visible policy and both reveal strips remain above the fullscreen client.
+until it closes. The bar is always on the overlay layer, so the
+always-visible policy and both reveal strips remain above a fullscreen client.
+Never switch the layer on demand: the change waits for the surface's next
+frame, which Hyprland withholds from a `top` layer under a fullscreen client.
+Hover that holds the bar out is read from the content as well as the strip,
+because a widget sliding under the pointer takes it from the strip.
+
+The bar has two styles, `bar.style` in `shell.json` (`islands`, the default, or
+`frame`). `Bar.qml` owns the surface, visibility, input mask, holds, and tooltip
+for both and loads `Bar/IslandsLayout.qml` or `Bar/FrameLayout.qml` into its
+band; a layout supplies `leftSpan`, `centerSpan`, `rightSpan`, and
+`hitBounds(target)`. The frame is a margin of `theme.frameHeight` with no
+islands: `FramePlaces` on the left (workspace, a miniature of its windows, other
+workspaces in use, and the empty ones only under the pointer), the clock, and
+one `LiveSlot` at the end. Every bar widget is still loaded there, at zero
+opacity rather than invisible, because the widgets feed the live slot and anchor
+the panels that keys open; the controls appear under the pointer or while a
+panel is open, and what the slot shows is frozen meanwhile so nothing moves. A
+widget reports to the slot through `WidgetFrame.live` (`{kind, text}`), and
+`Services/FrameModel.js` owns the kinds, their order, and their level; a widget
+that sets `attention` must set `live` too, and a stale reading never counts.
+A running activity has no card in the frame, because the slot shows it; its
+result still gets one. Pinned windows follow every workspace, so they are
+neither work nor part of the miniature (`FrameModel.occupied`).
+The low-battery warning, OSD, dictation transcript, and notification cards keep
+their own toasts in both styles. `Services/WindowMap.qml`, one instance on
+`ShellRoot`, refreshes window positions once per burst of compositor events and
+never polls; Hyprland sends no event for a resize, so the miniature catches up
+with the next one. `Bar/FrameCanvas.qml` (`blankweave-canvas`, on the bottom
+layer, without input) covers the wallpaper with the canvas colour while the
+display's workspace has windows, and the margin turns from canvas to the bar's
+glass when it has none. `Services/Workspaces.js` builds the workspace dispatch
+for both styles. `tests/frame.sh` runs the real bar offscreen against
+`tests/fixtures/hyprland-ipc.py`; layer order, blur, and pointer reveal need a
+live compositor.
 
 Bar icons share one optical size, `theme.barIconSize` — every glyph and mark
 carries about 15.8px of ink on its long axis. A Nerd Font glyph fills roughly
@@ -900,7 +933,7 @@ while N is already showing on the focused monitor dispatches
 `hl.dsp.workspace.move({ monitor = "+1" })` instead, sending it on to the next
 monitor with focus following, so repeated presses cycle a workspace through
 the displays; the keybinding is a Lua function (`summon_workspace` in
-`keybindings.lua`) and the bar mirrors that logic in `activateWorkspace`,
+`keybindings.lua`) and the bar mirrors that logic in `Services/Workspaces.js`,
 so keep the two in step. Each bar's
 `WorkspacesWidget` starts with the 1–5 placeholders and adds existing ids 6–10
 on its monitor (or with no monitor name), omitting any workspace assigned to

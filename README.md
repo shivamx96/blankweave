@@ -121,6 +121,15 @@ panel; the Super+Ctrl keys above open common panels on the focused display.
 Tab/Shift+Tab move through controls, arrows adjust or navigate, Enter/Space
 activate, and Escape closes. Power actions that discard work require confirmation.
 
+Settings › Appearance › Desktop bar › Style offers a quieter alternative, Frame.
+There is no bar: the screen's margin shows the current workspace with a small
+map of its windows, the other workspaces in use, and the time. The far end stays
+empty until something needs you, such as a low battery, a live microphone, or a
+running [activity](#activities); it names the most important one, and clicking it
+opens its panel. Point at that end for the usual controls; the panel keys work
+as before. A plain background covers the wallpaper while a workspace has
+windows. Position and Visibility apply to both styles.
+
 The launcher searches installed desktop entries, open windows, Settings rows
 and a fixed set of system actions; choosing a window switches to it. It also
 offers clipboard history with Ctrl+Tab to switch views. It is not a general shell-command runner. Browser and file keys use the
