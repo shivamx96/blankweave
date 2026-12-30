@@ -267,6 +267,17 @@ Blankweave release versions.
 - Keep the bar steady while the pointer rests on it in the hiding modes.
   The minimum supported configuration rollback release remains `0.1.0`.
 
+## 0.16.1
+
+- Keep the workspaces in number order in Frame. Switching moves only the
+  highlight; the current workspace used to jump to the front of the row.
+- Fill the current workspace's whole block with the accent colour, name
+  included, and always show empty workspaces, in quieter text.
+- Put the small map of the current windows before the numbers, in a fixed
+  place. An empty workspace shows an empty outline. Clicking the map or the
+  current workspace opens the overview.
+  The minimum supported configuration rollback release remains `0.1.0`.
+
 Install and update select the highest stable SemVer annotated `vX.Y.Z` tag
 reachable from `origin/main` whose commit's `VERSION` matches. Unreleased main
 commits, lightweight tags, mismatched tags, and off-main tags are ignored.
