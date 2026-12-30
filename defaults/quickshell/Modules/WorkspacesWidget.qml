@@ -9,31 +9,6 @@ Item {
     required property var bar
     required property var theme
 
-    // Each bar starts with the 1-5 placeholders and adds existing ids 6-10
-    // on its own monitor (or with no monitor name), omitting any workspace
-    // assigned to another monitor whether visible or not, and ids outside 1-10.
-    // Super+N or a click pulls a workspace over from elsewhere, and
-    // clicking the one already showing here sends it on to the next monitor.
-    readonly property var workspaceIds: {
-        const ids = [1, 2, 3, 4, 5]
-        const screenName = String((root.bar.screen && root.bar.screen.name) || "")
-        const values = Hyprland.workspaces ? Hyprland.workspaces.values : []
-        for (let index = 0; index < values.length; index++) {
-            const workspace = values[index]
-            const workspaceId = workspace.id
-            if (workspaceId < 1 || workspaceId > 10)
-                continue
-            const monitorName = workspace.monitor ? String(workspace.monitor.name || "") : ""
-            const elsewhere = monitorName !== "" && monitorName !== screenName
-            const position = ids.indexOf(workspaceId)
-            if (elsewhere && position !== -1)
-                ids.splice(position, 1)
-            else if (!elsewhere && position === -1)
-                ids.push(workspaceId)
-        }
-        return ids.sort((left, right) => left - right)
-    }
-
     function workspaceById(workspaceId) {
         const values = Hyprland.workspaces ? Hyprland.workspaces.values : []
         for (let index = 0; index < values.length; index++) {
@@ -89,7 +64,7 @@ Item {
 
         Repeater {
             id: workspaceButtons
-            model: root.workspaceIds
+            model: root.bar.workspaceIds
 
             Item {
                 id: workspaceButton

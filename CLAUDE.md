@@ -559,9 +559,9 @@ The bar has two styles, `bar.style` in `shell.json` (`islands`, the default, or
 for both and loads `Bar/IslandsLayout.qml` or `Bar/FrameLayout.qml` into its
 band; a layout supplies `leftSpan`, `centerSpan`, `rightSpan`, and
 `hitBounds(target)`. The frame is a margin of `theme.frameHeight` with no
-islands: `FramePlaces` on the left (workspace, a miniature of its windows, other
-workspaces in use, and the empty ones only under the pointer), the clock, and
-one `LiveSlot` at the end. Every bar widget is still loaded there, at zero
+islands: `FramePlaces` on the left (a miniature of this display's windows, then
+the numbered workspaces with the active one filled in `accentBright`), the
+clock, and one `LiveSlot` at the end. Every bar widget is still loaded there, at zero
 opacity rather than invisible, because the widgets feed the live slot and anchor
 the panels that keys open; the controls appear under the pointer or while a
 panel is open, and what the slot shows is frozen meanwhile so nothing moves. A
@@ -588,10 +588,15 @@ be private and changes constantly. A suggestion holds while any window it came
 from remains, except that a project replaces an application's name; suggestions
 are never saved, are cut to their first word (`SHORT_NAMES` holds the few
 applications whose first word says little), and are drawn in `textMuted`. The
-frame keeps the number beside a name, because it is the key that leads there. `Bar/ContextMap.qml` is the
+frame shows names beside their numbers when space allows. On narrow displays
+or with many names, the active name follows the buttons so a focus change
+keeps every button in place. The miniature before them has a fixed slot the
+shape of the screen: windows beyond its edges shrink to fit, and an empty
+workspace leaves the screen's outline. Its focused window is `textMuted`, so the
+active workspace is the only accent in the row. `Bar/ContextMap.qml` is the
 overview, with still window pictures taken when it opens. `ContextsPanel`
 (panel id `contexts`, `Super+Ctrl+W`) holds it with the name field, and
-`ContextsPeek` shows it under a pointer resting on the frame's name, without a
+`ContextsPeek` shows it under a pointer resting on the frame's workspaces, without a
 grab and never beside an open panel. `ContextsProvider` lists named workspaces
 in the launcher. `tests/frame.sh` runs the real bar offscreen against
 `tests/fixtures/hyprland-ipc.py`; layer order, blur, and pointer reveal need a
@@ -948,9 +953,10 @@ while N is already showing on the focused monitor dispatches
 monitor with focus following, so repeated presses cycle a workspace through
 the displays; the keybinding is a Lua function (`summon_workspace` in
 `keybindings.lua`) and the bar mirrors that logic in `Services/Workspaces.js`,
-so keep the two in step. Each bar's
-`WorkspacesWidget` starts with the 1–5 placeholders and adds existing ids 6–10
-on its monitor (or with no monitor name), omitting any workspace assigned to
+so keep the two in step. In Frame, clicking the highlighted number or its
+miniature opens the workspace overview. Both styles use `Workspaces.ids` for
+the numbered buttons. Each bar starts with placeholders 1–5 and adds existing
+ids 6–10 on its monitor (or with no monitor name), omitting any workspace assigned to
 another monitor whether visible or not, and all ids outside 1–10. Under the Lua
 config, `hyprctl dispatch` takes Lua and the
 Hyprlang dispatcher names are rejected; the Lua option table is not validated,

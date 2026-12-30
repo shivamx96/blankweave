@@ -131,6 +131,8 @@ ShellRoot {
             const at = name => root.find(bar.contentItem, name)
             const controls = at("frameControls"), pill = at("frameLivePill"), map = at("frameMiniature"), margin = at("frameMargin")
             const layout = controls ? controls.parent.parent : null
+            const buttons = at("frameWorkspaces")
+            const numbers = buttons ? buttons.children.map(item => root.find(item, "frameNumber")).filter(Boolean) : []
             return JSON.stringify({
                 "style": root.preferences.bar.style, "framed": bar.framed, "height": bar.implicitHeight,
                 "zone": bar.exclusiveZone, "shown": bar.barShown, "occupied": bar.occupied,
@@ -141,6 +143,10 @@ ShellRoot {
                 "level": layout && layout.slotEntry ? layout.slotEntry.level : "",
                 "pill": pill ? pill.opacity : -1,
                 "windows": map && map.visible ? map.children.length - 1 : 0,
+                "numbers": numbers.map(item => item.text),
+                "highlighted": numbers.filter(item => Qt.colorEqual(item.color, root.theme.canvas)).map(item => item.text),
+                "mapX": map ? map.mapToItem(null, 0, 0).x : -1, "mapWidth": map ? map.width : -1,
+                "positions": numbers.map(item => item.mapToItem(null, 0, 0).x),
                 "leftEnd": bar.leftSpan.x + bar.leftSpan.width, "rightStart": bar.rightSpan.x, "rightEnd": bar.rightSpan.x + bar.rightSpan.width,
                 "name": at("frameName") ? at("frameName").text : "", "nameKind": root.contexts.label(1).kind,
                 "overview": bar.overviewCards, "peek": bar.peekShown,
@@ -156,6 +162,7 @@ ShellRoot {
         function activity(request: string): string { return JSON.stringify(root.notifications.activityRequest(request)) }
         function panel(id: string): void { root.panels.request(id) }
         function point(x: int, y: int): void { pointer.mouseMove(bars.instances[0].contentItem, x, y, 0, Qt.NoButton, Qt.NoModifier) }
+        function tap(x: int, y: int): void { pointer.mouseClick(bars.instances[0].contentItem, x, y, Qt.LeftButton, Qt.NoModifier, 0) }
         function rename(id: int, text: string): void { root.contexts.rename(id, text) }
         function click(): void {
             const layout = root.find(bars.instances[0].contentItem, "frameControls").parent.parent

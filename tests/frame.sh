@@ -73,7 +73,9 @@ def workspace(number, windows):
 
 
 clients = [client('0xa1', 1, 4, 38, 950, 858), client('0xa2', 1, 962, 38, 634, 858),
-           client('0xa3', 1, 500, 300, 300, 200, True), client('0xb1', 3, 4, 38, 1592, 858),
+           client('0xa3', 1, 500, 300, 300, 200, True),
+           # Wider than the screen, as in a scrolling layout.
+           client('0xb1', 3, -800, 38, 3200, 858),
            # A pinned overlay is on whichever workspace shows.
            client('0xc1', active, 1500, 400, 72, 120, True, True)]
 print(json.dumps({
@@ -158,17 +160,38 @@ for _ in $(seq 1 30); do jq -e '.workspaceNames["1"] == "Chess"' "$XDG_CONFIG_HO
 jq -e '.workspaceNames == {"1": "Chess"} and .bar.style == "frame"' "$XDG_CONFIG_HOME/blankweave/shell.json" > /dev/null || { echo 'Frame: the name was not saved' >&2; exit 1; }
 ipc rename 1 ''
 expect '.name == "chaturanga" and .nameKind == "suggested"' 'clearing did not bring the suggestion back'
+# Read the actual labels and their screen positions, including empty slots.
+ordered='.numbers == ["1","2","3","4","5"]'
+expect "$ordered and .highlighted == [\"1\"]" 'the workspace numbers are out of order'
+expect '.mapX == 14 and .mapWidth == 25 and .mapX + .mapWidth < .positions[0]' 'the miniature is not in its slot before the numbers'
+ipc tap 20 17
+expect '.panel == "contexts" and .overview == 2' 'clicking the miniature did not open the overview'
+ipc panel contexts
+expect '.panel == ""' 'the overview stayed after clicking the miniature'
+stable="$ordered and .positions == $(ipc dump | jq -c .positions)"
 # Resting on the name opens the same overview without the keyboard.
 ipc point 60 10
 expect '.peek and .overview == 2 and .panel == ""' 'pointing at the name did not open the overview'
+expect "$stable" 'hovering moved the workspace numbers'
 ipc point 500 5000
 
+# Switching between two occupied workspaces moves only the highlight.
+compositor 3
+echo 'workspacev2>>3,3' >&9
+expect "$stable and .highlighted == [\"3\"] and .windows == 1" 'selecting workspace 3 moved the numbers'
+ipc tap "$(ipc dump | jq '(.positions[2] + 3) | floor')" 10
+expect '.panel == "contexts" and .overview == 2' 'clicking the highlighted number did not open the overview'
+ipc panel contexts
+ipc point 500 5000
 # An empty workspace shows the wallpaper, so the margin turns to glass.
 compositor 2
 echo 'workspacev2>>2,2' >&9
 expect '.occupied == false and .windows == 0 and .margin == "glass"' 'an empty workspace kept the canvas'
+expect "$stable and .highlighted == [\"2\"]" 'selecting empty workspace 2 moved the numbers'
+compositor 1
 echo 'workspacev2>>1,1' >&9
 expect '.occupied and .windows == 3 and .margin == "canvas"' 'the working view did not come back'
+expect "$stable and .highlighted == [\"1\"]" 'workspace 1 did not light up in place'
 
 # Auto-hide reserves nothing, and the islands return whole.
 ipc point 500 5000
