@@ -63,13 +63,14 @@ TestCase {
         compare(Frame.miniature([], null, 16, 120).windows.length, 0)
     }
 
-    function test_places() {
-        const all = [{ id: 7, monitor: "A", occupied: true }, { id: 2, monitor: "A", occupied: true }, { id: 3, monitor: "B", occupied: true },
-            { id: 1, monitor: "A", occupied: true }, { id: 4, monitor: "A", occupied: false }, { id: -98, monitor: "A", occupied: true }, { id: 12, monitor: "A", occupied: true }]
-        const places = Frame.places(all, "A", 1)
-        compare(places.used, [2, 7])
-        // Workspace 3 is on the other display, so it is not offered as empty.
-        compare(places.empty, [4, 5])
+    function test_workspace_order() {
+        const a = { name: "A" }, b = { name: "B" }
+        const all = [{ id: 10, monitor: a }, { id: 2, monitor: a }, { id: 3, monitor: b },
+            { id: 7, monitor: null }, { id: 8, monitor: b }, { id: -98, monitor: a }, { id: 12, monitor: a }]
+        compare(Workspaces.ids([], "A"), [1, 2, 3, 4, 5])
+        compare(Workspaces.ids(all, "A"), [1, 2, 4, 5, 7, 10])
+        compare(Workspaces.ids(all, "B"), [1, 3, 4, 5, 7, 8])
+        compare(Workspaces.ids(all.reverse(), "A"), [1, 2, 4, 5, 7, 10])
     }
 
     function test_summon_matches_the_keys() {

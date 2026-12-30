@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import "../Components"
 import "../Modules"
 import "../Services/FrameModel.js" as Frame
+import "../Services/Workspaces.js" as Workspaces
 
 PanelWindow {
     id: root
@@ -38,6 +39,8 @@ PanelWindow {
             : "always"
     }
     readonly property var hyprlandMonitor: Hyprland.monitorFor(root.modelData)
+    readonly property var workspaceIds: Workspaces.ids(Hyprland.workspaces ? Hyprland.workspaces.values : [],
+        (root.screen && root.screen.name) || "")
     readonly property bool fullscreenHere: Boolean(hyprlandMonitor
         && hyprlandMonitor.activeWorkspace
         && hyprlandMonitor.activeWorkspace.hasFullscreen)

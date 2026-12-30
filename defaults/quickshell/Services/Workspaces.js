@@ -1,5 +1,19 @@
 .pragma library
 
+// Both bar styles keep 1–5 in place and add existing workspaces up to 10.
+// Leave out anything assigned to a different display, even when hidden.
+function ids(workspaces, screenName) {
+    const here = new Set([1, 2, 3, 4, 5])
+    for (const workspace of workspaces) {
+        const id = workspace.id
+        if (!(id >= 1 && id <= 10)) continue
+        const monitor = workspace.monitor ? workspace.monitor.name : ""
+        if (monitor && monitor !== screenName) here.delete(id)
+        else here.add(id)
+    }
+    return Array.from(here).sort((a, b) => a - b)
+}
+
 // The dispatch that brings a workspace to the focused monitor, or sends the one
 // already showing there on to the next monitor. Mirrors summon_workspace in
 // hypr/keybindings.lua; keep the two in step.

@@ -76,17 +76,3 @@ function miniature(rows, screen, height, limit) {
         .map(window => Object.assign(box(window.x, window.y, window.width, window.height), { address: window.address }))
     return { width: Math.round((right - left) * scale), view: box(screen.x, screen.y, screen.width, screen.height), windows: windows }
 }
-
-// The other workspaces on this display: those with windows first, then the
-// empty ones up to five, which are only offered under the pointer. Showing the
-// empty ones therefore never moves the rest.
-function places(workspaces, screenName, active) {
-    const used = [], elsewhere = []
-    for (const workspace of workspaces) {
-        if (!(workspace.id >= 1 && workspace.id <= 10)) continue
-        if (workspace.monitor && workspace.monitor !== screenName) elsewhere.push(workspace.id)
-        else if (workspace.occupied && workspace.id !== active) used.push(workspace.id)
-    }
-    const empty = [1, 2, 3, 4, 5].filter(id => id !== active && !used.includes(id) && !elsewhere.includes(id))
-    return { used: used.sort((a, b) => a - b), empty: empty }
-}

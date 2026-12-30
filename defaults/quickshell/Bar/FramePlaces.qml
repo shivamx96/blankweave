@@ -4,8 +4,8 @@ import Quickshell.Hyprland
 import "../Services/FrameModel.js" as Frame
 import "../Services/Workspaces.js" as Workspaces
 
-// Where you are: this display's workspace, a miniature of its windows, and the
-// other workspaces that have some. Pointing at it offers the empty ones too.
+// What is on this display, then every workspace in number order. The miniature
+// has a fixed slot, so only the highlight moves when the focus changes.
 Item {
     id: root
 
@@ -16,28 +16,47 @@ Item {
     readonly property var workspace: monitor ? monitor.activeWorkspace : null
     readonly property int activeId: workspace ? workspace.id : 0
     readonly property var contexts: bar.shell.contexts || null
-    readonly property var activeName: !workspace ? ({ "text": "", "kind": "number" })
-        : contexts && activeId >= 1 && activeId <= 10 ? contexts.label(activeId)
-        : ({ "text": workspace.name || "Workspace " + activeId, "kind": "number" })
     readonly property bool pointed: hover.hovered
-    // A few names fit beside the clock; past that the others are numbers.
-    readonly property bool spelled: places.used.length <= 3 && bar.width >= 1600
+    readonly property var names: {
+        const labels = {}
+        if (contexts) {
+            for (const id of bar.workspaceIds) {
+                const label = contexts.label(id)
+                if (label.kind !== "number") labels[id] = label
+            }
+        }
+        return labels
+    }
+    // The screen's own shape. Windows beyond its edges shrink to fit the slot,
+    // because a wider miniature would push the numbers along.
+    readonly property int mapHeight: 14
+    readonly property int mapWidth: bar.screen && bar.screen.height > 0
+        ? Math.round(mapHeight * bar.screen.width / bar.screen.height) : 25
+    readonly property int numberWidth: 24
+    readonly property int nameCount: Object.keys(names).length
+    readonly property real buttonSpace: bar.centerSpan.x - x - theme.spacing("section") - mapWidth - row.spacing
+    readonly property int namedButtonLimit: Math.floor((buttonSpace - (bar.workspaceIds.length - nameCount) * numberWidth)
+        / Math.max(1, nameCount))
+    // On smaller screens or with many names, show just the active name after the numbers.
+    readonly property bool spelled: bar.width >= 1600 && nameCount <= 4
+    readonly property var detail: {
+        if (!workspace) return null
+        if (activeId < 1 || activeId > 10)
+            return { text: workspace.name || "Workspace " + activeId, kind: "number" }
+        return spelled ? null : names[activeId] || null
+    }
     readonly property string focusedAddress: bar.shell.activeWindow ? bar.shell.activeWindow.focusedAddress : ""
-    readonly property var places: Frame.places((Hyprland.workspaces ? Hyprland.workspaces.values : []).map(item => ({
-        "id": item.id, "monitor": item.monitor ? String(item.monitor.name || "") : "",
-        "occupied": Frame.occupied(item)
-    })), String((bar.screen && bar.screen.name) || ""), activeId)
     readonly property var map: Frame.miniature((bar.shell.windowMap ? bar.shell.windowMap.rows : [])
-        .filter(window => window.workspace === activeId), bar.screen, 14, 120)
+        .filter(window => window.workspace === activeId), bar.screen, mapHeight, mapWidth)
 
     implicitWidth: row.implicitWidth
     function keyLabel(id) { return id === 10 ? "0" : String(id) }
 
     HoverHandler { id: hover }
-    // The name and the miniature open the overview with its name field.
+    // The miniature and the trailing name, on either side of the buttons, open
+    // the same overview as the active one.
     MouseArea {
-        width: others.x
-        height: parent.height
+        anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
         onClicked: root.bar.toggleContexts()
     }
@@ -47,111 +66,113 @@ Item {
         height: parent.height
         spacing: root.theme.spacing("md")
 
+        // An empty workspace is an empty screen, so the slot never looks missing.
         Rectangle {
-            anchors.verticalCenter: parent.verticalCenter
-            width: 6; height: 6; radius: 3
-            color: root.theme.accentBright
-        }
-        // The number is the key that leads here, so a name never replaces it.
-        Text {
-            anchors.verticalCenter: parent.verticalCenter
-            visible: root.activeName.kind !== "number"
-            text: root.keyLabel(root.activeId)
-            color: root.theme.textMuted
-            font.family: root.theme.fontFamily
-            font.pixelSize: root.theme.smallTextSize
-        }
-        Text {
-            anchors.verticalCenter: parent.verticalCenter
-            objectName: "frameName"
-            width: Math.min(implicitWidth, 200)
-            text: root.activeName.text
-            textFormat: Text.PlainText
-            elide: Text.ElideRight
-            // A suggested name is quieter than one the user chose.
-            color: root.activeName.kind === "suggested" ? root.theme.textMuted : root.theme.text
-            font.family: root.theme.fontFamily
-            font.pixelSize: root.theme.textSize
-            font.weight: Font.DemiBold
-        }
-        Item {
             id: miniature
             objectName: "frameMiniature"
             anchors.verticalCenter: parent.verticalCenter
-            visible: root.map.windows.length > 0
-            width: root.map.width
-            height: 14
+            width: root.mapWidth
+            height: root.mapHeight
+            radius: 2
+            color: "transparent"
+            border.width: root.map.windows.length > 0 ? 0 : 1
+            border.color: root.theme.outlineStrong
 
             Repeater {
                 model: root.map.windows
                 Rectangle {
                     required property var modelData
                     readonly property bool focused: root.focusedAddress !== "" && modelData.address === root.focusedAddress
-                    // The focused window is filled and the rest are outlines, so
-                    // colour is not the only difference. A pixel between them.
+                    // The focused window is filled and the rest are outlines, a
+                    // pixel apart. Accent is left to the active workspace.
                     x: modelData.x; y: modelData.y
                     width: Math.max(2, modelData.width - 1); height: Math.max(2, modelData.height - 1)
                     radius: 2
-                    color: focused ? root.theme.accentBright : root.theme.canvas
+                    color: focused ? root.theme.textMuted : root.theme.canvas
                     border.width: 1
-                    border.color: focused ? root.theme.accentBright : root.theme.textMuted
+                    border.color: root.theme.textMuted
                 }
             }
         }
         Row {
-            id: others
+            id: buttons
+            objectName: "frameWorkspaces"
             height: parent.height
 
             Repeater {
-                model: hover.hovered ? root.places.used.concat(root.places.empty) : root.places.used
+                model: root.bar.workspaceIds
                 Item {
                     id: place
                     required property int modelData
-                    readonly property bool used: root.places.used.includes(modelData)
-                    readonly property var name: root.contexts && used && root.spelled ? root.contexts.label(modelData) : null
-                    readonly property bool named: name !== null && name.kind !== "number"
-                    width: named ? Math.ceil(number.width + label.width) + 5 + 16 : 24
+                    readonly property bool selected: modelData === root.activeId
+                    readonly property bool used: root.contexts && root.contexts.workspaces.some(item =>
+                        item.id === place.modelData && item.occupied)
+                    readonly property var name: root.spelled ? root.names[modelData] || null : null
+                    readonly property int padding: 8
+                    width: name ? Math.ceil(label.x + label.width) + padding : root.numberWidth
                     height: parent.height
 
                     Rectangle {
                         anchors.centerIn: parent
                         width: parent.width; height: root.theme.widgetHeight - 6
                         radius: root.theme.widgetRadius
-                        color: mouse.pressed ? root.theme.surfacePressed : mouse.containsMouse ? root.theme.surfaceHover : root.theme.stateFillClear
+                        color: place.selected ? root.theme.accentBright : mouse.pressed ? root.theme.surfacePressed
+                            : mouse.containsMouse ? root.theme.surfaceHover : root.theme.stateFillClear
                         Behavior on color { ColorAnimation { duration: root.theme.motionDuration; easing.type: root.theme.motionEasing } }
                     }
                     Text {
                         id: number
-                        visible: place.named
-                        x: 8
+                        objectName: "frameNumber"
+                        x: place.name ? place.padding : (parent.width - width) / 2
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.keyLabel(place.modelData)
-                        color: root.theme.textMuted
+                        color: place.selected ? root.theme.canvas
+                            : place.used && !place.name ? root.theme.text : root.theme.textMuted
                         font.family: root.theme.fontFamily
                         font.pixelSize: root.theme.smallTextSize
+                        font.weight: place.used && !place.name ? Font.DemiBold : Font.Normal
                     }
                     Text {
                         id: label
-                        x: place.named ? number.x + number.width + 5 : (parent.width - width) / 2
+                        objectName: place.selected && place.name ? "frameName" : ""
+                        visible: place.name !== null
+                        x: place.padding + number.width + 5
                         anchors.verticalCenter: parent.verticalCenter
-                        width: Math.min(implicitWidth, 110)
-                        text: place.named ? place.name.text : root.keyLabel(place.modelData)
+                        width: Math.max(0, Math.min(implicitWidth, 110, root.namedButtonLimit - x - place.padding))
+                        text: place.name ? place.name.text : ""
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
-                        color: place.used && !(place.named && place.name.kind === "suggested") ? root.theme.text : root.theme.textMuted
+                        color: place.selected ? root.theme.canvas
+                            : place.name && place.name.kind === "suggested" ? root.theme.textMuted : root.theme.text
                         font.family: root.theme.fontFamily
                         font.pixelSize: root.theme.smallTextSize
-                        font.weight: place.used ? Font.DemiBold : Font.Normal
+                        font.weight: Font.DemiBold
                     }
                     MouseArea {
                         id: mouse
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: Hyprland.dispatch(Workspaces.summon(place.modelData, false, 0, Hyprland.usingLua))
+                        onClicked: {
+                            if (place.selected) root.bar.toggleContexts()
+                            else Hyprland.dispatch(Workspaces.summon(place.modelData, false, 0, Hyprland.usingLua))
+                        }
                     }
                 }
             }
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            objectName: visible ? "frameName" : ""
+            visible: root.detail !== null
+            width: Math.max(0, Math.min(implicitWidth, 200, root.buttonSpace - buttons.width - row.spacing))
+            text: root.detail ? root.detail.text : ""
+            textFormat: Text.PlainText
+            elide: Text.ElideRight
+            color: root.detail && root.detail.kind === "suggested" ? root.theme.textMuted : root.theme.text
+            font.family: root.theme.fontFamily
+            font.pixelSize: root.theme.textSize
+            font.weight: Font.DemiBold
         }
     }
 }

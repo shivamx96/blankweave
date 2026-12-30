@@ -123,24 +123,28 @@ Tab/Shift+Tab move through controls, arrows adjust or navigate, Enter/Space
 activate, and Escape closes. Power actions that discard work require confirmation.
 
 Settings › Appearance › Desktop bar › Style offers a quieter alternative, Frame.
-There is no bar: the screen's margin shows the current workspace with a small
-map of its windows, the other workspaces in use, and the time. The far end stays
-empty until something needs you, such as a low battery, a live microphone, or a
-running [activity](#activities); it names the most important one, and clicking it
-opens its panel. Point at that end for the usual controls; the panel keys work
-as before. A plain background covers the wallpaper while a workspace has
-windows. Position and Visibility apply to both styles.
+The screen's margin shows a small map of the current workspace's windows, the
+workspaces in numerical order, and the time. Switching workspaces moves the
+highlight and keeps the numbers in place. Empty slots appear in muted text.
+The far end stays empty until something needs you, such as a low battery, a
+live microphone, or a running [activity](#activities). It names the most
+important one. Click it to open its panel or point at that end for the usual
+controls. The panel keys work as before. A plain background covers the
+wallpaper while a workspace has windows. Position and Visibility apply to
+both styles.
 
 Workspaces have names as well as numbers. One with a project open in Zed, VS
 Code, a JetBrains IDE, or T3 Code is named after it, one where every window
 belongs to a single application after that, and anything else is just its number.
-These automatic names are one word; yours can be longer. Frame shows the number in
-front of the name, because `Super` and that number is still how you get there.
-`Super+Ctrl+W` opens an overview of every workspace with pictures of its windows,
-where you can go to one or type a name for the current workspace; an empty name
-goes back to the automatic one. In Frame, resting the pointer on the workspace
-name shows the same overview. Names also work in the launcher. Yours are kept in
-`~/.config/blankweave/shell.json`; suggested ones are never saved.
+Automatic names are one word and yours can be longer. Frame shows names beside
+the numbers when space allows. Otherwise, the current name follows the row of
+numbers. Press `Super` and the workspace number to switch.
+`Super+Ctrl+W` opens the workspace overview with pictures of the windows.
+In Frame, hover over the map or the numbers for a preview, or click the map or the
+highlighted workspace to open the overview. You can switch workspaces there or type a
+name for the current one. Clear the name to restore the automatic one.
+Names also work in the launcher. Blankweave saves your names in
+`~/.config/blankweave/shell.json` and keeps suggestions in memory.
 
 The launcher searches installed desktop entries, named workspaces, open windows, Settings rows
 and a fixed set of system actions; choosing a window switches to it. It also
